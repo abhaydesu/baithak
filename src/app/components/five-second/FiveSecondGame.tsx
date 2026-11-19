@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { currentTeam, useFiveSecond } from "@/store/fiveSecondStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,28 +8,12 @@ import Scoreboard from "./Scoreboard";
 import { Handoff, Judge, Live } from "./Screens";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) =>
-  useFiveSecond.persist.onFinishHydration(cb);
-
 export default function FiveSecondGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useFiveSecond.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useFiveSecond.persist.rehydrate();
-  }, []);
-
   const phase = useFiveSecond((s) => s.phase);
   const tone = useFiveSecond((s) =>
     s.phase === "setup" || s.phase === "gameover" ? "white" : currentTeam(s).tone,
   );
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("five-second-challenge", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("five-second-challenge", useFiveSecond, phase);
 
   if (!hydrated) {
     return (

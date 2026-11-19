@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useRank } from "@/store/rankStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,24 +8,9 @@ import Scoreboard from "./Scoreboard";
 import { RankScreen, Vote } from "./Screens";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) => useRank.persist.onFinishHydration(cb);
-
 export default function RankGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useRank.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useRank.persist.rehydrate();
-  }, []);
-
   const phase = useRank((s) => s.phase);
-  const inGame = phase === "rank" || phase === "vote";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("rank-your-friends", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("rank-your-friends", useRank, phase);
 
   if (!hydrated) {
     return (

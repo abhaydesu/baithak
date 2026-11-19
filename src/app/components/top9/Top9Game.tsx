@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { otherTeam, useTop9 } from "@/store/top9Store";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,20 +8,7 @@ import { Faceoff, Intro, Play, RoundEnd, Steal } from "./RoundScreens";
 import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) =>
-  useTop9.persist.onFinishHydration(cb);
-
 export default function Top9Game() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useTop9.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useTop9.persist.rehydrate();
-  }, []);
-
   const phase = useTop9((s) => s.phase);
   // Stage colour follows whoever is on the clock.
   const tone = useTop9((s) => {
@@ -39,10 +22,7 @@ export default function Top9Game() {
     return "white";
   });
 
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("top-9", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("top-9", useTop9, phase);
 
   if (!hydrated) {
     return (

@@ -95,10 +95,10 @@ function randomBuild() {
   return bricks;
 }
 
-function load(): Brick[] {
+function loadSaved(): Brick[] | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return starter();
+    if (raw === null) return null;
     const parsed = JSON.parse(raw) as Brick[];
     return Array.isArray(parsed) ? settle(parsed) : starter();
   } catch {
@@ -145,10 +145,12 @@ export default function LegoBuilder({ className = "" }: { className?: string }) 
 
   // Restore the last build after mount (keeps server and client HTML equal).
   useEffect(() => {
-    const saved = load();
-    // One-off restore from localStorage; can't happen during render.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBricks(saved);
+    const saved = loadSaved();
+    if (saved !== null) {
+      // One-off restore from localStorage; can't happen during render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setBricks(saved);
+    }
     loaded.current = true;
   }, []);
 
@@ -163,9 +165,12 @@ export default function LegoBuilder({ className = "" }: { className?: string }) 
   useEffect(() => {
     const el = plateRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) =>
-      setUnit(entry.contentRect.width / COLS),
-    );
+    const ro = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width <= 0) return;
+      const next = width / COLS;
+      setUnit((prev) => (Math.abs(prev - next) > 0.05 ? next : prev));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -264,9 +269,16 @@ export default function LegoBuilder({ className = "" }: { className?: string }) 
     );
   }
 
+  const handlersRef = useRef({ target, finishDrag });
+  useEffect(() => {
+    handlersRef.current = { target, finishDrag };
+  });
+
+  const isDragging = Boolean(drag);
+
   // Follow the pointer anywhere on the page while dragging.
   useEffect(() => {
-    if (!drag) return;
+    if (!isDragging) return;
     const move = (e: PointerEvent) =>
       setDrag((d) => {
         if (!d) return d;
@@ -278,9 +290,9 @@ export default function LegoBuilder({ className = "" }: { className?: string }) 
             d.moved ||
             Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 5,
         };
-        return { ...next, spot: next.moved ? target(next) : null };
+        return { ...next, spot: next.moved ? handlersRef.current.target(next) : null };
       });
-    const up = () => finishDrag();
+    const up = () => handlersRef.current.finishDrag();
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
@@ -289,7 +301,7 @@ export default function LegoBuilder({ className = "" }: { className?: string }) 
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
-  });
+  }, [isDragging]);
 
   const t = drag?.moved ? drag.spot : null;
 

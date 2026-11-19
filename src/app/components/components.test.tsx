@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+let mockedPathname = "/games";
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/games",
+  usePathname: () => mockedPathname,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock("@/lib/sfx", () => ({ sfx: new Proxy({}, { get: () => () => {} }) }));
@@ -44,6 +45,7 @@ import SurpriseButton from "./SurpriseButton";
 import Moment, { MOMENTS } from "./phone/Moment";
 
 beforeEach(() => {
+  mockedPathname = "/games";
   vi.useFakeTimers({ shouldAdvanceTime: true });
   localStorage.clear();
 });
@@ -161,6 +163,39 @@ describe("interactive components", () => {
   it("nav dock", () => {
     render(<NavDock />);
     monkey(10, 1);
+  });
+  it("nav dock shows pending tab immediately and clears stale pending on return navigation", () => {
+    mockedPathname = "/";
+    const { rerender } = render(<NavDock />);
+    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("link", { name: "Games" })[0]).not.toHaveAttribute("aria-current");
+
+    fireEvent.click(screen.getAllByRole("link", { name: "Games" })[0]);
+    expect(screen.getAllByRole("link", { name: "Games" })[0]).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("link", { name: "Home" })[0]).not.toHaveAttribute("aria-current");
+
+    // Route arrives at /games, clearing pending.
+    mockedPathname = "/games";
+    rerender(<NavDock />);
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(screen.getAllByRole("link", { name: "Games" })[0]).toHaveAttribute("aria-current", "page");
+
+    // Navigating back to / via non-tab link or browser Back must highlight Home, not stale Games.
+    mockedPathname = "/";
+    rerender(<NavDock />);
+    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("link", { name: "Games" })[0]).not.toHaveAttribute("aria-current");
+
+    // Cancelled/stalled navigation falls back to actual pathname after timeout.
+    fireEvent.click(screen.getAllByRole("link", { name: "Tools" })[0]);
+    expect(screen.getAllByRole("link", { name: "Tools" })[0]).toHaveAttribute("aria-current", "page");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("link", { name: "Tools" })[0]).not.toHaveAttribute("aria-current");
   });
   it("surprise button picks a game", () => {
     render(<SurpriseButton compact label="Surprise" />);

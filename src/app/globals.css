@@ -856,35 +856,41 @@ body {
 .nav-dot {
   width: 0.45rem;
   height: 0.45rem;
-  margin-right: -0.65rem;
   border-radius: 999px;
   background: var(--dot);
+  opacity: 0;
   transform: scale(0);
-  transition: transform 0.3s var(--ease-bounce), margin 0.3s var(--ease-bounce);
+  transition: transform 0.25s var(--ease-bounce), opacity 0.2s ease;
 }
 .nav-tab[aria-current="page"] .nav-dot {
-  margin-right: 0;
+  opacity: 1;
   transform: scale(1);
 }
 @media (hover: hover) and (pointer: fine) {
   .nav-tab:hover .nav-dot {
-    margin-right: 0;
+    opacity: 1;
     transform: scale(1);
   }
 }
-.nav-tab:active {
+.nav-tab-inner {
+  transition: transform 0.15s;
+}
+.nav-tab:active .nav-tab-inner {
   transform: scale(0.95);
 }
 .nav-tab {
-  transition: color 0.2s, transform 0.15s;
+  transition: color 0.2s;
 }
 
 /* Mobile dock: the icon hops when its tab becomes current */
 .dock-tab {
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s, transform 0.15s;
+  transition: color 0.2s;
 }
-.dock-tab:active {
+.dock-tab-inner {
+  transition: transform 0.15s;
+}
+.dock-tab:active .dock-tab-inner {
   transform: scale(0.92);
 }
 .dock-tab[aria-current="page"] .dock-icon {

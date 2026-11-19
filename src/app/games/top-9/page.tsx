@@ -5,7 +5,7 @@ import JsonLd from "@/app/components/JsonLd";
 import { onScreenGames } from "@/lib/games";
 import { gameJsonLd, gameMetaDescription, pageMetadata } from "@/lib/seo";
 import { top9Guide } from "@/lib/top9/guide";
-import { playProps } from "../playable";
+import { playProps } from "../playMeta";
 
 const game = onScreenGames.find((g) => g.slug === "top-9")!;
 export const metadata: Metadata = pageMetadata({

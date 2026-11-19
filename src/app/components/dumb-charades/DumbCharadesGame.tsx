@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { currentTeam, pickingTeam, useDumbCharades } from "@/store/dumbCharadesStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,19 +8,7 @@ import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 import { Acting, Choose, Handoff, Pass, Ready, Result } from "./TurnScreens";
 
-const subscribeHydration = (cb: () => void) => useDumbCharades.persist.onFinishHydration(cb);
-
 export default function DumbCharadesGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useDumbCharades.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useDumbCharades.persist.rehydrate();
-  }, []);
-
   const phase = useDumbCharades((s) => s.phase);
   // The stage takes the colour of whoever holds the phone right now.
   const tone = useDumbCharades((s) => {
@@ -33,10 +17,7 @@ export default function DumbCharadesGame() {
     return holder?.tone ?? "white";
   });
 
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("dumb-charades", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("dumb-charades", useDumbCharades, phase);
 
   if (!hydrated) {
     return (

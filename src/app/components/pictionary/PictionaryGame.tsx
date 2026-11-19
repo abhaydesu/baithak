@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import {
   currentTeam,
   pickingTeam,
@@ -16,20 +12,7 @@ import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 import { Choose, Drawing, Handoff, Pass, Ready, Result } from "./TurnScreens";
 
-const subscribeHydration = (cb: () => void) =>
-  usePictionary.persist.onFinishHydration(cb);
-
 export default function PictionaryGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => usePictionary.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void usePictionary.persist.rehydrate();
-  }, []);
-
   const phase = usePictionary((s) => s.phase);
   // The stage takes the colour of whoever holds the phone right now.
   const tone = usePictionary((s) => {
@@ -41,10 +24,7 @@ export default function PictionaryGame() {
     return holder?.tone ?? "white";
   });
 
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("pictionary", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("pictionary", usePictionary, phase);
 
   if (!hydrated) {
     return (

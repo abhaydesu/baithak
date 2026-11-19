@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useImposter } from "@/store/imposterStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -20,25 +16,9 @@ import {
 import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) =>
-  useImposter.persist.onFinishHydration(cb);
-
 export default function ImposterGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useImposter.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useImposter.persist.rehydrate();
-  }, []);
-
   const phase = useImposter((s) => s.phase);
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("imposter", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("imposter", useImposter, phase);
 
   if (!hydrated) {
     return (

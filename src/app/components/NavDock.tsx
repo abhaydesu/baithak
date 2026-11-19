@@ -27,16 +27,28 @@ function isActive(pathname: string, href: string) {
 export default function NavDock() {
   const pathname = usePathname();
   // The tab tapped last, shown as current straight away so the indicator
-  // doesn't bounce back while the next page loads. Dropped once the route changes.
+  // doesn't bounce back while the next page loads. Cleared once the route changes
+  // (or after a fallback timeout if navigation is cancelled).
   const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
   const current = (href: string) =>
     pending && pending.from === pathname ? pending.href === href : isActive(pathname, href);
   const select = (e: React.MouseEvent, href: string) => {
     // Modified clicks open a new tab, so this page stays where it is.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (pathname === href) {
+      setPending(null);
+      return;
+    }
     setPending({ href, from: pathname });
   };
   const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (!pending) return;
+    const delay = pending.from !== pathname ? 0 : 1500;
+    const id = window.setTimeout(() => setPending(null), delay);
+    return () => window.clearTimeout(id);
+  }, [pathname, pending]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -65,6 +77,7 @@ export default function NavDock() {
                 <Link
                   key={href}
                   href={href}
+                  draggable={false}
                   aria-current={active ? "page" : undefined}
                   onClick={(e) => select(e, href)}
                   style={{ "--dot": dot } as React.CSSProperties}
@@ -77,7 +90,7 @@ export default function NavDock() {
                       aria-hidden="true"
                     />
                   )}
-                  <span className="relative flex items-center gap-2">
+                  <span className="nav-tab-inner relative flex items-center gap-2">
                     <span aria-hidden="true" className="nav-dot" />
                     {label}
                   </span>
@@ -113,10 +126,11 @@ export default function NavDock() {
               <Link
                 key={href}
                 href={href}
+                draggable={false}
                 aria-current={active ? "page" : undefined}
                 onClick={(e) => select(e, href)}
                 style={{ "--dot": dot } as React.CSSProperties}
-                className="dock-tab relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-xs font-semibold text-ink-soft transition-colors aria-[current=page]:text-on-ink"
+                className="dock-tab relative flex h-14 flex-col items-center justify-center rounded-[1.15rem] text-xs font-semibold text-ink-soft transition-colors aria-[current=page]:text-on-ink"
               >
                 {active && (
                   <motion.span
@@ -125,11 +139,13 @@ export default function NavDock() {
                     aria-hidden="true"
                   />
                 )}
-                <span className="dock-icon relative">
-                  <Icon />
-                  <span aria-hidden="true" className="dock-dot" />
+                <span className="dock-tab-inner relative flex flex-col items-center justify-center gap-0.5">
+                  <span className="dock-icon relative">
+                    <Icon />
+                    <span aria-hidden="true" className="dock-dot" />
+                  </span>
+                  <span className="relative">{label}</span>
                 </span>
-                <span className="relative">{label}</span>
               </Link>
             );
           })}

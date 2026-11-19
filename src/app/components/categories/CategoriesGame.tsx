@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useCategories } from "@/store/categoriesStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,25 +8,9 @@ import Scoreboard from "./Scoreboard";
 import { Handoff, Live, Result } from "./Screens";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) =>
-  useCategories.persist.onFinishHydration(cb);
-
 export default function CategoriesGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useCategories.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useCategories.persist.rehydrate();
-  }, []);
-
   const phase = useCategories((s) => s.phase);
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("categories-quickfire", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("categories-quickfire", useCategories, phase);
 
   if (!hydrated) {
     return (

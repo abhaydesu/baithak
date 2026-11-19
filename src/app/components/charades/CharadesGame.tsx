@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { currentTeam, useCharades } from "@/store/charadesStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,29 +8,14 @@ import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 import { Acting, Handoff, Result } from "./TurnScreens";
 
-const subscribeHydration = (cb: () => void) => useCharades.persist.onFinishHydration(cb);
-
 export default function CharadesGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useCharades.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useCharades.persist.rehydrate();
-  }, []);
-
   const phase = useCharades((s) => s.phase);
   // The stage takes the colour of the team that's acting.
   const tone = useCharades((s) =>
     s.phase === "setup" || s.phase === "gameover" ? "white" : (currentTeam(s)?.tone ?? "white"),
   );
 
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("charades", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("charades", useCharades, phase);
 
   if (!hydrated) {
     return (

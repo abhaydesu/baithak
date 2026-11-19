@@ -7,7 +7,7 @@ import Timer from "@/app/components/Timer";
 import JsonLd from "@/app/components/JsonLd";
 import { offlineGames } from "@/lib/offlineGames";
 import { gameJsonLd, gameMetaDescription, pageMetadata } from "@/lib/seo";
-import { playableGames, playProps } from "../../playable";
+import { isPlayable, playProps } from "../../playMeta";
 
 interface OfflineGamePageProps {
   params: Promise<{ slug: string }>;
@@ -29,7 +29,7 @@ export async function generateMetadata({
     title: `How to play ${game.title}`,
     description: gameMetaDescription({
       ...game,
-      playable: Boolean(playableGames[game.slug]),
+      playable: isPlayable(game.slug),
     }),
     path: `/games/offline/${game.slug}`,
   });

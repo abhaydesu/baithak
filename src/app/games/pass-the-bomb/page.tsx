@@ -5,7 +5,7 @@ import JsonLd from "@/app/components/JsonLd";
 import { bombGuide } from "@/lib/bomb/guide";
 import { onScreenGames } from "@/lib/games";
 import { gameJsonLd, gameMetaDescription, pageMetadata } from "@/lib/seo";
-import { playProps } from "../playable";
+import { playProps } from "../playMeta";
 
 const game = onScreenGames.find((g) => g.slug === "pass-the-bomb")!;
 export const metadata: Metadata = pageMetadata({

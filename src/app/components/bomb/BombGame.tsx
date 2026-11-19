@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useBomb } from "@/store/bombStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,25 +8,9 @@ import { Boom, Live, Ready } from "./Screens";
 import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) =>
-  useBomb.persist.onFinishHydration(cb);
-
 export default function BombGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useBomb.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useBomb.persist.rehydrate();
-  }, []);
-
   const phase = useBomb((s) => s.phase);
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("pass-the-bomb", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("pass-the-bomb", useBomb, phase);
 
   if (!hydrated) {
     return (

@@ -1,4 +1,4 @@
-import type { CharacterKind, Tone } from "./games";
+import { offlineCatalogGames, type CharacterKind, type Tone } from "./games";
 
 export interface OfflineGame {
   slug: string;
@@ -16,18 +16,34 @@ export interface OfflineGame {
   extraComponents: string[];
 }
 
+type OfflineGuide = Omit<
+  OfflineGame,
+  "title" | "description" | "tone" | "character" | "players" | "duration"
+>;
+
+const catalogBySlug = new Map(offlineCatalogGames.map((g) => [g.slug, g]));
+
+function offlineGame(guide: OfflineGuide): OfflineGame {
+  const meta = catalogBySlug.get(guide.slug);
+  if (!meta) {
+    throw new Error(`Missing catalog entry for offline game "${guide.slug}"`);
+  }
+  return {
+    ...guide,
+    title: meta.title,
+    description: meta.tagline,
+    tone: meta.tone,
+    character: meta.character,
+    players: meta.players,
+    duration: meta.duration,
+  };
+}
+
 export const offlineGames: OfflineGame[] = [
-  {
+  offlineGame({
     slug: "mafia-werewolf",
-    title: "Mafia / Werewolf",
-    description:
-      "Secret roles, quiet night moves and loud day debates. Find the Mafia before they take over the village.",
     details:
       "One phone deals the secret roles, guides the night (pass the phone so everyone plays, or use a narrator), times the debate and keeps score.",
-    tone: "purple",
-    character: "detective",
-    players: "5–15",
-    duration: "20–40 min",
     props: ["None"],
     steps: [
       "Setup: add everyone in seating order, choose how many Mafia, toggle the Doctor and Detective, and pick whether to pass the phone at night or use a narrator.",
@@ -40,17 +56,11 @@ export const offlineGames: OfflineGame[] = [
       "Win: the village wins (+1 each) when every Mafia member is voted out; the Mafia win (+2 each) if they ever equal or outnumber the village.",
     ],
     extraComponents: ["Role dealer", "Night phase", "Scoreboard"],
-  },
-  {
+  }),
+  offlineGame({
     slug: "charades",
-    title: "Charades",
-    description: "Rapid-fire: act out as many words as you can before the clock runs out.",
     details:
       "Rapid-fire: how many words can your team get in a turn? Movies, songs, famous faces and desi scenes, with the clock and scores on the phone.",
-    tone: "orange",
-    character: "actor",
-    players: "4+",
-    duration: "15–30 min",
     props: ["None"],
     steps: [
       "Setup: split into two to four teams, pick your categories and how hard it should be. Tap Play now, and the phone deals the words, runs the clock and keeps score.",
@@ -62,18 +72,11 @@ export const offlineGames: OfflineGame[] = [
       "Win: after every team has acted the chosen number of turns, the team with the most points wins.",
     ],
     extraComponents: ["Word deck", "Round timer", "Scoreboard"],
-  },
-  {
+  }),
+  offlineGame({
     slug: "dumb-charades",
-    title: "Dumb Charades",
-    description:
-      "The classic: one team picks a movie, the other team's actor mimes it. No clock, just patience.",
     details:
       "How it's played in every baithak. The phone picks the movie options, keeps the stopwatch and the score, and has the hand signals ready.",
-    tone: "purple",
-    character: "mimer",
-    players: "4+",
-    duration: "20–40 min",
     props: ["None"],
     steps: [
       "Setup: split into two or more teams. Pick what you'll act out (movies are the classic) and tap Play now.",
@@ -86,16 +89,10 @@ export const offlineGames: OfflineGame[] = [
       "Win: after every team has acted the chosen number of turns, the team with the most points wins.",
     ],
     extraComponents: ["Title picker", "Stopwatch", "Scoreboard"],
-  },
-  {
+  }),
+  offlineGame({
     slug: "pictionary",
-    title: "Pictionary",
-    description: "Draw the prompt while your team races to guess it.",
     details: "Use a whiteboard or shared pad; rotate artists each round.",
-    tone: "blue",
-    character: "artist",
-    players: "4+",
-    duration: "20–40 min",
     props: ["Paper or whiteboard", "Markers", "Timer"],
     steps: [
       "Setup: split into 2–4 teams and grab paper or a whiteboard. Tap Play now to set up teams; the phone handles words, timing and score.",
@@ -107,18 +104,11 @@ export const offlineGames: OfflineGame[] = [
       "Win: after every team has drawn the chosen number of turns, the team with the most points wins.",
     ],
     extraComponents: ["Word picker", "Round timer", "Scoreboard"],
-  },
-  {
+  }),
+  offlineGame({
     slug: "imposter",
-    title: "Imposter",
-    description:
-      "Everyone gets the secret word except one. Give clues, then find the faker.",
     details:
       "One phone, passed around the circle. Loaded with desi words: biryani, Sharma ji ka beta, DDLJ and plenty more.",
-    tone: "green",
-    character: "fibber",
-    players: "3–15",
-    duration: "10–30 min",
     props: ["None"],
     steps: [
       "Setup: add everyone in seating order, pick categories and how many imposters. Tap Play now to start.",
@@ -131,17 +121,11 @@ export const offlineGames: OfflineGame[] = [
       "Variants: in Undercover mode the imposter gets a similar word and doesn't know they're the imposter. Troll rounds sometimes make everyone the imposter.",
     ],
     extraComponents: ["Card dealer", "Clue timer", "Scoreboard"],
-  },
-  {
+  }),
+  offlineGame({
     slug: "two-truths-one-lie",
-    title: "Two Truths & a Lie",
-    description: "Share three statements about yourself and let the group spot the lie.",
     details:
       "No phone, no props, no prep. A classic icebreaker that works for friends, family, new colleagues or a room full of strangers. You learn real things about each other, and find out who's a good liar.",
-    tone: "pink",
-    character: "teller",
-    players: "3+",
-    duration: "10–20 min",
     props: ["None"],
     steps: [
       "Setup: sit in a circle and pick who goes first. Turns go clockwise. Everyone gets one turn per round, so it's best with 3 to 12 people. In a bigger group, split into smaller circles.",
@@ -155,18 +139,11 @@ export const offlineGames: OfflineGame[] = [
     note:
       "Tips: keep statements about things nobody can easily check, and avoid anything private or awkward that you'd rather not discuss. No Googling mid-turn! Variants: pick a theme for the round (travel, school days, food, embarrassing moments), or play “one truth and two lies” for a harder game. Playing with people who already know each other well? Ban the obvious stuff, like jobs and hometowns.",
     extraComponents: [],
-  },
-  {
+  }),
+  offlineGame({
     slug: "hot-seat",
-    title: "Hot Seat",
-    description:
-      "One player sits with their back to the phone while their team describes words to them. Guess as many as you can before the clock runs out.",
     details:
       "Loud, quick and very funny. The phone deals the words, runs the clock and keeps score. The words are movies, songs, famous faces, desi moments, cricket and more, plus any inside jokes you add.",
-    tone: "red",
-    character: "hotseat",
-    players: "4+",
-    duration: "15–30 min",
     props: ["None"],
     steps: [
       "Setup: split into two or more teams of 2+ and choose the time per turn, the number of turns, the difficulty and the categories. Optionally type in each team's players so the hot seat rotates fairly.",
@@ -180,18 +157,11 @@ export const offlineGames: OfflineGame[] = [
     note:
       "Tips: describe the easy part first, like “the actor who plays Iron Man”. If the guesser says the same wrong thing twice, give them a different clue. The team at the phone should take turns describing, so everyone gets a go. If someone breaks a rule, the group can vote to throw that word out.",
     extraComponents: [],
-  },
-  {
+  }),
+  offlineGame({
     slug: "categories-quickfire",
-    title: "Categories (Quickfire)",
-    description:
-      "Shout out as many answers to a category as you can before the clock runs out. No pens, no paper, just your voice.",
     details:
       "A fast, loud game for any group. The phone picks the category and runs the clock, and the player next to you taps once for every good answer.",
-    tone: "green",
-    character: "writer",
-    players: "3+",
-    duration: "10–20 min",
     props: ["None"],
     steps: [
       "Setup: add everyone in seating order, then choose the time per turn, how many turns each player gets, and which category packs to use. Optionally switch on starting letters.",
@@ -205,18 +175,11 @@ export const offlineGames: OfflineGame[] = [
     note:
       "Tips: the counter should stay quiet and tap fast, so the speaker doesn't have to wait. If it's a close call on an answer, let the group decide quickly and keep going. Playing with kids? Use fewer seconds and the Everyday and World packs. Playing with a big crowd? Start with one turn each, so the game ends in time.",
     extraComponents: [],
-  },
-  {
+  }),
+  offlineGame({
     slug: "five-second-challenge",
-    title: "Five Second Challenge",
-    description:
-      "Name three things in a category in five seconds. Sounds easy until the clock is ticking and everyone is staring at you.",
     details:
       "Quick, loud and ridiculous. Players rack up points for beating the clock, and the bad answers are half the fun.",
-    tone: "orange",
-    character: "jamun",
-    players: "4+",
-    duration: "15–25 min",
     props: ["None"],
     steps: [
       "Setup: split into two teams and sit facing each other. Optionally type in each team's players so the answerer rotates fairly. Choose the seconds (5 is classic), the score to win and which category packs to use.",
@@ -229,18 +192,11 @@ export const offlineGames: OfflineGame[] = [
     note:
       "Tips: keep categories broad, like “things that are yellow”, and a little silly. Make the rules stricter for people who are too good at it, such as no answers starting with the same letter.",
     extraComponents: [],
-  },
-  {
+  }),
+  offlineGame({
     slug: "rank-your-friends",
-    title: "Rank Your Friends",
-    description:
-      "Rank everyone in the room from best to worst on a topic, then argue about who is wrong.",
     details:
       "A spicy debate game for groups who know each other well. No right answers, just opinions and arguments.",
-    tone: "pink",
-    character: "vadapav",
-    players: "3–10",
-    duration: "20–40 min",
     props: ["None"],
     steps: [
       "Setup: add everyone, choose how many turns each player gets as the ranker, and pick your topic packs. Turn on After dark for cheekier topics.",
@@ -254,18 +210,11 @@ export const offlineGames: OfflineGame[] = [
     note:
       "Tips: this game is best with friends who can take a joke. Set a rule at the start that nothing said in the game is held against anyone later. Skip any topic that someone is truly uncomfortable with.",
     extraComponents: [],
-  },
-  {
+  }),
+  offlineGame({
     slug: "weakest-link",
-    title: "The Weakest Link",
-    description:
-      "A quiz where the group votes someone out after every round, until one player is left.",
     details:
       "Dramatic, with a lot of finger pointing. The phone holds the questions, the clock and the chain, so the quizmaster only has to read and tap.",
-    tone: "blue",
-    character: "paan",
-    players: "5–10",
-    duration: "20–30 min",
     props: ["One non-playing quizmaster"],
     steps: [
       "Setup: choose a quizmaster who isn't playing. They hold the phone and read questions out loud. Everyone else sits in a circle. Add the players in seating order and pick the question packs.",
@@ -278,5 +227,5 @@ export const offlineGames: OfflineGame[] = [
     note:
       "Tips: the host should be a bit dramatic. Use questions of all kinds, from films to cricket to maths. If you don't have a question list, search for a pub quiz set online and print or read from it.",
     extraComponents: [],
-  },
+  }),
 ];

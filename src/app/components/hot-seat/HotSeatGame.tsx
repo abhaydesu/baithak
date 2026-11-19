@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { currentTeam, useHotSeat } from "@/store/hotSeatStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,29 +8,14 @@ import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 import { Acting, Handoff, Result } from "./TurnScreens";
 
-const subscribeHydration = (cb: () => void) => useHotSeat.persist.onFinishHydration(cb);
-
 export default function HotSeatGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useHotSeat.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useHotSeat.persist.rehydrate();
-  }, []);
-
   const phase = useHotSeat((s) => s.phase);
   // The stage takes the colour of the team taking its turn.
   const tone = useHotSeat((s) =>
     s.phase === "setup" || s.phase === "gameover" ? "white" : (currentTeam(s)?.tone ?? "white"),
   );
 
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("hot-seat", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("hot-seat", useHotSeat, phase);
 
   if (!hydrated) {
     return (

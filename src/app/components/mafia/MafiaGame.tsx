@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useMafia } from "@/store/mafiaStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -23,25 +19,9 @@ import {
 import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) =>
-  useMafia.persist.onFinishHydration(cb);
-
 export default function MafiaGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useMafia.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useMafia.persist.rehydrate();
-  }, []);
-
   const phase = useMafia((s) => s.phase);
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("mafia-werewolf", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("mafia-werewolf", useMafia, phase);
 
   if (!hydrated) {
     return (

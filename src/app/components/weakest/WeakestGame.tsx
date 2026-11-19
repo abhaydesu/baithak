@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-
-import { useTrackGame } from "@/lib/analytics/useTrackGame";
-import { useScrollToTopOnChange } from "@/lib/useScrollToTop";
-import { useWakeLock } from "@/lib/useWakeLock";
+import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useWeakest } from "@/store/weakestStore";
 import Studs from "../Studs";
 import GameOver from "./GameOver";
@@ -12,24 +8,9 @@ import Scoreboard from "./Scoreboard";
 import { Final, Intro, RoundOver, RoundScreen, Vote } from "./Screens";
 import Setup from "./Setup";
 
-const subscribeHydration = (cb: () => void) => useWeakest.persist.onFinishHydration(cb);
-
 export default function WeakestGame() {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => useWeakest.persist.hasHydrated(),
-    () => false,
-  );
-
-  useEffect(() => {
-    void useWeakest.persist.rehydrate();
-  }, []);
-
   const phase = useWeakest((s) => s.phase);
-  const inGame = phase !== "setup" && phase !== "gameover";
-  useWakeLock(hydrated && inGame);
-  useTrackGame("weakest-link", phase, hydrated);
-  useScrollToTopOnChange(phase, hydrated);
+  const { hydrated, inGame } = useGameLifecycle("weakest-link", useWeakest, phase);
 
   if (!hydrated) {
     return (
