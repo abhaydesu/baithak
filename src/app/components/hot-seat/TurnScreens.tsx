@@ -16,7 +16,8 @@ import {
   totalTurns,
   useHotSeat,
 } from "@/store/hotSeatStore";
-import Character from "../Character";
+import { Star } from "../play/Cast";
+import { toneKind } from "../play/kinds";
 
 function useSound() {
   const muted = useHotSeat((s) => s.muted);
@@ -27,7 +28,7 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">{children}</p>
+    <p className="font-medium text-ink-soft">{children}</p>
   );
 }
 
@@ -54,8 +55,8 @@ export function Handoff() {
             </button>
           </p>
         )}
-        <Character kind="hotseat" tone={team.tone} className="mt-4 h-36 w-32 animate-bob" />
-        <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-none tracking-tight">
+        <Star kind={toneKind(team.tone)} glyph="chair" />
+        <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-none tracking-[-0.04em]">
           {team.name}
         </h2>
         <p className="mt-3 max-w-xs text-lg text-ink/75">
@@ -67,12 +68,12 @@ export function Handoff() {
             "Pick someone from your team for the hot seat."
           )}
         </p>
-        <p className="mt-2 max-w-xs text-sm text-ink/55">
+        <p className="mt-2 max-w-xs text-sm text-ink/65">
           Sit with your back to the team, or close your eyes. Teammates, one of
           you holds the phone so the guesser can&apos;t see it, then describe each
           word. Don&apos;t say it, spell it or rhyme it.
         </p>
-        <p className="mt-3 text-xs font-semibold text-ink/50">
+        <p className="mt-3 text-xs font-semibold text-ink/65">
           {s.settings.roundSeconds}s ·{" "}
           {passes === null ? "unlimited passes" : passes === 0 ? "no passes" : `${passes} passes`}
         </p>
@@ -84,7 +85,7 @@ export function Handoff() {
           play("tap");
           s.startTurn();
         }}
-        className={`btn tone-${team.tone} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         Start the clock
       </button>
@@ -138,13 +139,13 @@ export function Acting() {
       <div className={`flex items-center gap-3 ${urgent && running ? "animate-wobble" : ""}`}>
         <div
           role="timer"
-          className={`inline-flex items-baseline font-display text-4xl font-extrabold tabular-nums leading-none tracking-[0.06em] ${urgent ? "text-alert" : ""}`}
+          className={`inline-flex items-baseline font-display text-4xl font-semibold tabular-nums leading-none tracking-[0.06em] ${urgent ? "text-alert" : ""}`}
         >
           <span>{mm}</span>
           <span className="mx-1">:</span>
           <span>{ss}</span>
         </div>
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-black/5">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
           <div
             className="h-full rounded-full bg-[var(--tone-solid)]"
             style={{ width: `${(ms / total) * 100}%` }}
@@ -153,7 +154,7 @@ export function Acting() {
       </div>
 
       {/* The word */}
-      <div className="inset-well relative grid h-64 shrink-0 place-items-center overflow-hidden px-4 pb-6 pt-10 text-center">
+      <div className="inset-well relative grid h-[clamp(11rem,28svh,16rem)] shrink-0 place-items-center overflow-hidden px-4 pb-6 pt-10 text-center">
         {running ? (
           <>
             {meta && (
@@ -166,7 +167,7 @@ export function Acting() {
                 animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -18, scale: 0.92 }}
                 transition={{ type: "spring", stiffness: 380, damping: 24 }}
-                className={`break-words font-display ${fitWordClass(s.current?.word ?? "")} font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]`}
+                className={`break-words font-display ${fitWordClass(s.current?.word ?? "")} font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]`}
               >
                 {s.current?.word}
               </motion.p>
@@ -174,13 +175,13 @@ export function Acting() {
           </>
         ) : (
           <div>
-            <p className="font-display text-3xl font-extrabold text-ink/40">Paused</p>
-            <p className="mt-1 text-sm text-ink/50">The word is hidden until you resume.</p>
+            <p className="font-display text-3xl font-semibold text-ink/65">Paused</p>
+            <p className="mt-1 text-sm text-ink/65">The word is hidden until you resume.</p>
           </div>
         )}
       </div>
 
-      <p className="text-center text-xs font-semibold text-ink/55">
+      <p className="text-center text-xs font-semibold text-ink/65">
         Keep the screen hidden from {guesser ?? "the guesser"}. Describe it
         without saying the word.
       </p>
@@ -223,7 +224,7 @@ export function Acting() {
             play("tap");
             s.endTurn();
           }}
-          className="self-center text-sm font-bold text-ink/55 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+          className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
         >
           Finish this turn early
         </button>
@@ -253,7 +254,8 @@ export function Result() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <Star kind={toneKind(team.tone)} pose={score > 0 ? "cheer" : "rest"} small />
+        <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.04em]">
           {score === 0 ? "Not this time" : score === 1 ? "1 word!" : `${score} words!`}
         </h2>
         <p className="mt-1 text-ink/65">
@@ -267,7 +269,7 @@ export function Result() {
 
       {s.turnWords.length > 0 ? (
         <div className="text-left">
-          <p className="mb-2 text-center text-sm text-ink/55">
+          <p className="mb-2 text-center text-sm text-ink/65">
             Tap a word to fix it if we got it wrong.
           </p>
           <ul className="flex flex-col gap-2">
@@ -285,15 +287,15 @@ export function Result() {
                     className={`brick brick-flat brick-press flex w-full items-center gap-3 px-3 py-2.5 text-left ${got ? "tone-green" : "tone-white"}`}
                   >
                     <span
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-extrabold ${got ? "border-[#178443] bg-[#25b35f] text-white" : "border-line bg-surface text-ink/40"}`}
+                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-semibold ${got ? "bg-[#1fb57a] text-[#1c1917]" : "bg-ink/10 text-ink/65"}`}
                     >
                       {got ? "✓" : "✗"}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-display text-lg font-bold">
+                    <span className="min-w-0 flex-1 truncate font-display text-lg font-semibold">
                       {w.word}
                     </span>
                     {!got && (
-                      <span className="shrink-0 text-xs font-bold text-ink/50">
+                      <span className="shrink-0 text-xs font-bold text-ink/65">
                         {VERDICT_LABEL[w.verdict]}
                       </span>
                     )}
@@ -304,7 +306,7 @@ export function Result() {
           </ul>
         </div>
       ) : (
-        <p className="text-ink/60">No words this turn.</p>
+        <p className="text-ink/65">No words this turn.</p>
       )}
 
       <div className="mt-auto">
@@ -315,7 +317,7 @@ export function Result() {
             if (isLastTurn) play("fanfare");
             s.nextTurn();
           }}
-          className={`btn tone-${team.tone} min-h-14 w-full text-lg`}
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           {isLastTurn ? "See the winner" : "Next turn"}
         </button>

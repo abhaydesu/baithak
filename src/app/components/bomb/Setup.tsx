@@ -11,14 +11,16 @@ import {
   useBomb,
   type FuseLength,
 } from "@/store/bombStore";
+import { seatKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/50">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -37,12 +39,12 @@ export default function Setup() {
   const canStart = players.length >= MIN_PLAYERS && settings.packs.length > 0;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <h2 className="play-h">
           New game
         </h2>
-        <p className="mt-1 text-ink/60">
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Name something that fits the prompt, then pass the phone. Whoever is
           holding it when it goes off loses a life. Add players in seating
           order, since the phone goes round that way.
@@ -54,16 +56,14 @@ export default function Setup() {
         <ol className="grid gap-2 sm:grid-cols-2">
           {players.map((player, i) => (
             <li key={player.id} className="flex items-center gap-2">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface font-display font-extrabold">
-                {i + 1}
-              </span>
+              <Face kind={seatKind(i)} />
               <input
                 aria-label={`Player ${i + 1} name`}
                 value={player.name}
                 maxLength={18}
                 onChange={(e) => s.renamePlayer(player.id, e.target.value)}
                 onFocus={(e) => e.target.select()}
-                className="field min-h-10 flex-1 py-1.5 font-display font-bold"
+                className="field min-w-0 flex-1 font-display font-semibold"
               />
               {players.length > MIN_PLAYERS && (
                 <button
@@ -89,10 +89,10 @@ export default function Setup() {
         )}
       </section>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <section className="grid gap-10 sm:grid-cols-2 sm:gap-6">
         <div>
           <Label>Lives each</Label>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3].map((n) => (
               <button
                 key={n}
@@ -108,7 +108,7 @@ export default function Setup() {
         </div>
         <div>
           <Label hint="Hidden from players">Fuse</Label>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {FUSE_IDS.map((id) => (
               <button
                 key={id}
@@ -157,10 +157,9 @@ export default function Setup() {
         </div>
       </section>
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink/60">
+      
+      <div className="contents">
+        <p className="text-sm text-ink/65">
           <strong className="text-ink">{fresh}</strong> fresh prompts ready
           {s.played.length > 0 && (
             <>
@@ -190,7 +189,7 @@ export default function Setup() {
             sfx.unlock();
             s.startGame();
           }}
-          className="btn tone-game min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Start the game
         </button>

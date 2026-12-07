@@ -1,19 +1,32 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+import { MoonIcon, SunIcon, type IconState } from "./icons/bubbly-icons";
+
+/*
+ * The theme switch: interract's bubbly sun and moon on a plain icon button.
+ * On click, the new theme spreads across the page in a circle from the
+ * button (View Transitions), with a little wall-switch snap.
+ */
 
 const KEY = "baithak-theme";
+const CHROME = { light: "#fbfaf8", dark: "#100f0e" };
 
-const CHROME = { light: "#faf8f4", dark: "#1d1814" };
+const REVEAL_MS = 650;
 
 /** Mobile browser chrome follows <meta theme-color>, whose media queries only
- *  know the system theme. Replace them with one tag that matches the choice. */
+ *  know the system theme. The first matching tag wins, so ours goes ahead of
+ *  those. React owns the others: removing them breaks the next navigation. */
 function paintChrome(theme: "light" | "dark") {
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-  const meta = document.createElement("meta");
-  meta.name = "theme-color";
+  let meta = document.querySelector<HTMLMetaElement>("meta[data-theme-choice]");
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.dataset.themeChoice = "";
+    document.head.prepend(meta);
+  }
   meta.content = CHROME[theme];
-  document.head.appendChild(meta);
 }
 
 function resolved(): "light" | "dark" {
@@ -33,134 +46,110 @@ function subscribe(notify: () => void) {
   };
 }
 
-/*
- * The track is a tiny pixel-art landscape, 34×16 pixels (each 2px on screen),
- * in the style of the game-night band's pixel horizon. Built once, here.
- */
-const COLS = 34;
-const ROWS = 16;
-
-type Cell = [number, number];
-const px = (cells: Cell[]) => cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("");
-const row = (x0: number, x1: number, y: number): Cell[] =>
-  Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y]);
-
-/** Rolling hills along the bottom: a top colour, dithered into a lower one. */
-function buildHills() {
-  const top: Cell[] = [];
-  const low: Cell[] = [];
-  for (let x = 0; x < COLS; x++) {
-    const wave = 3.4 + 1.6 * Math.sin(x * 0.45 + 0.6) + 0.9 * Math.sin(x * 1.1 + 2);
-    const h = Math.max(2, Math.min(6, Math.round(wave)));
-    for (let y = ROWS - h; y < ROWS; y++) {
-      const depth = y - (ROWS - h);
-      // The top row is the top colour, the next a checkerboard of both, then the low colour.
-      (depth === 0 || (depth === 1 && x % 2 === 0) ? top : low).push([x, y]);
+/* A wall-switch contact snap: a 16ms band-passed burst of noise */
+let audioCtx: AudioContext | null = null;
+let noise: AudioBuffer | null = null;
+function snap(up: boolean) {
+  try {
+    audioCtx ??= new AudioContext();
+    if (audioCtx.state === "suspended") void audioCtx.resume();
+    if (!noise) {
+      noise = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * 0.05), audioCtx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-  }
-  return { top: px(top), low: px(low) };
-}
-const HILLS = buildHills();
-
-/* Night: a four-point sparkle and a scatter of single stars, left of the moon */
-const SPARKLE = px([[10, 3], [9, 4], [10, 4], [11, 4], [10, 5]]);
-const STARS: Cell[] = [[3, 3], [6, 7], [12, 1], [13, 8], [2, 9]];
-/* The pixel "z" the sleeping moon breathes out */
-const ZED = px([...row(0, 3, 0), [2, 1], [1, 2], ...row(0, 3, 3)]);
-/* Day: two pixel clouds, right of the sun */
-const CLOUDS = px([...row(21, 23, 3), ...row(19, 25, 4), ...row(18, 26, 5), [29, 7], ...row(28, 31, 8)]);
-
-const INK = "#141414";
-const face = { fill: "none", stroke: INK, strokeWidth: 1.3, strokeLinecap: "round" as const };
-
-/** Mascot-style faces (see Mascot.tsx): an awake sun and a sleeping moon. */
-function Knob() {
-  return (
-    <span className="tt-knob" aria-hidden="true">
-      <svg viewBox="0 0 26 26" className="tt-face">
-        <circle className="tt-disc" cx="13" cy="13" r="13" />
-        <g className="tt-moon" fill="#ddd2bf">
-          <circle cx="18.5" cy="6.5" r="2.2" />
-          <circle cx="6" cy="19" r="1.5" />
-          <circle cx="20" cy="19.5" r="1.1" />
-        </g>
-        <ellipse cx="6.4" cy="15.2" rx="2.3" ry="1.4" fill="#ff6b8a" opacity="0.5" />
-        <ellipse cx="19.6" cy="15.2" rx="2.3" ry="1.4" fill="#ff6b8a" opacity="0.5" />
-        <g className="tt-sun">
-          <g className="tt-eyes">
-            <ellipse cx="9.6" cy="11.6" rx="1.45" ry="1.85" fill={INK} />
-            <ellipse cx="16.4" cy="11.6" rx="1.45" ry="1.85" fill={INK} />
-            <circle cx="10.1" cy="10.9" r="0.5" fill="#fff" />
-            <circle cx="16.9" cy="10.9" r="0.5" fill="#fff" />
-          </g>
-          <path d="M11 15.4q2 2.2 4 0" {...face} />
-        </g>
-        <g className="tt-moon" {...face}>
-          <path d="M8 11.4q1.6 1.6 3.2 0M14.8 11.4q1.6 1.6 3.2 0" />
-          <path d="M12.2 16.2h1.6" />
-        </g>
-      </svg>
-    </span>
-  );
+    const at = audioCtx.currentTime + 0.005;
+    const src = audioCtx.createBufferSource();
+    const band = audioCtx.createBiquadFilter();
+    const amp = audioCtx.createGain();
+    src.buffer = noise;
+    band.type = "bandpass";
+    band.frequency.value = 3200 * (up ? 1 : 0.84);
+    band.Q.value = 1.4;
+    amp.gain.setValueAtTime(0.4, at);
+    amp.gain.exponentialRampToValueAtTime(0.0001, at + 0.016);
+    src.connect(band).connect(amp).connect(audioCtx.destination);
+    src.onended = () => src.disconnect();
+    src.start(at);
+    src.stop(at + 0.026);
+  } catch {}
 }
 
 /**
- * Light / dark switch. Follows the system until the first tap, then remembers.
- *
- * Built like the site's other physical controls (ink outline, a hard side
- * that presses down), with a pixel-art landscape for a track: a dawn sky with
- * clouds and marigold hills by day; the game-night sky, violet hills and
- * twinkling stars by night. The knob rolls across between a smiling sun and a
- * sleeping moon. Which scene shows is decided in CSS from the page's theme
- * (globals.css, "Theme toggle"), so it's right from the first paint.
+ * A sun in light mode, a moon in dark. Which icon shows is decided in CSS
+ * from <html data-theme> and the system setting, so it's right on first
+ * paint, before React hydrates.
  */
 export default function ThemeToggle({ className }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, resolved, () => "light");
   const dark = theme === "dark";
 
-  function toggle() {
+  const [state, setState] = useState<IconState>("rest");
+
+  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    paintChrome(next);
-    try {
-      localStorage.setItem(KEY, next);
-    } catch {}
+    const root = document.documentElement;
+    snap(next === "light");
+
+    const apply = () => {
+      root.dataset.theme = next;
+      paintChrome(next);
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {}
+    };
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
+    };
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+
+    // the new theme spreads out in a circle from the button
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("theme-flip");
+    const t = doc.startViewTransition(apply);
+    t.ready
+      .then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+          { duration: REVEAL_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
+        );
+      })
+      .catch(() => {});
+    t.finished.finally(() => root.classList.remove("theme-flip"));
   }
 
+  // Only the icon on show follows the pointer, so the other one plays its
+  // animation as it arrives.
   return (
     <button
       type="button"
       role="switch"
       aria-checked={dark}
       aria-label="Dark mode"
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggle}
-      className={`tt-switch ${className ?? ""}`}
+      onPointerEnter={() => setState("hover")}
+      onPointerLeave={() => setState("rest")}
+      onPointerDown={() => setState("press")}
+      onPointerUp={() => setState("hover")}
+      onPointerCancel={() => setState("rest")}
+      onFocus={(e) => e.currentTarget.matches(":focus-visible") && setState("hover")}
+      onBlur={() => setState("rest")}
+      className={`icon-btn ${className ?? ""}`}
     >
-      <span className="tt-track" aria-hidden="true">
-        <svg viewBox={`0 0 ${COLS} ${ROWS}`} className="tt-scene" shapeRendering="crispEdges">
-          <rect className="tt-sky-day" width={COLS} height={ROWS} />
-          <rect className="tt-sky-night" width={COLS} height={ROWS} />
-          <path className="tt-clouds" d={CLOUDS} />
-          <path className="tt-star" d={SPARKLE} style={{ "--i": 0 } as React.CSSProperties} />
-          {STARS.map(([x, y], i) => (
-            <rect
-              key={i}
-              className="tt-star"
-              x={x}
-              y={y}
-              width="1"
-              height="1"
-              style={{ "--i": i + 1 } as React.CSSProperties}
-            />
-          ))}
-          <g transform="translate(14 2)">
-            <path className="tt-zed" d={ZED} />
-          </g>
-          <path className="tt-hill-low" d={HILLS.low} />
-          <path className="tt-hill-top" d={HILLS.top} />
-        </svg>
+      <span className="theme-icon theme-icon-sun">
+        <SunIcon size={24} state={dark ? "rest" : state} />
       </span>
-      <Knob />
+      <span className="theme-icon theme-icon-moon">
+        <MoonIcon size={24} state={dark ? state : "rest"} />
+      </span>
     </button>
   );
 }

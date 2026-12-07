@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { playerScore, useImposter } from "@/store/imposterStore";
 import EndGameButton from "../EndGameButton";
+import SoundIcon from "../play/SoundIcon";
 
 export default function Scoreboard() {
   const state = useImposter();
@@ -20,7 +21,7 @@ export default function Scoreboard() {
           aria-label={state.muted ? "Turn sound on" : "Mute sound"}
           className="keycap tone-white h-9 w-9 text-sm"
         >
-          {state.muted ? "🔇" : "🔊"}
+          <SoundIcon muted={state.muted} />
         </button>
         <button
           type="button"
@@ -52,7 +53,7 @@ export default function Scoreboard() {
                 >
                   −
                 </button>
-                <span className="w-6 text-center font-display text-xl font-extrabold tabular-nums">
+                <span className="w-6 text-center font-display text-xl font-semibold tabular-nums">
                   {playerScore(state, p.id)}
                 </span>
                 <button
@@ -66,7 +67,7 @@ export default function Scoreboard() {
               </li>
             ))}
           </ol>
-          <p className="text-center text-xs text-ink/50">
+          <p className="text-center text-xs text-ink/65">
             Crew +1 each for catching the imposter · imposter +2 for getting
             away · +1 for stealing with the right guess.
           </p>

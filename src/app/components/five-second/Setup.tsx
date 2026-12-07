@@ -11,17 +11,19 @@ import {
 } from "@/lib/categories/topics";
 import { sfx } from "@/lib/sfx";
 import { useFiveSecond } from "@/store/fiveSecondStore";
+import { toneKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const SECONDS = [3, 5, 7, 10];
 const TARGETS = [5, 10, 15];
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/50">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -44,7 +46,7 @@ function PlayersInput({
       }}
       placeholder="Players (optional): Asha, Ravi…"
       aria-label="Player names, comma separated, to rotate who answers"
-      className="field mt-2 min-h-10 border-[color-mix(in_oklab,var(--tone-dark)_50%,transparent)] bg-surface/80 py-1.5 text-sm"
+      className="field mt-2 min-h-10 text-sm"
     />
   );
 }
@@ -60,12 +62,12 @@ export default function Setup() {
   const canStart = settings.packs.length > 0;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <h2 className="play-h">
           New game
         </h2>
-        <p className="mt-1 text-ink/60">
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Two teams take turns. A player gets a category and has a few seconds
           to name three things in it. Someone from the other team holds the
           phone and judges.
@@ -78,15 +80,13 @@ export default function Setup() {
           {teams.map((team, i) => (
             <li key={team.id} className={`brick brick-flat tone-${team.tone} p-3`}>
               <div className="flex items-center gap-2">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-[var(--tone-edge)] bg-[var(--tone-solid)] font-display font-extrabold text-white">
-                  {i + 1}
-                </span>
+                <Face kind={toneKind(team.tone)} />
                 <input
                   aria-label={`Team ${i + 1} name`}
                   value={team.name}
                   maxLength={20}
                   onChange={(e) => s.renameTeam(team.id, e.target.value)}
-                  className="field min-h-10 flex-1 border-[var(--tone-dark)] py-1.5 font-display font-bold"
+                  className="field min-w-0 flex-1 font-display font-semibold"
                 />
               </div>
               <PlayersInput
@@ -98,10 +98,10 @@ export default function Setup() {
         </ul>
       </section>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <section className="grid gap-10 sm:grid-cols-2 sm:gap-6">
         <div>
           <Label hint="The classic is 5">Seconds to answer</Label>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-4 gap-2">
             {SECONDS.map((sec) => (
               <button
                 key={sec}
@@ -117,7 +117,7 @@ export default function Setup() {
         </div>
         <div>
           <Label>First to</Label>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {TARGETS.map((n) => (
               <button
                 key={n}
@@ -178,25 +178,24 @@ export default function Setup() {
             onChange={() => s.togglePack(AFTER_DARK_ID)}
             className="peer sr-only"
           />
-          <span className="relative h-7 w-12 shrink-0 rounded-full border-2 border-line bg-track shadow-[inset_0_2px_0_rgb(0_0_0/0.06)] transition-colors peer-checked:border-[#c63a28] peer-checked:bg-[#ff5a45] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border-2 after:border-line after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:border-[#c63a28] peer-focus-visible:outline-3" />
+          <span className="switch" />
           <span>
             <span className="block font-bold">
               {afterDarkPack.label}{" "}
-              <span className="font-normal text-ink/50">
+              <span className="font-normal text-ink/65">
                 · {afterDarkPack.topics.length}
               </span>
             </span>
-            <span className="block text-sm text-ink/60">
+            <span className="block text-sm text-ink/65">
               Cheeky, grown-up categories. Leave off when kids are playing.
             </span>
           </span>
         </label>
       </section>
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink/60">
+      
+      <div className="contents">
+        <p className="text-sm text-ink/65">
           <strong className="text-ink">{fresh}</strong> fresh categories ready
           {s.played.length > 0 && (
             <>
@@ -224,7 +223,7 @@ export default function Setup() {
             sfx.unlock();
             s.startGame();
           }}
-          className="btn tone-game min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Start game
         </button>

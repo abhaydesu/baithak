@@ -5,26 +5,26 @@
 /* ------------------------------------------------------------------ */
 
 @theme {
-  /* Warm off-white page; white is kept for surfaces that sit on it */
-  --color-paper: light-dark(#faf8f4, #1b1612);
-  --color-surface: light-dark(#ffffff, #272019);
-  /* Alternate section bands */
-  --color-paper-deep: light-dark(#f2eee6, #221c17);
-  --color-ink: light-dark(#1c1917, #f3eee6);
-  --color-ink-soft: light-dark(#66615a, #b3a99b);
-  --color-line: light-dark(#e8e3d9, #3a3128);
-  /* Text on an ink-filled surface (pressed pills, badges) */
-  --color-on-ink: light-dark(#ffffff, #1b1612);
-  /* Outline of the 3D objects (buttons, stickers, cards). Stays dark. */
-  --color-outline: light-dark(#1c1917, #0d0a08);
+  /* Crisp off-white canvas with a whisper of warmth; obsidian in dark mode */
+  --color-paper: light-dark(#fbfaf8, #100f0e);
+  --color-surface: light-dark(#ffffff, #181715);
+  /* Recessed tiles, bento cards, segmented tracks */
+  --color-paper-deep: light-dark(#f3f1ed, #1d1b18);
+  --color-ink: light-dark(#141210, #f6f4f0);
+  --color-ink-soft: light-dark(#6a655e, #9e9890);
+  --color-line: light-dark(#e7e3dc, #2a2723);
+  /* Text on an ink-filled surface (primary buttons, active pills) */
+  --color-on-ink: light-dark(#ffffff, #100f0e);
+  /* Outline of the 3D objects inside games (bricks, stickers). Stays dark. */
+  --color-outline: light-dark(#141210, #090807);
   /* Status text, brightened in the dark so it reads on dark faces */
   --color-danger: light-dark(#c63a28, #ff7d69);
   --color-alert: light-dark(#e2412d, #ff6b57);
   --color-success: light-dark(#178443, #4fd18a);
   --color-info: light-dark(#1a64c7, #82b1ff);
   /* Switch track, off */
-  --color-track: light-dark(#ffffff, #3a3128);
-  /* Brand palette: the pixel horizon's colours (see src/lib/gameArt.ts) */
+  --color-track: light-dark(#ffffff, #2a2723);
+  /* Brand palette: lives in product UI, game art, and tiny accents */
   --color-marigold: #f5b82e;
   --color-saffron: #f2862e;
   --color-rani: #e2457e;
@@ -32,86 +32,41 @@
   --color-indigo: #4b3a9e;
   --color-night: #15121f;
 
-  /* Next.js injects --font-bricolage / --font-poppins on <html> at runtime.
-     Tailwind emits @theme vars as :root custom properties, so var() here
-     resolves correctly once the page loads. */
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-logo: var(--font-jakarta), system-ui, -apple-system, sans-serif;
 
   --ease-bounce: cubic-bezier(0.3, 0.7, 0.4, 1.5);
 }
 
 /*
- * Every colored surface reads from five tone variables:
- *   --tone-light / --tone / --tone-dark  → pastel brick faces + edge
- *   --tone-solid / --tone-edge           → saturated buttons + accents
+ * The games' colours. Each tone is one flat field and one flat paint:
+ *   --tone        the field: a stage, a row (pale, or deep in dark mode)
+ *   --tone-solid  the paint: buttons, picked chips, bars. Always takes ink.
+ * The paints are the five regulars' own (landing/palette.ts), plus two.
  */
-/* Warm to match the paper, so a white brick sits on the page, not on grey */
 :root,
 .tone-white {
-  --tone-light: light-dark(#ffffff, #30271f);
-  --tone: light-dark(#fdfbf7, #2a2119);
-  --tone-dark: light-dark(#e3dccf, #4a3e32);
+  --tone: light-dark(#f3f0ea, #1f1c19);
   --tone-solid: light-dark(#1c1917, #f3eee6);
-  --tone-edge: light-dark(#000000, #a0968a);
-  --tone-on: light-dark(#ffffff, #1b1612);
+  --tone-on: light-dark(#ffffff, #1c1917);
 }
-/* Danger / the bomb: a warm red that sits with the saffron */
-.tone-red {
-  --tone-light: light-dark(#ffe6de, #462219);
-  --tone: light-dark(#ffbca8, #3a2018);
-  --tone-dark: light-dark(#e0603f, #81291c);
-  --tone-solid: #f0452e;
-  --tone-edge: #b52f1a;
-}
-/* Saffron */
-.tone-orange {
-  --tone-light: light-dark(#ffebd6, #462d19);
-  --tone: light-dark(#ffcb9c, #3a2718);
-  --tone-dark: light-dark(#de7a24, #824a1c);
-  --tone-solid: #f2862e;
-  --tone-edge: #b85f12;
-}
-/* Marigold */
-.tone-yellow {
-  --tone-light: light-dark(#fff3cf, #473619);
-  --tone: light-dark(#fbd977, #3a2c18);
-  --tone-dark: light-dark(#d19a14, #84621c);
-  --tone-solid: #f5b82e;
-  --tone-edge: #b8860b;
-}
-/* Success: a calm green that sits beside the brand colours */
-.tone-green {
-  --tone-light: light-dark(#e0f5e7, #253323);
-  --tone: light-dark(#b1e4c3, #242b1e);
-  --tone-dark: light-dark(#43a96a, #205a38);
-  --tone-solid: #2fa866;
-  --tone-edge: #1b7a47;
-}
-.tone-blue {
-  --tone-light: light-dark(#e2eaff, #282a39);
-  --tone: light-dark(#b9cbfb, #26252c);
-  --tone-dark: light-dark(#6b8fe6, #2a4079);
-  --tone-solid: #4272e8;
-  --tone-edge: #2a4fb0;
-}
-/* Violet */
-.tone-purple {
-  --tone-light: light-dark(#ede7ff, #32263d);
-  --tone: light-dark(#cdc0ff, #2d222f);
-  --tone-dark: light-dark(#8266e8, #473484);
-  --tone-solid: #7c5cff;
-  --tone-edge: #5436d6;
-}
-/* Rani */
+.tone-red { --tone: light-dark(#ffd0c4, #6b2415); --tone-solid: #ff5a36; }
+.tone-orange { --tone: light-dark(#ffdcb0, #7a3a0a); --tone-solid: #ff9a3d; }
+.tone-yellow { --tone: light-dark(#f7ec8b, #6e4a00); --tone-solid: #ffbf2f; }
+.tone-green { --tone: light-dark(#c0eed9, #125240); --tone-solid: #1fb57a; }
+.tone-blue { --tone: light-dark(#c9d7ff, #263a80); --tone-solid: #5a8bff; }
+.tone-purple { --tone: light-dark(#dccdff, #41328a); --tone-solid: #a184ff; }
+.tone-pink { --tone: light-dark(#ffd3e4, #6b2347); --tone-solid: #ff8abf; }
+.tone-red,
+.tone-orange,
+.tone-yellow,
+.tone-green,
+.tone-blue,
+.tone-purple,
 .tone-pink {
-  --tone-light: light-dark(#ffe3ed, #432227);
-  --tone: light-dark(#ffb4cd, #382021);
-  --tone-dark: light-dark(#d65b88, #7a2944);
-  --tone-solid: #e2457e;
-  --tone-edge: #ad2658;
+  --tone-on: #1c1917;
 }
-
 
 /* Dark mode. Every colour token above is a light-dark() pair, so switching
    the colour scheme is all it takes. It follows the system, or the toggle
@@ -121,13 +76,10 @@
   color-scheme: light;
   /* Highlights and wells on bricks, chips and keycaps */
   --hl: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  /* The face of a key or chip, and of a card; the game stage redefines both */
+  --key: light-dark(#efece6, #26231f);
+  --card: light-dark(#f3f0ea, #1b1916);
   --well: light-dark(rgb(255 255 255 / 0.7), rgb(0 0 0 / 0.22));
-  --keycap-side: light-dark(#e3dccf, #100c09);
-  /* The logo mark (src/lib/og/mark.tsx) */
-  --logo-pill: light-dark(#2a2019, #f9f7f3);
-  --logo-slot: light-dark(#f9f7f3, #2a2019);
-  --logo-blue: light-dark(#4f5bd9, #6e7bff);
-  --logo-green: light-dark(#1f8a6e, #2fb58f);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -154,19 +106,13 @@
   --color-alert: #e2412d;
   --color-success: #178443;
   --color-info: #1a64c7;
-  --tone-light: #ffffff;
-  --tone: #fdfbf7;
-  --tone-dark: #e3dccf;
+  --tone: #f3f0ea;
   --tone-solid: #1c1917;
-  --tone-edge: #000000;
   --tone-on: #ffffff;
+  --key: #efece6;
+  --card: #f3f0ea;
   --hl: rgb(255 255 255 / 0.7);
   --well: rgb(255 255 255 / 0.7);
-  --keycap-side: #e3dccf;
-  --logo-pill: #2a2019;
-  --logo-slot: #f9f7f3;
-  --logo-blue: #4f5bd9;
-  --logo-green: #1f8a6e;
   color: var(--color-ink);
 }
 
@@ -216,242 +162,129 @@ body {
 
 @layer components {
 /* ------------------------------------------------------------------ */
-/* Brick: the core colored, glossy 3D surface                          */
+/* Inside the games: flat rows, buttons, keys, cards and fields          */
 /* ------------------------------------------------------------------ */
 
+/* A row or tile in its tone */
 .brick {
-  --lift: 5px;
   position: relative;
-  isolation: isolate;
   border-radius: 1.75rem;
-  border: 2px solid var(--tone-dark);
-  background: linear-gradient(180deg, var(--tone-light) 0%, var(--tone) 100%);
-  box-shadow:
-    inset 0 2px 0 var(--hl),
-    0 var(--lift) 0 var(--tone-dark),
-    0 calc(var(--lift) + 8px) 20px -12px
-      color-mix(in oklab, var(--tone-dark) 60%, transparent);
-  transition:
-    transform 0.22s var(--ease-bounce),
-    box-shadow 0.22s var(--ease-bounce);
+  background: var(--tone);
 }
-
 .brick-flat {
-  --lift: 4px;
-  border-radius: 1.25rem;
+  border-radius: 1.375rem;
 }
-
-@media (hover: hover) {
-  .brick-press:hover {
-    --lift: 9px;
-    transform: translateY(-3px);
-  }
+/* On a coloured stage, plain rows turn into cards */
+.stage-live .brick.tone-white {
+  background: var(--card);
 }
-
+.brick-press {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.2s ease;
+}
 .brick-press:active {
-  --lift: 1px;
-  transform: translateY(5px);
-  transition-duration: 0.06s;
+  scale: 0.98;
 }
 
-/* Divider inside a brick, like the stacked rows in a list card */
-.brick-divider {
-  height: 2px;
-  background: var(--tone-dark);
-  opacity: 0.35;
-  box-shadow: 0 1px 0 var(--hl);
-}
-
-/* ------------------------------------------------------------------ */
-/* Lego studs                                                          */
-/* ------------------------------------------------------------------ */
-
-.studs {
-  position: absolute;
-  top: -11px;
-  left: 1.5rem;
-  display: flex;
-  gap: 0.6rem;
-  pointer-events: none;
-}
-
-.stud {
-  width: 28px;
-  height: 11px;
-  border: 2px solid var(--tone-dark);
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-  background: linear-gradient(180deg, var(--tone-light), var(--tone));
-  box-shadow: inset 0 2px 0 var(--hl);
-}
-
-/* ------------------------------------------------------------------ */
-/* Buttons                                                             */
-/* ------------------------------------------------------------------ */
-
+/* Buttons take their tone's paint; .tone-game is the one main action, in ink */
 .btn {
-  --press: 5px;
-  --outline: var(--color-outline);
-  position: relative;
+  --c: var(--tone-solid);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 3rem;
-  /* room for the side, so pressing never shifts the layout */
-  margin-bottom: 6px;
+  min-height: 3.25rem;
   padding: 0.75rem 1.4rem;
-  border-radius: 999px;
-  border: 2px solid var(--outline);
-  background: var(--tone-solid);
-  color: var(--tone-on, #ffffff);
+  border-radius: 1.75rem;
+  background: var(--c);
+  color: var(--tone-on);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: -0.01em;
-  /* face highlight, then the side, then the outline around the side */
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.35),
-    0 var(--press) 0 0 var(--tone-edge),
-    0 var(--press) 0 2px var(--outline);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  word-spacing: 0.14em;
+  line-height: 1.15;
+  text-wrap: balance;
   transition:
-    transform 0.14s var(--ease-bounce),
-    box-shadow 0.14s var(--ease-bounce);
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 0.2s ease,
+    opacity 0.2s ease;
   user-select: none;
+  touch-action: manipulation;
   cursor: pointer;
 }
-
-/* The game's own colour (set by GamePlayShell as --game / --game-on) */
 .tone-game {
-  --tone-solid: var(--game, #f5b82e);
-  --tone-edge: color-mix(in oklab, var(--game, #f5b82e) 68%, black);
-}
-.tone-game.btn {
-  color: var(--game-on, #1c1917);
-}
-
-/* Light faces take dark type */
-.tone-yellow.btn,
-.tone-orange.btn,
-.tone-yellow .btn:not([class*="tone-"]) {
-  color: #1c1917;
+  --tone-solid: var(--color-ink);
+  --tone-on: var(--color-on-ink);
 }
 .tone-white.btn {
+  --c: var(--key);
   color: var(--color-ink);
 }
-
-.tone-white.btn {
-  background: var(--color-surface);
-  --tone-edge: var(--tone-dark);
-  --outline: var(--tone-dark);
-}
-
 @media (hover: hover) {
   .btn:hover {
-    --press: 7px;
-    transform: translateY(-2px);
+    background: color-mix(in oklab, var(--c) 90%, var(--color-ink));
+  }
+  .tone-game.btn:hover {
+    background: color-mix(in oklab, var(--c) 86%, light-dark(#fff, #8a8378));
   }
 }
-
 .btn:active,
 .btn[data-pressed="true"] {
-  --press: 1px;
-  transform: translateY(4px);
-  transition-duration: 0.06s;
+  scale: 0.97;
+  transition-duration: 0.08s;
 }
-
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.35;
+  scale: 1;
   cursor: not-allowed;
 }
-
 .btn-sm {
-  --press: 3px;
   min-height: 2.75rem;
-  margin-bottom: 4px;
-  padding: 0.4rem 0.95rem;
-  font-size: 0.85rem;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.9375rem;
 }
 
-.btn-sm:active,
-.btn-sm[data-pressed="true"] {
-  transform: translateY(2px);
-}
-
-/* ------------------------------------------------------------------ */
-/* Keycap: the nav + toggle chip style                                 */
-/* ------------------------------------------------------------------ */
-
+/* A key: options, names, small actions. At least 44px square. */
 .keycap {
-  --press: 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--color-line);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-weight: 600;
-  line-height: 1.1;
-  box-shadow:
-    inset 0 1.5px 0 var(--hl),
-    0 var(--press) 0 var(--keycap-side),
-    0 calc(var(--press) + 5px) 10px -6px rgb(0 0 0 / 0.16);
-  transition:
-    transform 0.16s var(--ease-bounce),
-    box-shadow 0.16s var(--ease-bounce),
-    color 0.15s,
-    background 0.15s;
-  cursor: pointer;
-  user-select: none;
-}
-
-@media (hover: hover) {
-  .keycap:hover {
-    --press: 5px;
-    transform: translateY(-2px);
-  }
-}
-
-.keycap:active {
-  --press: 0px;
-  transform: translateY(3px);
-  transition-duration: 0.06s;
-}
-
-/* Fingers first: every toggle and chip is at least 44px square */
-.keycap {
   min-width: 2.75rem;
   min-height: 2.75rem;
+  border-radius: 1.375rem;
+  background: var(--key);
+  color: var(--color-ink);
+  font-weight: 500;
+  line-height: 1.2;
+  transition:
+    scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
 }
-
+@media (hover: hover) {
+  .keycap:hover {
+    background: color-mix(in oklab, var(--key) 94%, var(--color-ink));
+  }
+}
+.keycap:active {
+  scale: 0.95;
+  transition-duration: 0.08s;
+}
 .keycap:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
+  scale: 1;
   cursor: not-allowed;
 }
-
-/* Selected: pressed in, and filled with its colour */
 .keycap[aria-current="page"],
 .keycap[aria-pressed="true"] {
-  --press: 1px;
-  transform: translateY(2px);
-  color: var(--color-ink);
-  border-color: var(--tone-dark);
-  background: var(--tone);
-  box-shadow:
-    inset 0 2px 0 var(--hl),
-    0 var(--press) 0 var(--tone-dark);
-}
-
-.tone-white.keycap[aria-pressed="true"],
-.tone-white.keycap[aria-current="page"] {
-  color: var(--color-on-ink);
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.18),
-    0 var(--press) 0 light-dark(#000000, #8f8578);
+  background: var(--tone-solid);
+  color: var(--tone-on);
 }
 
 /* ------------------------------------------------------------------ */
@@ -463,36 +296,73 @@ body {
   align-items: center;
   gap: 0.35rem;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in oklab, var(--tone-dark) 70%, transparent);
-  background: var(--well);
-  padding: 0.2rem 0.65rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: var(--key);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--color-ink);
-  box-shadow: inset 0 1px 0 var(--hl);
 }
 
+/* A card: a secret word, a question, a note */
 .inset-well {
-  border-radius: 1.1rem;
-  border: 2px solid color-mix(in oklab, var(--tone-dark) 55%, transparent);
-  background: var(--well);
-  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.05);
+  border-radius: 1.75rem;
+  background: var(--card);
 }
 
 .field {
   width: 100%;
   min-height: 3rem;
-  border-radius: 0.9rem;
-  border: 2px solid var(--color-line);
-  background: var(--color-surface);
-  padding: 0.6rem 0.9rem;
+  border-radius: 1.25rem;
+  background: var(--key);
+  padding: 0.6rem 1.1rem;
   font-size: 1rem; /* ≥16px avoids iOS zoom on focus */
-  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.04);
+  transition: box-shadow 0.2s ease;
 }
-
+.field::placeholder {
+  color: var(--color-ink-soft);
+}
+.stage-live .inset-well .field {
+  background: var(--key);
+}
+.brick .field,
+.inset-well .field {
+  background: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+}
 .field:focus {
   outline: none;
-  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+/* On or off. Sits after a visually hidden checkbox with the `peer` class. */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: light-dark(#ddd6ca, #3a362f);
+  transition: background-color 0.2s ease;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  left: 0.25rem;
+  top: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: #fffefb;
+  transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.peer:checked ~ .switch {
+  background: #1fb57a;
+}
+.peer:checked ~ .switch::after {
+  translate: 1.25rem 0;
+}
+.peer:focus-visible ~ .switch {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 .scribble-underline {
@@ -659,262 +529,296 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Steady hover zones for 3D buttons and cards                         */
+/* Wordmark (src/app/components/Logo.tsx)                              */
+/* Hover: the five friends around the phone hop, one after another.    */
 /* ------------------------------------------------------------------ */
-
-/*
- * These lift on hover. Without this, a pointer resting on the bottom 3D edge
- * falls off the element as it rises, un-hovers, drops back, and flickers.
- * An invisible layer covers the face plus the edge below it, so the hover
- * zone stays put while the face moves. Static cards are left out because the
- * layer would sit over the buttons inside them.
- */
-.keycap {
-  position: relative;
+.brand-mark {
+  transform-origin: 50% 100%;
 }
-.keycap::after,
-.press::after,
-.btn::after {
+.brand-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .brand:hover .brand-mark {
+    animation: brand-hop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .brand:hover .brand-eyes {
+    animation: brand-blink 0.22s 0.45s ease-in-out;
+  }
+}
+@keyframes brand-hop {
+  0%, 100% { transform: none; }
+  18% { transform: scale(1.08, 0.88); }
+  50% { transform: translateY(-16%) scale(0.96, 1.05); }
+  82% { transform: scale(1.06, 0.93); }
+}
+@keyframes brand-blink {
+  50% { transform: scaleY(0.1); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Pill buttons, on the home page and in the header: flat ink, or a     */
+/* quiet neutral. The colour on the page belongs to the pictures.       */
+/* ------------------------------------------------------------------ */
+.btn-pill {
+  --face: var(--color-ink);
+  --on: var(--color-on-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.6rem;
+  border-radius: 9999px;
+  background: var(--face);
+  color: var(--on);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  word-spacing: 0.14em;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+  user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.btn-pill-quiet {
+  --face: light-dark(#efece6, #26231f);
+  --on: var(--color-ink);
+}
+.btn-pill-sm {
+  position: relative;
+  gap: 0.35rem;
+  min-height: 2.375rem;
+  padding: 0.25rem 1.05rem 0.25rem 0.85rem;
+  font-size: 0.9375rem;
+}
+/* 44px to the thumb */
+.btn-pill-sm::after {
   content: "";
   position: absolute;
-  /* Just the edge plus the 2px lift, so it never overlaps a neighbour. */
-  inset: -2px 0 calc(-1 * (var(--press, 4px) + 2px)) 0;
+  inset: -3px 0;
 }
-
-/* ------------------------------------------------------------------ */
-/* Wordmark (src/app/components/Logo.tsx)                              */
-/*   full:    "baithak" in the display face                            */
-/*   compact: "aithak" slides behind the b, then the b's bowl breaks    */
-/*            into the five dots and its stem rounds into the pill      */
-/*   hover:   letters wave (full) / dots hop, pill leans (compact)      */
-/*   press:   the whole thing squishes                                  */
-/* Each state's rules carry the timing for arriving in that state, so   */
-/* the two directions are choreographed separately.                     */
-/* ------------------------------------------------------------------ */
-/* The display face has an optical-size axis, which reshapes the b with the
-   font size. Pin it, so the measurements below (taken at opsz 32, weight 800,
-   94% width; in em) hold at every size the logo is set at. */
-.logo-inner {
-  font-variation-settings: "opsz" 32;
-  transform-origin: 30% 100%;
-  transition: transform 0.25s var(--ease-bounce);
+.btn-pill-round {
+  width: 3.25rem;
+  padding: 0;
 }
-.logo:active .logo-inner {
-  transform: scale(0.94, 0.9);
+@media (hover: hover) {
+  .btn-pill:hover {
+    background: color-mix(in oklab, var(--face) 86%, light-dark(#fff, #8a8378));
+  }
+  .btn-pill-quiet:hover {
+    background: color-mix(in oklab, var(--face) 94%, var(--color-ink));
+  }
+}
+.btn-pill:active {
+  scale: 0.96;
   transition-duration: 0.08s;
 }
-.logo .logo-letter {
-  transition: transform 0.3s var(--ease-bounce);
+.btn-pill:disabled {
+  opacity: 0.35;
+  scale: 1;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-pill {
+    transition: none;
+  }
 }
 
-/* The b, cut into its stem and its bowl at the point where they meet */
-/* stem: 0.0525–0.21em across; bowl: centre (0.3075em, 0.565em down the
-   line box), 0.255em × 0.275em; ascender 0.7075em; baseline 0.8275em down */
-.logo-b-stem {
-  clip-path: inset(-0.2em calc(100% - 0.24em) -0.2em -0.2em);
-  transition: opacity 0.15s 0.2s;
-}
-/* The bowl carries a thin paper-coloured halo, so letters passing behind it
-   part from it cleanly instead of fusing to its edge. It's cut just clear of
-   the stem, so the halo never draws over the stem half. */
-.logo-b-bowl {
-  -webkit-text-stroke: 0.05em var(--color-paper);
-  paint-order: stroke fill;
-  clip-path: inset(-0.2em -0.3em -0.2em 0.235em);
-  transform-origin: 0.3075em 0.565em;
-  transition: opacity 0.12s 0.25s, transform 0.2s 0.2s;
-}
-/* The mark, laid over the letter: pill on the stem, bottom on the baseline */
-.logo-mark {
-  position: absolute;
-  left: 0.043em;
-  top: 0.12em;
-  height: 0.7075em;
-  width: calc(0.7075em * 278 / 297);
-  overflow: visible;
+/* ------------------------------------------------------------------ */
+/* Header (src/app/components/NavDock.tsx)                             */
+/* Open and unboxed at the top of a page; a floating pill once scrolled. */
+/* ------------------------------------------------------------------ */
+.nav-header {
+  --nav-font: var(--font-display);
+  --nav-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: calc(env(safe-area-inset-top) + 0.375rem) calc(env(safe-area-inset-right) + 0.5rem) 0.375rem
+    calc(env(safe-area-inset-left) + 0.5rem);
+  /* only the bar itself catches taps; the page shows around the pill */
   pointer-events: none;
-  transform-origin: 20% 100%;
 }
-.logo-mark * {
-  transform-box: fill-box;
-  transform-origin: center;
+.nav-header > * {
+  pointer-events: auto;
 }
-.logo-pill {
-  opacity: 0;
-  transform-origin: 50% 100%;
-  transition: opacity 0.15s 0.2s, transform 0.35s var(--ease-bounce);
-}
-.logo-slot {
-  animation: logo-blink 6s infinite 2.5s;
-}
-/* Beads on the bowl, ink-coloured, until they roll out to their seats */
-.logo-seat {
-  opacity: 0;
-  transform: translate(var(--sx), var(--sy));
-  transition:
-    transform 0.3s cubic-bezier(0.5, 0, 0.75, 0),
-    opacity 0.1s 0.28s;
-}
-.logo-dot {
-  fill: var(--color-ink);
-  transition: fill 0.2s;
-}
-
-/* The word slides behind the b. The clip reaches back over the b to the
-   right edge of its stem (0.345em in from the b's 0.5555em advance), and a
-   mask the shape of the bowl hides the letters as they pass under it, so
-   they vanish along the bowl's curve and behind the stem rather than at a
-   straight line. */
-.logo-word-clip {
-  display: block;
-  overflow: hidden;
-  /* Room for the letter wave and the k's ascender, without moving the line */
-  padding: 0.2em 0 0.12em;
-  margin: -0.2em -0.1em -0.12em -0.345em;
-  --bowl: radial-gradient(0.256em 0.28em at 0.0975em 0.765em, transparent 97%, #000 100%);
-  -webkit-mask-image: var(--bowl);
-  mask-image: var(--bowl);
-}
-.logo-word-track {
+.nav-bar {
   display: flex;
-  /* left: back to just after the b; right: the k's overhang */
-  padding: 0 0.1em 0 0.35em;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 3.25rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 0.75rem 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
   transition:
-    transform 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.3s,
-    opacity 0.1s 0.3s;
+    max-width 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
-
-/* ---- compact: word away (0–0.5s), then b → mark (0.3–0.9s) ---- */
-.logo[data-compact="true"] .logo-word-track {
-  transform: translateX(-100%);
-  opacity: 0;
-  transition:
-    transform 0.5s cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 0.15s 0.4s;
-}
-.logo[data-compact="true"] .logo-b-bowl {
-  opacity: 0;
-  transform: scale(0.7);
-  transition: opacity 0.2s 0.3s, transform 0.25s 0.3s;
-}
-.logo[data-compact="true"] .logo-seat {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.08s 0.3s,
-    transform 0.55s var(--ease-bounce) calc(0.38s + var(--i) * 45ms);
-}
-.logo[data-compact="true"] .logo-dot {
-  fill: var(--c);
-  transition: fill 0.35s calc(0.45s + var(--i) * 45ms);
-}
-.logo[data-compact="true"] .logo-b-stem {
-  opacity: 0;
-  transition: opacity 0.2s 0.5s;
-}
-.logo[data-compact="true"] .logo-pill {
-  opacity: 1;
-  transition: opacity 0.2s 0.5s, transform 0.35s var(--ease-bounce);
-}
-/* and a little squish as it settles */
-.logo[data-compact="true"] .logo-mark {
-  animation: logo-gulp 0.45s var(--ease-bounce) 0.85s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .logo[data-compact="false"]:hover .logo-letter {
-    animation: logo-wave 0.5s var(--ease-bounce);
-    animation-delay: calc(var(--i) * 40ms);
-  }
-  .logo[data-compact="true"]:hover .logo-pill {
-    transform: rotate(-6deg);
-  }
-  .logo[data-compact="true"]:hover .logo-dot {
-    animation: logo-hop 0.5s var(--ease-bounce);
-    animation-delay: calc(var(--i) * 55ms);
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Navigation (src/app/components/NavDock.tsx)                         */
-/* ------------------------------------------------------------------ */
-/* Solid paper: the header passes over bright art and the dark night band,
-   so a see-through bar would let them bleed into the logo. */
-.nav-top {
-  background: var(--color-paper);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.25s, box-shadow 0.25s;
-}
-.nav-top[data-scrolled="true"] {
+.nav-header[data-raised="true"] .nav-bar {
+  background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+  /* prefixed first: the CSS build keeps only the last of the pair */
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
   border-color: var(--color-line);
-  box-shadow: 0 8px 24px -18px rgb(28 25 23 / 0.35);
+  box-shadow: 0 4px 14px -8px rgb(0 0 0 / 0.16);
 }
-.nav-tabs {
-  box-shadow: inset 0 1px 0 var(--hl), 0 6px 18px -14px rgb(28 25 23 / 0.4);
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
 }
-/* A seat-coloured dot that pops in on hover and stays on the current tab */
-.nav-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: var(--dot);
-  opacity: 0;
-  transform: scale(0);
-  transition: transform 0.25s var(--ease-bounce), opacity 0.2s ease;
+.nav-links {
+  position: relative;
+  display: none;
+  align-items: center;
 }
-.nav-tab[aria-current="page"] .nav-dot {
-  opacity: 1;
-  transform: scale(1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .nav-tab:hover .nav-dot {
-    opacity: 1;
-    transform: scale(1);
+@media (min-width: 768px) {
+  .nav-header {
+    padding-inline: calc(env(safe-area-inset-left) + 0.75rem) calc(env(safe-area-inset-right) + 0.75rem);
+  }
+  /* equal side columns keep the links in the true centre */
+  .nav-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    padding-inline: 1.25rem;
+  }
+  .nav-header[data-raised="true"] .nav-bar {
+    max-width: 47rem;
+    padding-inline: 1.125rem 0.375rem;
+  }
+  .nav-links {
+    display: flex;
+  }
+  .nav-actions {
+    justify-content: flex-end;
+    gap: 0.625rem;
   }
 }
-.nav-tab-inner {
-  transition: transform 0.15s;
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.95rem;
+  border-radius: 9999px;
+  color: var(--color-ink-soft);
+  font-family: var(--nav-font);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  word-spacing: 0.15em;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
-.nav-tab:active .nav-tab-inner {
-  transform: scale(0.95);
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: var(--color-ink);
 }
-.nav-tab {
-  transition: color 0.2s;
-}
-
-/* Mobile dock: the icon hops when its tab becomes current */
-.dock-tab {
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s;
-}
-.dock-tab-inner {
-  transition: transform 0.15s;
-}
-.dock-tab:active .dock-tab-inner {
-  transform: scale(0.92);
-}
-.dock-tab[aria-current="page"] .dock-icon {
-  animation: dock-hop 0.45s var(--ease-bounce);
-}
-.dock-dot {
+/* The sliding highlight, tinted with the link's seat colour */
+.nav-glow {
   position: absolute;
-  top: -0.15rem;
-  right: -0.3rem;
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 999px;
-  background: var(--dot);
-  box-shadow: 0 0 0 2px var(--color-ink);
-  transform: scale(0);
-  transition: transform 0.3s var(--ease-bounce) 0.1s;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--seat, transparent) 18%, transparent);
+  opacity: 0;
+  transition:
+    translate 0.4s var(--nav-spring),
+    width 0.4s var(--nav-spring),
+    background-color 0.3s ease,
+    opacity 0.2s ease;
 }
-.dock-tab[aria-current="page"] .dock-dot {
-  transform: scale(1);
+.nav-glow[data-on="true"] {
+  opacity: 1;
 }
-@keyframes dock-hop {
-  0%, 100% { transform: none; }
-  40% { transform: translateY(-5px) scale(1.12); }
-  70% { transform: translateY(1px) scale(0.96, 1.04); }
+/* Two lines that cross into an X */
+.nav-burger {
+  color: var(--color-ink);
+}
+.nav-burger > span {
+  grid-area: 1 / 1;
+  width: 1.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  translate: 0 -3.5px;
+  transition: translate 0.3s var(--nav-spring), rotate 0.3s var(--nav-spring);
+}
+.nav-burger > span + span {
+  translate: 0 3.5px;
+}
+.nav-burger[aria-expanded="true"] > span {
+  translate: 0 0;
+  rotate: 45deg;
+}
+.nav-burger[aria-expanded="true"] > span + span {
+  rotate: -45deg;
+}
+/* Hangs under the bar, over the page, so opening it never shifts content */
+.nav-drawer {
+  position: absolute;
+  inset-inline: 0.5rem;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem;
+  border-radius: 1.625rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: 0 12px 28px -16px rgb(0 0 0 / 0.28);
+  transform-origin: 100% 0;
+  animation: nav-open 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border-radius: 1.125rem;
+  color: var(--color-ink);
+  font-family: var(--nav-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  animation: nav-row 0.35s calc(var(--i) * 35ms + 40ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.nav-row:active,
+.nav-row[aria-current="page"] {
+  background: color-mix(in oklab, var(--seat) 15%, transparent);
+}
+@keyframes nav-open {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+}
+@keyframes nav-row {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar,
+  .nav-glow,
+  .nav-burger > span {
+    transition: none;
+  }
+  .nav-drawer,
+  .nav-row {
+    animation: none;
+  }
 }
 
 /* Surprise me: the shuffle arrows jiggle like dice about to be thrown */
@@ -934,212 +838,79 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Theme toggle (src/app/components/ThemeToggle.tsx)                    */
-/* A day/night switch built like .press: ink outline, a hard side that  */
-/* presses down. The track is a pixel landscape; the knob rolls between */
-/* a sun and a moon. The night state repeats the page's own dark-mode   */
-/* conditions (see "Dark mode" above), so it's right on first paint.    */
+/* Theme toggle (src/app/components/ThemeToggle.tsx): one icon button. */
+/* The sun shows in light, the moon in dark, and they cross-fade.      */
 /* ------------------------------------------------------------------ */
-.tt-switch {
-  --press: 3px;
+.icon-btn {
   position: relative;
-  flex-shrink: 0;
-  width: 4.5rem;
-  height: 2.25rem;
-  /* room for the side, so pressing never shifts the layout */
-  margin-bottom: 3px;
-  padding: 0;
-  border: 2px solid var(--color-outline);
-  border-radius: 999px;
-  isolation: isolate;
-  box-shadow:
-    0 var(--press) 0 0 var(--color-outline),
-    0 calc(var(--press) + 4px) 10px -6px rgb(0 0 0 / 0.25);
-  transition:
-    transform 0.14s var(--ease-bounce),
-    box-shadow 0.14s var(--ease-bounce);
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  color: var(--color-ink-soft);
+  transition: color 0.15s ease, background-color 0.15s ease;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-/* A 44px tap target, from a transparent ring around the button */
-.tt-switch::before {
+@media (hover: hover) {
+  .icon-btn:hover {
+    color: var(--color-ink);
+    background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  }
+}
+/* 40px to look at, 44px to tap */
+.icon-btn::after {
   content: "";
   position: absolute;
-  inset: -6px -2px;
+  inset: -2px;
 }
-.tt-switch:active {
-  --press: 0px;
-  transform: translateY(3px);
-  transition-duration: 0.06s;
+.icon-btn:active {
+  transform: scale(0.94);
 }
-/* The track clips the scene to the pill */
-.tt-track {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
+/* While the new theme spreads in a circle, nothing else animates */
+.theme-flip::view-transition-old(root),
+.theme-flip::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-.tt-scene {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.tt-scene * {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-/* inner shading, so the track reads as a recess the knob runs in */
-.tt-track::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.12), inset 0 -1px 0 rgb(255 255 255 / 0.25);
-  pointer-events: none;
+.theme-flip,
+.theme-flip * {
+  transition: none !important;
 }
 
-/* ---- day (default) ---- */
-.tt-sky-day { fill: #ffe7ad; }
-.tt-sky-night {
-  fill: var(--color-night);
+.theme-icon {
+  display: grid;
+  grid-area: 1 / 1;
+  color: #e08600;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+.theme-icon-moon {
+  color: #c3c9ff;
   opacity: 0;
-  transition: opacity 0.45s ease 0.05s;
+  transform: rotate(-45deg) scale(0.8);
 }
-.tt-clouds {
-  fill: #fffdf6;
-  transition: transform 0.5s var(--ease-bounce) 0.15s, opacity 0.3s 0.15s;
-}
-.tt-hill-top {
-  fill: var(--color-marigold);
-  transition: fill 0.45s;
-}
-.tt-hill-low {
-  fill: var(--color-saffron);
-  transition: fill 0.45s;
-}
-.tt-star {
-  fill: #fff3d1;
+/* Dark, by choice or by system (same conditions as the tokens above) */
+:root[data-theme="dark"] .theme-icon-sun {
   opacity: 0;
-  transform: scale(0);
-  transition: opacity 0.15s, transform 0.15s;
+  transform: rotate(45deg) scale(0.8);
 }
-.tt-zed {
-  fill: #fff3d1;
-  opacity: 0;
-}
-.tt-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 26px;
-  height: 26px;
-  z-index: 1;
-  border-radius: 999px;
-  /* the knob's outline and a hard little shadow under it */
-  box-shadow: 0 0 0 2px var(--color-outline), 0 2px 0 2px var(--color-outline);
-  transition: transform 0.6s var(--ease-bounce);
-}
-.tt-face {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.tt-face * {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.tt-disc {
-  fill: #f5b82e;
-  transition: fill 0.35s 0.1s;
-}
-.tt-sun { transition: opacity 0.2s 0.2s; }
-.tt-moon {
-  opacity: 0;
-  transition: opacity 0.2s 0.2s;
-}
-.tt-eyes { animation: mascot-blink 5.2s infinite 1.5s; }
-
-/* ---- night ---- */
-:root[data-theme="dark"] .tt-sky-night { opacity: 1; }
-:root[data-theme="dark"] .tt-clouds { opacity: 0; transform: translateX(6px); transition-delay: 0s; }
-:root[data-theme="dark"] .tt-hill-top { fill: var(--color-violet); }
-:root[data-theme="dark"] .tt-hill-low { fill: var(--color-indigo); }
-:root[data-theme="dark"] .tt-star {
+:root[data-theme="dark"] .theme-icon-moon {
   opacity: 1;
   transform: none;
-  transition: opacity 0.2s, transform 0.4s var(--ease-bounce);
-  transition-delay: calc(0.3s + var(--i) * 60ms);
-  animation: tt-twinkle 2.8s ease-in-out infinite;
-  animation-delay: calc(1s + var(--i) * 0.55s);
 }
-:root[data-theme="dark"] .tt-zed { animation: tt-zed 3.2s ease-in-out infinite 0.9s; }
-:root[data-theme="dark"] .tt-knob { transform: translateX(36px) rotate(360deg); }
-:root[data-theme="dark"] .tt-disc { fill: #f3eee6; }
-:root[data-theme="dark"] .tt-sun { opacity: 0; }
-:root[data-theme="dark"] .tt-moon { opacity: 1; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tt-sky-night { opacity: 1; }
-  :root:not([data-theme="light"]) .tt-clouds { opacity: 0; transform: translateX(6px); transition-delay: 0s; }
-  :root:not([data-theme="light"]) .tt-hill-top { fill: var(--color-violet); }
-  :root:not([data-theme="light"]) .tt-hill-low { fill: var(--color-indigo); }
-  :root:not([data-theme="light"]) .tt-star {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.8);
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
     opacity: 1;
     transform: none;
-    transition: opacity 0.2s, transform 0.4s var(--ease-bounce);
-    transition-delay: calc(0.3s + var(--i) * 60ms);
-    animation: tt-twinkle 2.8s ease-in-out infinite;
-    animation-delay: calc(1s + var(--i) * 0.55s);
   }
-  :root:not([data-theme="light"]) .tt-zed { animation: tt-zed 3.2s ease-in-out infinite 0.9s; }
-  :root:not([data-theme="light"]) .tt-knob { transform: translateX(36px) rotate(360deg); }
-  :root:not([data-theme="light"]) .tt-disc { fill: #f3eee6; }
-  :root:not([data-theme="light"]) .tt-sun { opacity: 0; }
-  :root:not([data-theme="light"]) .tt-moon { opacity: 1; }
-}
-
-/* Hover: the side rises, and the knob leans toward where it would go */
-@media (hover: hover) and (pointer: fine) {
-  .tt-switch:hover {
-    --press: 5px;
-    transform: translateY(-2px);
-  }
-  .tt-switch:hover .tt-knob { transform: translateX(4px) rotate(20deg); }
-  :root[data-theme="dark"] .tt-switch:hover .tt-knob { transform: translateX(32px) rotate(340deg); }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tt-switch:hover .tt-knob { transform: translateX(32px) rotate(340deg); }
-}
-
-@keyframes tt-twinkle {
-  0%, 82%, 100% { opacity: 1; }
-  90% { opacity: 0.2; }
-}
-@keyframes tt-zed {
-  0% { opacity: 0; transform: translate(0, 2px); }
-  25%, 60% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-2px, -3px); }
 }
 
 
 
-@keyframes logo-gulp {
-  0%, 100% { transform: none; }
-  35% { transform: scale(1.12, 0.9); }
-  65% { transform: scale(0.96, 1.05); }
-}
-@keyframes logo-hop {
-  0%, 100% { transform: none; }
-  40% { transform: translateY(-34%) scale(1.15); }
-  70% { transform: translateY(6%) scale(0.92, 1.05); }
-}
-@keyframes logo-wave {
-  0%, 100% { transform: none; }
-  40% { transform: translateY(-0.09em); }
-}
-@keyframes logo-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.15); }
-}
 
 /* ------------------------------------------------------------------ */
 /* Surfaces: flat and quiet, so the colour and the buttons stand out   */
@@ -1213,93 +984,81 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Press: the one tactile thing on the site. Real actions only.        */
+/* Press: crisp modern primary action button                           */
 /* ------------------------------------------------------------------ */
 
 .press {
-  --c: #f5b82e;
-  --on: #1c1917;
-  --edge: color-mix(in oklab, var(--c) 68%, black);
-  --outline: var(--color-outline);
-  --press: 6px;
+  --c: var(--color-ink);
+  --on: var(--color-on-ink);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  min-height: 3.25rem;
-  /* room for the side, fixed so pressing never shifts the layout */
-  margin-bottom: 8px;
-  padding: 0.85rem 1.7rem 0.8rem;
-  border: 2px solid var(--outline);
-  border-radius: 999px;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 9999px;
   background: var(--c);
   color: var(--on);
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   white-space: nowrap;
-  /* face highlight, then the side, then the outline around the side */
   box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.35),
-    0 var(--press) 0 0 var(--edge),
-    0 var(--press) 0 2px var(--outline);
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 4px 12px -4px rgb(0 0 0 / 0.18);
   transition:
-    transform 0.14s var(--ease-bounce),
-    box-shadow 0.14s var(--ease-bounce);
+    transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.15s ease,
+    box-shadow 0.2s ease;
   user-select: none;
+  touch-action: manipulation;
   cursor: pointer;
 }
-.press-lg {
-  min-height: 3.75rem;
-  padding: 1rem 2.1rem 0.95rem;
-  font-size: 1.2rem;
+.press-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: -0.15rem;
 }
-.press-sm {
-  --press: 5px;
-  min-height: 2.75rem;
-  padding: 0.6rem 1.2rem 0.55rem;
-  font-size: 0.98rem;
+.press-chip > svg {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) {
   .press:hover {
-    --press: 8px;
-    transform: translateY(-2px);
+    opacity: 0.9;
   }
+  .press:hover .press-chip > svg {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+.press-lg {
+  min-height: 3.125rem;
+  padding: 0.8rem 1.5rem;
+  font-size: 0.96875rem;
+}
+.press-sm {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.84375rem;
 }
 .press:active {
-  --press: 1px;
-  transform: translateY(5px);
-  transition-duration: 0.06s;
+  transform: scale(0.975);
 }
 .press:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
-/* Phone-sized press, for the playable phone in the hero */
 .press-xs {
-  --press: 3px;
-  min-height: 2.1rem;
-  margin-bottom: 4px;
-  padding: 0.4rem 0.75rem 0.38rem;
-  border-width: 1.5px;
-  font-size: 0.72rem;
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.35),
-    0 var(--press) 0 0 var(--edge),
-    0 var(--press) 0 1.5px var(--outline);
+  min-height: 2rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
 }
-@media (hover: hover) {
-  .press-xs:hover {
-    --press: 4px;
-    transform: translateY(-1px);
-  }
-}
-.press-xs:active {
-  --press: 0px;
-  transform: translateY(3px);
-}
+
 /* Secondary actions and toggles: flat pills, no depth */
 .pill {
   display: inline-flex;
@@ -1428,6 +1187,182 @@ body {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
+/* ------------------------------------------------------------------ */
+/* Home page                                                            */
+/* ------------------------------------------------------------------ */
+
+/* One emphasised phrase per heading: Fraunces italic with its wonky,
+   hand-made letters switched on. */
+.wonk {
+  font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+/* Secondary action: crisp hairline pill */
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.125rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.96875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-quiet:hover {
+    border-color: color-mix(in oklab, var(--color-ink) 24%, transparent);
+    background: var(--color-paper-deep);
+  }
+}
+.btn-quiet:active {
+  transform: scale(0.975);
+}
+/* ---- Micro-interactions (all short, ease-out, none of them loop) ---- */
+
+/* The peek card on the hero phone: a gradient face that dips when held */
+.peek-card {
+  background: linear-gradient(180deg, #ea6a98, #e2457e);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 -3px 0 rgb(0 0 0 / 0.08);
+  transition: transform 0.15s ease-out, background 0.2s ease;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.peek-card[data-peeking="true"] {
+  transform: scale(0.98);
+  background: linear-gradient(180deg, #d63a72, #b92c62);
+}
+@media (hover: hover) {
+  .peek-card:hover .peek-print {
+    transform: scale(1.1);
+  }
+}
+.peek-print {
+  transition: transform 0.2s ease-out;
+}
+
+
+/* A speech bubble drawn with square corners, like the pixel art */
+.pixel-bubble {
+  --notch: 4px;
+  padding: 0.55rem 0.8rem;
+  background: #fff;
+  color: #1c1917;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 0 rgb(21 18 31 / 0.35));
+  clip-path: polygon(
+    var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
+    100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
+    var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)), 0 var(--notch), var(--notch) var(--notch)
+  );
+}
+@media (min-width: 640px) {
+  .pixel-bubble { font-size: 0.875rem; }
+}
+/* On paper, the bubble flips to ink */
+.pixel-bubble-ink {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  filter: none;
+}
+
+/* How-it-works tiles: the screen rises a little and its friend squishes */
+.step-tile .step-screen {
+  transition: transform 0.25s ease-out;
+}
+@media (hover: hover) {
+  .step-tile:hover .step-screen {
+    transform: translateY(-6px);
+  }
+  .step-tile:hover .regular {
+    transform: translateY(calc(-3 * var(--p, 4px)));
+  }
+}
+
+/* Pixel icons step up, a pixel at a time */
+.reason .pixel-icon {
+  transition: transform 0.24s steps(3, end);
+}
+@media (hover: hover) {
+  .reason:hover .pixel-icon {
+    transform: translateY(-3px) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-tile .step-screen,
+  .reason .pixel-icon,
+  .peek-card {
+    transition: none;
+  }
+  .step-tile:hover .regular {
+    transform: none;
+  }
+}
+
+/* A step number: a small square with the button finish */
+.step-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 68%, white), var(--c) 75%);
+  color: var(--on, #fff);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--c) 70%, black),
+    inset 0 0 0 2px var(--c),
+    inset 0 0 0 3px rgb(255 255 255 / 0.3),
+    0 1px 2px rgb(28 25 23 / 0.2);
+}
+
+/* A phone screen fragment in the how-it-works steps. Light in any theme. */
+.screen-card {
+  min-height: 13.5rem;
+  border: 1px solid #e8e3d9;
+  border-radius: 1.25rem;
+  background: #faf8f4;
+  color: #1c1917;
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 0.06),
+    0 16px 32px -24px rgb(28 25 23 / 0.35);
+}
+
+/* A game in the grouped list: a quiet row that tints on hover */
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-inline: -0.5rem;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  transition: background-color 0.15s ease;
+}
+@media (hover: hover) {
+  .game-row:hover {
+    background: color-mix(in oklab, var(--color-ink) 5%, transparent);
+  }
+}
+
 }
 
 @keyframes wobble {
@@ -1460,10 +1395,9 @@ body {
 .mascot * {
   transform-box: fill-box;
 }
+/* Mascots sit still (only blinking) until a card they're on is hovered */
 .mascot-body {
   transform-origin: 50% 100%;
-  animation: mascot-squish 3.2s ease-in-out infinite;
-  animation-delay: calc(var(--mascot-delay) * -1);
 }
 @keyframes mascot-squish {
   0%, 100% { transform: scale(1, 1); }
@@ -1578,4 +1512,110 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Home                                                                */
+/* The page itself stays paper and ink; colour comes from the games    */
+/* (their art) and the product (the phone). One arch, used sparingly.  */
+/* ------------------------------------------------------------------ */
+
+/* Display headings: modern architectural geometric sans */
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* A small grey label above a heading */
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+
+/* Hairline used for grids and dividers */
+.hairline {
+  border-color: color-mix(in oklab, var(--color-ink) 10%, transparent);
+}
+
+/* The wall of game covers: a slow, endless drift that stops for a
+   pointer, for focus, and for anyone who prefers less motion. */
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 70s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; mask-image: none; }
+  .marquee-track { animation: none; }
+}
+
+/* A game cover: lifts a little under the pointer */
+.cover {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cover-art {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.08), 0 12px 24px -16px rgb(28 25 23 / 0.35);
+}
+@media (hover: hover) {
+  .cover:hover .cover-art {
+    transform: translateY(-4px);
+    box-shadow: 0 1px 2px rgb(28 25 23 / 0.08), 0 20px 32px -18px rgb(28 25 23 / 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-art { transition: none; }
+}
+
+/* A phone-screen fragment rising out of a step's arch */
+.step-card {
+  z-index: 1;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #1c1917;
+  box-shadow:
+    0 0 0 1px rgb(28 25 23 / 0.06),
+    0 1px 2px rgb(28 25 23 / 0.06),
+    0 24px 48px -28px rgb(28 25 23 / 0.45);
+}
+.step-card .screen-card {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  min-height: 0;
+}
+
+/* A small chat bubble beside the hero phone */
+.bubble {
+  border-radius: 1.1rem 1.1rem 1.1rem 0.35rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-ink) 8%, transparent),
+    0 8px 24px -12px rgb(28 25 23 / 0.35);
+}
+
+main.home {
+  overflow-x: clip;
 }

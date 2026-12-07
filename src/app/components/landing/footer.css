@@ -1,0 +1,173 @@
+/*
+ * The site footer (src/app/components/Footer.tsx): big and quiet, the
+ * links on one side, the regulars standing about on the other.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .lp-foot {
+    margin-top: clamp(5rem, 11vw, 9rem);
+    overflow-x: clip;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    color: var(--color-ink);
+  }
+  .lp-foot-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 3rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    word-spacing: 0.08em;
+    line-height: 1.1;
+    transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  @media (hover: hover) {
+    .lp-foot-link:hover {
+      translate: 6px 0;
+    }
+  }
+  .lp-foot-label {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+  .lp-foot-small {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+    transition: color 0.2s ease;
+  }
+  a.lp-foot-small:hover {
+    color: var(--color-ink);
+  }
+  /* A full thumb's height each; closer together with a mouse */
+  .lp-foot-game {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    line-height: 1.25;
+  }
+  @media (pointer: fine) {
+    .lp-foot-game {
+      min-height: 2.25rem;
+    }
+  }
+
+  /* ---- The regulars, standing about -------------------------------- */
+  /* Their room: the full width on phones; on desktop everything to the right
+     of the links, out towards the edge of the window and down to the end */
+  .lp-crowd {
+    position: relative;
+    height: clamp(26rem, 108vw, 36rem);
+    margin-inline: -0.75rem;
+  }
+  .lp-crowd-member {
+    position: absolute;
+    width: clamp(4.75rem, 21vw, 7.5rem);
+    transform-origin: 50% 100%;
+  }
+  @media (min-width: 1024px) {
+    .lp-crowd {
+      height: auto;
+      min-height: 40rem;
+      margin: 0 calc(min(100vw - 72rem, 24rem) / -2) -9rem 0;
+    }
+    .lp-crowd-member {
+      width: 7.25rem;
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1151px) {
+    .lp-crowd {
+      margin-right: 0;
+    }
+  }
+  /* They face the way they're walking */
+  .lp-crowd-body {
+    scale: var(--face, 1) 1;
+    transition: scale 0.25s ease;
+  }
+  /* Standing about, each breathes a little */
+  .lp-crowd-buddy .buddy-body {
+    animation: lp-idle calc(3.2s + var(--i) * 0.45s) calc(var(--i) * -0.7s) ease-in-out infinite;
+    transform-origin: 0 60px;
+  }
+  /* ...and while walking, the legs go and the body bounces along */
+  .lp-crowd-member[data-walking="true"] .buddy-body {
+    animation: lp-stride 0.26s ease-in-out infinite alternate;
+  }
+  .lp-crowd-member[data-walking="true"] .buddy-leg {
+    transform-origin: 0 44px;
+    animation: lp-leg 0.52s ease-in-out infinite alternate;
+  }
+  .lp-crowd-member[data-walking="true"] .buddy-leg-2 {
+    animation-direction: alternate-reverse;
+  }
+  .lp-crowd-member[data-hello="true"] .buddy-arm-right {
+    transform: rotate(108deg);
+  }
+  .lp-crowd-tag {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    z-index: 1;
+    display: grid;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.8rem;
+    background: var(--color-ink);
+    color: var(--color-on-ink, #fff);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% 8px;
+    scale: 0.9;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+      scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .lp-crowd-tag > span {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+  .lp-crowd-member[data-hello="true"] {
+    z-index: 100 !important;
+  }
+  .lp-crowd-member[data-hello="true"] .lp-crowd-tag {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+}
+
+@keyframes lp-stride {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-5px) rotate(1.5deg); }
+}
+@keyframes lp-leg {
+  from { transform: rotate(24deg); }
+  to { transform: rotate(-24deg); }
+}
+@keyframes lp-idle {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 0.975); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-crowd-buddy .buddy-body {
+    animation: none;
+  }
+  .lp-foot-link,
+  .lp-crowd-tag {
+    transition: none;
+  }
+}

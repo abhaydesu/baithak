@@ -25,12 +25,24 @@ describe("theme toggle", () => {
     expect(toggle).toHaveAttribute("aria-checked", "true");
     const metas = document.querySelectorAll('meta[name="theme-color"]');
     expect(metas).toHaveLength(1);
-    expect(metas[0]).toHaveAttribute("content", "#1d1814");
+    expect(metas[0]).toHaveAttribute("content", "#100f0e");
 
     fireEvent.click(toggle);
     await act(async () => {});
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(localStorage.getItem("baithak-theme")).toBe("light");
     expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(document.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1);
+  });
+
+  it("leaves the framework's own theme-color tags in place, so navigation still works", () => {
+    const theirs = document.createElement("meta");
+    theirs.name = "theme-color";
+    document.head.append(theirs);
+    render(<ThemeToggle />);
+    fireEvent.click(screen.getByRole("switch", { name: "Dark mode" }));
+    expect(theirs.isConnected).toBe(true);
+    // The first matching tag wins
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute("content", "#100f0e");
   });
 });

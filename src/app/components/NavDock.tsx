@@ -1,47 +1,170 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig, motion } from "framer-motion";
 
-import { GridIcon, HomeIcon, ToolboxIcon } from "./Icons";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
-import SurpriseButton from "./SurpriseButton";
+import { Bubbly, useHoverState, type BubblyName } from "./landing/Icons";
 
-/* Each tab borrows a seat colour from the logo mark */
-const items = [
-  { href: "/", label: "Home", Icon: HomeIcon, dot: "var(--logo-blue)" },
-  { href: "/games", label: "Games", Icon: GridIcon, dot: "#e86a96" },
-  { href: "/tools", label: "Tools", Icon: ToolboxIcon, dot: "var(--logo-green)" },
-] as const;
-
-const spring = { type: "spring", stiffness: 520, damping: 38, mass: 0.8 } as const;
+/**
+ * Pages get a current state; the in-page sections on home don't. Each link
+ * has its own colour and an icon, the same pair as in the footer.
+ */
+const links: { href: string; label: string; page: boolean; icon: BubblyName; color: string }[] = [
+  { href: "/games", label: "Games", page: true, icon: "play", color: "#1fb57a" },
+  { href: "/#how", label: "How it works", page: false, icon: "compass", color: "#4f5bd9" },
+  { href: "/tools", label: "Tools", page: true, icon: "bell", color: "#f5a623" },
+  { href: "/#faq", label: "FAQ", page: false, icon: "message", color: "#e86a96" },
+];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * The desktop links, with one highlight that slides to whichever link is
+ * hovered or focused, then back to the current page (or fades away).
+ */
+function Links({
+  current,
+  onSelect,
+}: {
+  current: (href: string) => boolean;
+  onSelect: (e: React.MouseEvent, href: string) => void;
+}) {
+  const [over, setOver] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLSpanElement>(null);
+  const target = links.find((l) => l.href === over) ?? links.find((l) => l.page && current(l.href));
+  const href = target?.href;
+  const color = target?.color;
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const glow = glowRef.current;
+    if (!nav || !glow) return;
+    const place = () => {
+      const el = href && nav.querySelector<HTMLElement>(`a[href="${href}"]`);
+      if (!el || !color) {
+        glow.dataset.on = "false";
+        return;
+      }
+      // Coming from nothing, appear in place; otherwise slide across
+      if (glow.dataset.on !== "true") {
+        glow.style.transition = "none";
+        glow.style.translate = `${el.offsetLeft}px 0`;
+        glow.style.width = `${el.offsetWidth}px`;
+        void glow.offsetWidth;
+        glow.style.transition = "";
+      }
+      glow.style.translate = `${el.offsetLeft}px 0`;
+      glow.style.width = `${el.offsetWidth}px`;
+      glow.style.setProperty("--seat", color);
+      glow.dataset.on = "true";
+    };
+    place();
+    // Link widths change when the display font arrives
+    const ro = new ResizeObserver(place);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [href, color]);
+
+  return (
+    <nav ref={navRef} aria-label="Main" className="nav-links" onPointerLeave={() => setOver(null)}>
+      <span ref={glowRef} aria-hidden="true" data-on="false" className="nav-glow" />
+      {links.map(({ href, label, page }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={page && current(href) ? "page" : undefined}
+          onClick={page ? (e) => onSelect(e, href) : undefined}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setOver(href)}
+          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOver(href)}
+          onBlur={() => setOver(null)}
+          className="nav-link"
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** One row of the mobile menu: a bubbly icon in its seat colour, then the label. */
+function MenuRow({
+  link,
+  index,
+  current,
+  onClick,
+}: {
+  link: (typeof links)[number];
+  index: number;
+  current: boolean;
+  onClick: (e: React.MouseEvent) => void;
+}) {
+  const [state, hover] = useHoverState();
+  return (
+    <Link
+      href={link.href}
+      aria-current={current ? "page" : undefined}
+      onClick={onClick}
+      className="nav-row"
+      style={{ "--seat": link.color, "--i": index } as React.CSSProperties}
+      {...hover}
+    >
+      <Bubbly name={link.icon} state={state} size={26} style={{ color: link.color }} />
+      {link.label}
+    </Link>
+  );
+}
+
+function PlayLink() {
+  const [state, hover] = useHoverState();
+  return (
+    <Link href="/games" className="btn-pill btn-pill-sm" {...hover}>
+      <Bubbly name="play" state={state} size={18} shine={false} />
+      Play
+    </Link>
+  );
+}
+
+/**
+ * The site header. At the top of a page it's part of the page: no
+ * background, in line with the content. Once you scroll, it draws in to a
+ * floating pill. On phones the links move into a menu under the bar.
+ */
 export default function NavDock() {
   const pathname = usePathname();
-  // The tab tapped last, shown as current straight away so the indicator
-  // doesn't bounce back while the next page loads. Cleared once the route changes
-  // (or after a fallback timeout if navigation is cancelled).
   const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
   const current = (href: string) =>
     pending && pending.from === pathname ? pending.href === href : isActive(pathname, href);
   const select = (e: React.MouseEvent, href: string) => {
-    // Modified clicks open a new tab, so this page stays where it is.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (pathname === href) {
-      setPending(null);
-      return;
-    }
-    setPending({ href, from: pathname });
+    setPending(pathname === href ? null : { href, from: pathname });
   };
+
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpenedAt, setMenuOpenedAt] = useState<string | null>(null);
+  const menuOpen = menuOpenedAt === pathname;
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpenedAt(null);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setMenuOpenedAt(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!pending) return;
@@ -51,110 +174,56 @@ export default function NavDock() {
   }, [pathname, pending]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user" transition={spring}>
-      {/* Desktop / tablet: logo, a floating tab pill, then the actions */}
-      <header
-        data-scrolled={scrolled}
-        className="nav-top group sticky top-0 z-40 hidden md:block"
-      >
-        <div className="mx-auto grid h-[4.75rem] max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 transition-[height] duration-300 lg:px-8 group-data-[scrolled=true]:h-16">
-          <Logo compact={scrolled} className="justify-self-start" />
+    <header
+      ref={headerRef}
+      data-raised={scrolled || menuOpen}
+      className="nav-header"
+    >
+      <div className="nav-bar">
+        <Logo size="sm" className="nav-brand" />
 
-          <nav
-            aria-label="Main"
-            className="nav-tabs flex items-center gap-1 rounded-full border border-line bg-surface/80 p-1 backdrop-blur-md"
+        <Links current={current} onSelect={select} />
+
+        <div className="nav-actions">
+          <ThemeToggle />
+          <PlayLink />
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-menu"
+            onClick={() => setMenuOpenedAt((cur) => (cur === pathname ? null : pathname))}
+            className="icon-btn nav-burger md:hidden"
           >
-            {items.map(({ href, label, dot }) => {
-              const active = current(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  draggable={false}
-                  aria-current={active ? "page" : undefined}
-                  onClick={(e) => select(e, href)}
-                  style={{ "--dot": dot } as React.CSSProperties}
-                  className="nav-tab relative rounded-full px-5 py-2 font-semibold text-ink-soft transition-colors hover:text-ink aria-[current=page]:text-on-ink"
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-desktop-active"
-                      className="absolute inset-0 rounded-full bg-ink"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="nav-tab-inner relative flex items-center gap-2">
-                    <span aria-hidden="true" className="nav-dot" />
-                    {label}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center justify-self-end gap-1.5">
-            <ThemeToggle />
-            <SurpriseButton className="pill surprise h-10 min-h-0 text-[0.95rem]" />
-          </div>
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
         </div>
-      </header>
+      </div>
 
-      {/* Mobile: slim pinned logo header + a bottom dock */}
-      <header
-        data-scrolled={scrolled}
-        className="nav-top sticky top-0 z-40 box-content flex h-16 items-center pt-[env(safe-area-inset-top)] justify-between px-4 transition-[height] duration-300 data-[scrolled=true]:h-14 md:hidden"
-      >
-        <Logo size="sm" compact={scrolled} />
-        <ThemeToggle />
-      </header>
-
-      <nav
-        aria-label="Main"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
-      >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1 rounded-[1.6rem] border border-line bg-surface/85 p-1.5 shadow-[0_14px_36px_-14px_rgb(28_25_23/0.35)] backdrop-blur-xl">
-          {items.map(({ href, label, Icon, dot }) => {
-            const active = current(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                draggable={false}
-                aria-current={active ? "page" : undefined}
-                onClick={(e) => select(e, href)}
-                style={{ "--dot": dot } as React.CSSProperties}
-                className="dock-tab relative flex h-14 flex-col items-center justify-center rounded-[1.15rem] text-xs font-semibold text-ink-soft transition-colors aria-[current=page]:text-on-ink"
-              >
-                {active && (
-                  <motion.span
-                    layoutId="nav-mobile-active"
-                    className="absolute inset-0 rounded-[1.15rem] bg-ink"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="dock-tab-inner relative flex flex-col items-center justify-center gap-0.5">
-                  <span className="dock-icon relative">
-                    <Icon />
-                    <span aria-hidden="true" className="dock-dot" />
-                  </span>
-                  <span className="relative">{label}</span>
-                </span>
-              </Link>
-            );
-          })}
-          <SurpriseButton
-            compact
-            className="surprise dock-tab flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-xs font-semibold text-ink-soft"
-          />
-        </div>
-      </nav>
-    </MotionConfig>
+      {menuOpen && (
+        <nav id="mobile-nav-menu" aria-label="Mobile" className="nav-drawer md:hidden">
+          {links.map((link, i) => (
+            <MenuRow
+              key={link.href}
+              link={link}
+              index={i}
+              current={link.page && current(link.href)}
+              onClick={(e) => {
+                setMenuOpenedAt(null);
+                if (link.page) select(e, link.href);
+              }}
+            />
+          ))}
+        </nav>
+      )}
+    </header>
   );
 }

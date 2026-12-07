@@ -1,0 +1,278 @@
+/*
+ * Playing a game (GamePlayShell.tsx, Stage.tsx, Cast.tsx). The buttons, keys
+ * and fields the games share are in globals.css.
+ */
+@layer theme, base, components, utilities;
+
+/* Just the game: nothing to tap by mistake while the phone goes round */
+body:has(> .play) > :is(.nav-header, .lp-foot) {
+  display: none;
+}
+
+@layer components {
+  .play {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 44rem;
+    min-height: min(100svh, 58rem);
+    margin-inline: auto;
+    padding: calc(env(safe-area-inset-top) + 0.5rem) 0.75rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  }
+  .play .font-display {
+    word-spacing: 0.08em;
+  }
+  .play-bar {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr 2.75rem;
+    align-items: center;
+    justify-items: center;
+    min-height: 3rem;
+  }
+  .play-back {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: var(--key);
+    transition: scale 0.35s var(--lp-spring);
+  }
+  .play-back:active {
+    scale: 0.92;
+  }
+  .play-title {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    word-spacing: 0.12em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .play-game {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* ---- The stage ------------------------------------------------------- */
+  .stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 0.5rem 1rem;
+  }
+  .stage > :last-child {
+    flex: 1;
+  }
+  .stage-live {
+    --key: light-dark(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.13));
+    --card: light-dark(#fffefb, rgb(0 0 0 / 0.28));
+    --color-ink-soft: color-mix(in oklab, var(--color-ink) 72%, transparent);
+    --color-line: color-mix(in oklab, var(--color-ink) 14%, transparent);
+    padding: clamp(1.25rem, 5vw, 2.25rem);
+    border-radius: clamp(2rem, 6vw, 2.75rem);
+    background: var(--tone);
+    transition: background-color 0.35s ease;
+  }
+  .stage-live .inset-well {
+    --key: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
+  .stage-live > * {
+    animation: lp-in 0.45s var(--lp-ease) both;
+  }
+  .stage-loading {
+    margin: auto;
+    flex: none !important;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    word-spacing: 0.1em;
+    color: var(--color-ink-soft);
+  }
+  .stage[data-loading] {
+    background: var(--lp-quiet);
+  }
+  .stage-banner {
+    position: relative;
+    height: clamp(10.5rem, 44vw, 15rem);
+    margin: 0 -0.5rem 2.25rem;
+    overflow: hidden;
+    border-radius: clamp(2rem, 6vw, 2.75rem);
+  }
+  .stage-banner-scene {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: clamp(13rem, 55vw, 19rem);
+    translate: -50% 0;
+    border-radius: 0;
+  }
+
+  /* ---- Setting up ------------------------------------------------------ */
+  .play-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+  .play-h {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 10vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    word-spacing: 0.1em;
+    line-height: 1.04;
+  }
+  .play-label {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    word-spacing: 0.1em;
+  }
+  /* Stays in reach at the bottom of the screen however long the list gets */
+  .play-go {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+    z-index: 5;
+    box-shadow: 0 0 0 0.5rem var(--color-paper);
+  }
+
+  /* ---- The cast -------------------------------------------------------- */
+  .play-face {
+    flex-shrink: 0;
+    width: 2.75rem;
+  }
+  .play-face-sm {
+    width: 1.75rem;
+  }
+  .play-face-lg {
+    width: 4.5rem;
+  }
+  .board-open {
+    background: var(--tone-solid);
+    color: var(--tone-on);
+  }
+  .play-star {
+    position: relative;
+    flex-shrink: 0;
+    width: clamp(7rem, min(44vw, 20svh), 13.5rem);
+    margin: 0.5rem auto 0;
+  }
+  .play-star-sm {
+    width: clamp(6rem, min(34vw, 15svh), 9.5rem);
+  }
+  .play-star-buddy {
+    width: 100%;
+    animation: play-hop 2.6s var(--lp-ease) infinite;
+    transform-origin: 50% 95%;
+  }
+  .play-star-glyph {
+    position: absolute;
+    right: -27%;
+    top: -4%;
+    width: 46%;
+    rotate: 10deg;
+    animation: play-float 3.2s ease-in-out infinite alternate;
+  }
+  .play-star-glyph svg > ellipse:first-child {
+    display: none;
+  }
+  .play-star[data-shaking] .play-star-buddy {
+    animation: play-shake 0.32s linear infinite;
+  }
+  /* Company for a quiet screen. Short phones need the room for buttons. */
+  .play-filler {
+    margin-block: auto;
+  }
+  @media (max-height: 48rem) {
+    .play-filler {
+      display: none;
+    }
+    .play-filler + * {
+      margin-top: auto;
+    }
+    .play-star {
+      width: 6.5rem;
+      margin-top: 0;
+    }
+    .play-star-sm {
+      width: 5.5rem;
+    }
+  }
+  .play-winners {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  .play-winners > * {
+    width: clamp(6.5rem, 31vw, 10rem);
+    margin-inline: -0.25rem;
+  }
+  .play-lives {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 0.15rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  /* Toppled over by the bang, then back up */
+  .play-boom {
+    animation: play-topple 1.6s var(--lp-spring) both;
+    transform-origin: 50% 92%;
+  }
+  /* A team's name over its character and score */
+  .team-tile {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem 0.5rem;
+  }
+  .team-tile > :is(:first-child, :nth-child(n + 4)) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .play-holder {
+    flex-shrink: 0;
+    width: clamp(9rem, min(58vw, 25svh), 17rem);
+    margin-inline: auto;
+    animation: play-arrive 0.6s var(--lp-spring) both;
+  }
+}
+
+@keyframes play-hop {
+  0%, 62%, 100% { translate: 0 0; scale: 1 1; }
+  68% { scale: 1.05 0.94; }
+  80% { translate: 0 -7%; scale: 0.98 1.03; }
+  92% { translate: 0 0; scale: 1.03 0.97; }
+}
+@keyframes play-float {
+  from { translate: 0 -5%; }
+  to { translate: 0 7%; rotate: 2deg; }
+}
+@keyframes play-shake {
+  0%, 100% { rotate: -2.5deg; }
+  50% { rotate: 2.5deg; }
+}
+@keyframes play-topple {
+  0% { translate: 0 0; rotate: 0deg; }
+  18% { translate: 0 -18%; rotate: 38deg; }
+  36%, 58% { translate: -12% -8%; rotate: 78deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes play-arrive {
+  from { opacity: 0; translate: 22% 0; rotate: 8deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play :is(.stage-live > *, .play-star-buddy, .play-star-glyph, .play-holder, .play-boom) {
+    animation: none;
+  }
+}

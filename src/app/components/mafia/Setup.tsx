@@ -9,6 +9,8 @@ import {
   useMafia,
   type NightMode,
 } from "@/store/mafiaStore";
+import { seatKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const TIMER_OPTIONS = [
   { sec: 0, label: "Off" },
@@ -31,11 +33,11 @@ function Label({
   hint?: string;
 }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/45">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -59,10 +61,10 @@ function Toggle({
         onChange={(e) => onChange(e.target.checked)}
         className="peer sr-only"
       />
-      <span className="relative h-7 w-12 shrink-0 rounded-full border-2 border-line bg-track shadow-[inset_0_2px_0_rgb(0_0_0/0.06)] transition-colors peer-checked:border-[#5836d6] peer-checked:bg-[#7c5cff] peer-focus-visible:outline-3 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border-2 after:border-line after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:border-[#5836d6]" />
+      <span className="switch" />
       <span>
         <span className="block font-bold">{title}</span>
-        <span className="block text-sm text-ink/60">{body}</span>
+        <span className="block text-sm text-ink/65">{body}</span>
       </span>
     </label>
   );
@@ -83,12 +85,12 @@ export default function Setup() {
   ];
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <h2 className="play-h">
           New game
         </h2>
-        <p className="mt-1 text-ink/60">
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Add everyone in seating order. The phone deals the secret roles,
           guides the night and keeps score.
         </p>
@@ -100,16 +102,14 @@ export default function Setup() {
         <ol className="grid gap-2 sm:grid-cols-2">
           {players.map((player, i) => (
             <li key={player.id} className="flex items-center gap-2">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface font-display font-extrabold">
-                {i + 1}
-              </span>
+              <Face kind={seatKind(i)} />
               <input
                 aria-label={`Player ${i + 1} name`}
                 value={player.name}
                 maxLength={18}
                 onChange={(e) => s.renamePlayer(player.id, e.target.value)}
                 onFocus={(e) => e.target.select()}
-                className="field min-h-10 flex-1 py-1.5 font-display font-bold"
+                className="field min-w-0 flex-1 font-display font-semibold"
               />
               {players.length > MIN_PLAYERS && (
                 <button
@@ -135,12 +135,12 @@ export default function Setup() {
         )}
       </section>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <section className="grid gap-10 sm:grid-cols-2 sm:gap-6">
         <div>
           <Label hint={maxM === 1 ? "More with 6+ players" : undefined}>
             Mafia
           </Label>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3].map((n) => (
               <button
                 key={n}
@@ -157,7 +157,7 @@ export default function Setup() {
         </div>
         <div>
           <Label>Day timer</Label>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {TIMER_OPTIONS.map((o) => (
               <button
                 key={o.sec}
@@ -175,7 +175,7 @@ export default function Setup() {
 
       {/* Town roles */}
       <section>
-        <Label hint={deckParts.join(" · ")}>Village roles</Label>
+        <Label>Village roles</Label>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -219,7 +219,7 @@ export default function Setup() {
             </button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-ink/55">
+        <p className="mt-2 text-sm text-ink/65">
           {settings.mode === "pass"
             ? "Pass the phone round the circle each night. Villagers get a decoy screen so every turn looks the same."
             : "Everyone closes their eyes. One narrator holds the phone, reads the prompts and taps who each role points at."}
@@ -233,10 +233,9 @@ export default function Setup() {
         body="Show everyone whether an eliminated player was Villager, Doctor, Detective or Mafia."
       />
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink/60">
+      
+      <div className="contents">
+        <p className="text-sm text-ink/65">
           Deck:{" "}
           <strong className="text-ink">{deckParts.join(" · ")}</strong>
         </p>
@@ -252,7 +251,7 @@ export default function Setup() {
             sfx.unlock();
             s.startGame();
           }}
-          className="btn tone-game min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Deal the roles
         </button>

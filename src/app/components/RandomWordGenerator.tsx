@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { WORDS_BY_DIFFICULTY, type Difficulty } from "@/lib/wordBank";
 import { ShuffleIcon } from "./Icons";
+import Buddy from "./landing/Buddy";
+import "./tools.css";
 
 const STORAGE_KEY = "vybrid_custom_words";
 const categories = ["random", ...Object.keys(WORDS_BY_DIFFICULTY)];
@@ -82,172 +84,148 @@ export default function RandomWordGenerator({
     setCustom("");
   }
 
-
   return (
-    <div className="surface p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="font-display text-xl font-bold text-ink">{title}</h3>
-        <span className="text-sm font-semibold text-ink-soft">{pool.length} left</span>
+    <div className="tool tool-deck">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="tool-title">{title}</h3>
+        <span className="tool-count">{pool.length} left</span>
       </div>
 
-      <button
-        type="button"
-        onClick={() => current && setHidden((h) => !h)}
-        className="mt-5 grid min-h-36 w-full place-items-center rounded-2xl bg-paper px-4 py-6 text-center"
-        aria-label={hidden ? "Reveal word" : "Hide word"}
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={current ?? "empty"}
-            initial={{ opacity: 0, y: 16, rotate: -3, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 380, damping: 22 }}
-            className={`font-display text-[clamp(1.9rem,9vw,3rem)] font-bold leading-tight tracking-tight text-ink transition-[filter] ${
-              hidden ? "blur-lg select-none" : ""
-            } ${current ? "" : "text-ink/35"}`}
-          >
-            {current ?? "Tap deal to start"}
-          </motion.span>
-        </AnimatePresence>
-        {current && (
-          <span className="mt-2 text-xs font-semibold text-ink/45">
-            {hidden ? "Tap to peek" : "Tap to hide from the room"}
-          </span>
-        )}
-      </button>
-
-      {current ? (
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <button type="button" onClick={roll} className="pill min-h-[3.25rem]">
-            <ShuffleIcon width={18} height={18} />
-            Skip
-          </button>
-          <button
-            type="button"
-            onClick={markUsed}
-            disabled={isUsed}
-            className="press"
-          >
-            {isUsed ? "In play" : "Use this word"}
-          </button>
-        </div>
-      ) : (
-        <button type="button" onClick={roll} className="press mt-5 w-full">
-          <ShuffleIcon width={18} height={18} />
-          Deal a word
-        </button>
-      )}
-      {isUsed && (
+      <div className="deck">
+        <Buddy kind="chupa" bare className="deck-peeker" />
+        <span aria-hidden="true" className="deck-back deck-back-2" />
+        <span aria-hidden="true" className="deck-back" />
         <button
           type="button"
-          onClick={roll}
-          className="mt-3 w-full text-sm font-bold text-ink/60 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+          onClick={() => (current ? setHidden((h) => !h) : roll())}
+          className="deck-card"
+          data-hidden={(current && hidden) || undefined}
+          aria-label={!current ? "Deal a word" : hidden ? "Reveal word" : "Hide word"}
         >
-          Done, next word
-        </button>
-      )}
-
-      <div className="mt-6 space-y-4">
-        <fieldset>
-          <legend className="mb-2 font-semibold text-ink">Category</legend>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={category === c}
-                onClick={() => setCategory(c)}
-                className="pill h-9 min-h-0 px-3 text-sm capitalize"
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className="mb-2 font-semibold text-ink">Difficulty</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {difficulties.map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={difficulty === d}
-                onClick={() => setDifficulty(d)}
-                className="pill h-9 min-h-0 text-sm capitalize"
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-ink [&::-webkit-details-marker]:hidden">
-            <span className="inline-block transition-transform group-open:rotate-90">
-              ▸
-            </span>{" "}
-            Add your own words
-            {customWords.length > 0 && ` (${customWords.length})`}
-          </summary>
-          <form
-            className="mt-3 flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              addCustom();
-            }}
-          >
-            <input
-              value={custom}
-              onChange={(e) => setCustom(e.target.value)}
-              placeholder="e.g. Aunt Priya's biryani"
-              className="field"
-            />
-            <button type="submit" className="pill shrink-0 self-center">
-              Add
-            </button>
-          </form>
-          {customWords.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {customWords.map((w) => (
-                <span key={w} className="rounded-full bg-paper px-2.5 py-1 text-sm text-ink">
-                  {w}
-                </span>
-              ))}
-              <button
-                type="button"
-                onClick={() => saveCustom([])}
-                className="ml-1 text-xs font-semibold text-ink/55 underline"
-              >
-                Clear all
-              </button>
-            </div>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={current ?? "empty"}
+              initial={{ opacity: 0, y: 24, rotate: -4, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -24, scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 380, damping: 22 }}
+              className="deck-word"
+            >
+              {current ?? "Deal a word to start"}
+            </motion.span>
+          </AnimatePresence>
+          {current && (
+            <span className="deck-hint">{hidden ? "Tap to peek" : "Tap to hide from the room"}</span>
           )}
-        </details>
+        </button>
+      </div>
 
-        {used.length > 0 && (
-          <div>
-            <div className="mb-2 flex items-baseline justify-between">
-              <p className="font-semibold text-ink">Played ({used.length})</p>
-              <button
-                type="button"
-                onClick={() => setUsed([])}
-                className="text-xs font-semibold text-ink/55 underline"
-              >
-                Put them back
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {used.map((w) => (
-                <span key={w} className="rounded-full bg-paper px-2.5 py-1 text-sm text-ink-soft line-through decoration-ink/30">
-                  {w}
-                </span>
-              ))}
-            </div>
-          </div>
+      <div className="tool-row">
+        {!current ? (
+          <button type="button" onClick={roll} className="btn-pill flex-1">
+            <ShuffleIcon width={18} height={18} />
+            Deal a word
+          </button>
+        ) : isUsed ? (
+          <button type="button" onClick={roll} className="btn-pill flex-1">
+            Done, next word
+          </button>
+        ) : (
+          <>
+            <button type="button" onClick={markUsed} className="btn-pill flex-1">
+              Use this word
+            </button>
+            <button type="button" onClick={roll} className="btn-pill btn-pill-quiet">
+              Skip
+            </button>
+          </>
         )}
       </div>
+
+      <fieldset>
+        <legend className="tool-label">Category</legend>
+        <div className="tool-chips">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={category === c}
+              onClick={() => setCategory(c)}
+              className="tool-chip capitalize"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="tool-label">Difficulty</legend>
+        <div className="tool-chips">
+          {difficulties.map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={difficulty === d}
+              onClick={() => setDifficulty(d)}
+              className="tool-chip capitalize"
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <details className="tool-more">
+        <summary>
+          Add your own words
+          {customWords.length > 0 && ` (${customWords.length})`}
+        </summary>
+        <form
+          className="tool-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            addCustom();
+          }}
+        >
+          <input
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+            placeholder="e.g. Aunt Priya's biryani"
+            aria-label="Your word"
+            className="tool-input min-w-0 flex-1"
+          />
+          <button type="submit" className="btn-pill btn-pill-quiet">
+            Add
+          </button>
+        </form>
+        {customWords.length > 0 && (
+          <div className="tool-words">
+            {customWords.map((w) => (
+              <span key={w}>{w}</span>
+            ))}
+            <button type="button" onClick={() => saveCustom([])}>
+              Clear all
+            </button>
+          </div>
+        )}
+      </details>
+
+      {used.length > 0 && (
+        <div>
+          <p className="tool-label">Played ({used.length})</p>
+          <div className="tool-words">
+            {used.map((w) => (
+              <span key={w} className="line-through">
+                {w}
+              </span>
+            ))}
+            <button type="button" onClick={() => setUsed([])}>
+              Put them back
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

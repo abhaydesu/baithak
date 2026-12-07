@@ -2,6 +2,8 @@
 
 import { playerScore, rankerOf, totalTurns, useRank } from "@/store/rankStore";
 import EndGameButton from "../EndGameButton";
+import { Face } from "../play/Cast";
+import { seatKind } from "../play/kinds";
 
 export default function Scoreboard() {
   const state = useRank();
@@ -16,7 +18,7 @@ export default function Scoreboard() {
         <EndGameButton onEnd={state.endGame} />
       </div>
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {state.players.map((p) => {
+        {state.players.map((p, i) => {
           const active = p.id === ranker.id;
           return (
             <li
@@ -24,8 +26,9 @@ export default function Scoreboard() {
               aria-current={active ? "true" : undefined}
               className={`brick brick-flat ${active ? "tone-pink" : "tone-white opacity-70"} flex items-center gap-2 px-2.5 py-2`}
             >
+              <Face kind={seatKind(i)} className="play-face-sm" />
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{p.name}</span>
-              <span className="font-display text-xl font-extrabold tabular-nums">
+              <span className="font-display text-xl font-semibold tabular-nums">
                 {playerScore(state, p.id)}
               </span>
             </li>

@@ -5,11 +5,12 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { fitPromptClass } from "@/lib/fitText";
 import { rankerOf, useRank } from "@/store/rankStore";
-import Character from "../Character";
+import { Face, Star } from "../play/Cast";
+import { playerKind } from "../play/kinds";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">{children}</p>
+    <p className="font-medium text-ink-soft">{children}</p>
   );
 }
 
@@ -19,15 +20,17 @@ export function RankScreen() {
 
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
-      <div className="flex flex-col items-center">
-        <Character kind="vadapav" tone="pink" className="h-24 w-24 animate-bob" />
+      <div className="flex items-center justify-center gap-4 text-left">
+        <Face kind={playerKind(s.players, ranker.id)} className="play-face-lg" />
+        <div className="min-w-0">
         <Eyebrow>Ranker</Eyebrow>
-        <h2 className="mt-1 line-clamp-1 font-display text-4xl font-extrabold tracking-tight">
+        <h2 className="line-clamp-1 pb-1 font-display text-4xl font-semibold tracking-[-0.04em]">
           {ranker.name}
         </h2>
+        </div>
       </div>
 
-      <div className="inset-well relative grid h-48 shrink-0 place-items-center overflow-hidden px-4 py-6">
+      <div className="inset-well relative grid h-[clamp(8rem,17svh,10rem)] shrink-0 place-items-center overflow-hidden px-4 py-6">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.p
             key={s.topic}
@@ -35,27 +38,27 @@ export function RankScreen() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className={`font-display ${fitPromptClass(s.topic ?? "")} font-extrabold leading-tight tracking-tight`}
+            className={`font-display ${fitPromptClass(s.topic ?? "")} font-semibold leading-tight tracking-[-0.04em]`}
           >
             {s.topic}
           </motion.p>
         </AnimatePresence>
       </div>
 
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/65">
         {ranker.name}, rank everyone else from first to last out loud, then
         explain your top and bottom picks. No skipping anyone.
       </p>
 
       <div className="mt-auto flex flex-col gap-3">
-        <button type="button" onClick={s.toVote} className="btn tone-pink min-h-14 w-full text-lg">
+        <button type="button" onClick={s.toVote} className="btn tone-game min-h-14 w-full text-lg">
           Done. Time to vote
         </button>
         <button
           type="button"
           disabled={s.swapped}
           onClick={s.swapTopic}
-          className="btn tone-white"
+          className="inline-flex min-h-11 items-center justify-center self-center text-sm font-bold text-ink/65 underline underline-offset-4 disabled:opacity-50"
         >
           Swap topic (once)
         </button>
@@ -74,10 +77,10 @@ export function Vote() {
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div>
         <Eyebrow>The group votes</Eyebrow>
-        <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.04em]">
           {rejecting ? "Who argued it down best?" : `Is ${ranker.name}'s ranking fair?`}
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-ink/60">
+        <p className="mx-auto mt-2 max-w-sm text-sm text-ink/65">
           {rejecting
             ? "Pick the player with the best argument. They win the point."
             : "Everyone gives a thumbs up or thumbs down at the same time. Majority wins."}
@@ -91,8 +94,9 @@ export function Vote() {
               key={p.id}
               type="button"
               onClick={() => s.resolve("rejected", p.id)}
-              className="btn tone-white min-h-12"
+              className="btn tone-white min-h-14"
             >
+              <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
               <span className="truncate">{p.name}</span>
             </button>
           ))}
@@ -105,7 +109,11 @@ export function Vote() {
           </button>
         </div>
       ) : (
-        <div className="mt-auto flex flex-col gap-3">
+        <>
+        <div className="play-filler">
+          <Star kind={playerKind(s.players, ranker.id)} glyph="podium" pose="rest" />
+        </div>
+        <div className="flex flex-col gap-3">
           <button
             type="button"
             onClick={() => s.resolve("fair", null)}
@@ -121,12 +129,13 @@ export function Vote() {
             Rejected
           </button>
         </div>
+        </>
       )}
 
       <button
         type="button"
         onClick={rejecting ? () => setRejecting(false) : s.backToRank}
-        className="self-center text-sm font-bold text-ink/55 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+        className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
       >
         Back
       </button>

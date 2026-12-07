@@ -2,6 +2,9 @@
 
 import { useBomb } from "@/store/bombStore";
 import EndGameButton from "../EndGameButton";
+import { Face, Lives } from "../play/Cast";
+import { seatKind } from "../play/kinds";
+import SoundIcon from "../play/SoundIcon";
 
 /** Lives left for everyone, as hearts. Eliminated players are struck out. */
 export default function Scoreboard() {
@@ -17,12 +20,12 @@ export default function Scoreboard() {
           aria-label={state.muted ? "Turn sound on" : "Mute sound"}
           className="keycap tone-white h-9 w-9 text-sm"
         >
-          {state.muted ? "🔇" : "🔊"}
+          <SoundIcon muted={state.muted} />
         </button>
         <EndGameButton onEnd={state.endGame} />
       </div>
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {state.players.map((p) => {
+        {state.players.map((p, i) => {
           const lives = state.lives[p.id] ?? 0;
           const out = lives === 0;
           const holding = state.phase === "live" && state.holderId === p.id;
@@ -33,17 +36,13 @@ export default function Scoreboard() {
                 out ? "opacity-50" : ""
               }`}
             >
+              <Face kind={seatKind(i)} className="play-face-sm" />
               <span
                 className={`min-w-0 flex-1 truncate text-sm font-bold ${out ? "line-through" : ""}`}
               >
                 {p.name}
               </span>
-              <span
-                aria-label={out ? "Out" : `${lives} lives left`}
-                className="shrink-0 text-sm tracking-tight"
-              >
-                {out ? "💀" : "❤️".repeat(lives)}
-              </span>
+              <Lives left={lives} />
             </li>
           );
         })}

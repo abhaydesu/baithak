@@ -1,15 +1,16 @@
 "use client";
 
 import { useTop9 } from "@/store/top9Store";
-import Character from "../Character";
+import { Winners } from "../play/Cast";
+import { toneKind } from "../play/kinds";
 
 const CONFETTI = [
-  "#ff5a45",
-  "#ffc61a",
-  "#2f8cff",
-  "#25b35f",
+  "#ff5a36",
+  "#ffbf2f",
+  "#5a8bff",
+  "#1fb57a",
   "#7c5cff",
-  "#ff4f9a",
+  "#ff8abf",
 ];
 
 export default function GameOver() {
@@ -38,15 +39,11 @@ export default function GameOver() {
       </div>
 
       <div className="flex flex-col items-center text-center">
-        <Character
-          kind="host"
-          tone={tie ? "yellow" : winner.tone}
-          className="h-40 w-36 animate-bob"
-        />
-        <p className="mt-4 text-sm font-semibold text-ink-soft">
+        <Winners kinds={(tie ? [a, b] : [winner]).map((t) => toneKind(t.tone))} glyph="tiles" />
+        <p className="mt-4 font-medium text-ink-soft">
           {tie ? "It's a tie!" : "The crowd has spoken"}
         </p>
-        <h2 className="mt-1 font-display text-[clamp(2.2rem,10vw,3.5rem)] font-extrabold leading-none tracking-tight">
+        <h2 className="mt-1 font-display text-[clamp(2.2rem,10vw,3.5rem)] font-semibold leading-none tracking-[-0.04em]">
           {tie ? `${a.name} & ${b.name}` : `${winner.name} win!`}
         </h2>
       </div>
@@ -58,7 +55,7 @@ export default function GameOver() {
             className={`brick brick-flat tone-${team.tone} flex flex-col items-center px-3 py-3 text-center`}
           >
             <span className="text-sm font-bold">{team.name}</span>
-            <span className="font-display text-4xl font-extrabold tabular-nums">
+            <span className="font-display text-4xl font-semibold tabular-nums">
               {team.score}
             </span>
           </li>
@@ -92,7 +89,7 @@ export default function GameOver() {
         <button
           type="button"
           onClick={s.rematch}
-          className="btn tone-yellow min-h-14 text-lg"
+          className="btn tone-game min-h-14 text-lg"
         >
           Rematch
         </button>

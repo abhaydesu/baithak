@@ -15,6 +15,8 @@ import {
   MOVIE_CATEGORIES,
   useDumbCharades,
 } from "@/store/dumbCharadesStore";
+import { toneKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const TURN_OPTIONS = [1, 2, 3, 5, 8];
 const NUDGES: Array<{ value: number | null; label: string }> = [
@@ -32,11 +34,11 @@ const LEVELS: Array<{ id: LevelSetting; label: string }> = [
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/45">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -53,10 +55,10 @@ export default function Setup() {
     ids.length === settings.categories.length && ids.every((id) => settings.categories.includes(id));
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">New game</h2>
-        <p className="mt-1 text-ink/60">
+        <h2 className="play-h">New game</h2>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           One team picks a movie for the other team&apos;s actor, who acts it out
           while their team guesses. No clock, just patience.
         </p>
@@ -68,15 +70,13 @@ export default function Setup() {
           {teams.map((team, i) => (
             <li key={team.id} className={`brick brick-flat tone-${team.tone} p-3`}>
               <div className="flex items-center gap-2">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-[var(--tone-edge)] bg-[var(--tone-solid)] font-display font-extrabold text-white">
-                  {i + 1}
-                </span>
+                <Face kind={toneKind(team.tone)} />
                 <input
                   aria-label={`Team ${i + 1} name`}
                   value={team.name}
                   maxLength={20}
                   onChange={(e) => s.renameTeam(team.id, e.target.value)}
-                  className="field min-h-10 flex-1 border-[var(--tone-dark)] py-1.5 font-display font-bold"
+                  className="field min-w-0 flex-1 font-display font-semibold"
                 />
                 {teams.length > 2 && (
                   <button
@@ -98,7 +98,7 @@ export default function Setup() {
             + Add a team
           </button>
         )}
-        <p className="mt-2 text-sm text-ink/55">
+        <p className="mt-2 text-sm text-ink/65">
           {teams.length === 2
             ? "Each team picks the movie for the other."
             : "Each team picks the movie for the next team round the circle."}
@@ -107,7 +107,7 @@ export default function Setup() {
 
       <section>
         <Label hint={`${teams.length * settings.turnsPerTeam} turns total`}>Turns per team</Label>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-5 gap-2">
           {TURN_OPTIONS.map((n) => (
             <button
               key={n}
@@ -123,8 +123,8 @@ export default function Setup() {
       </section>
 
       <section>
-        <Label hint="A nudge, never a cutoff">Suggest giving up after</Label>
-        <div className="grid grid-cols-4 gap-1.5">
+        <Label hint="Just a nudge">Suggest giving up after</Label>
+        <div className="grid grid-cols-4 gap-2">
           {NUDGES.map((o) => (
             <button
               key={o.label}
@@ -141,7 +141,7 @@ export default function Setup() {
 
       <section>
         <Label>Difficulty</Label>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           {LEVELS.map((d) => (
             <button
               key={d.id}
@@ -208,10 +208,10 @@ export default function Setup() {
           onChange={(e) => s.updateSettings({ stumpPoint: e.target.checked })}
           className="peer sr-only"
         />
-        <span className="relative h-7 w-12 shrink-0 rounded-full border-2 border-line bg-track shadow-[inset_0_2px_0_rgb(0_0_0/0.06)] transition-colors peer-checked:border-[#178443] peer-checked:bg-[#25b35f] peer-focus-visible:outline-3 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border-2 after:border-line after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:border-[#178443]" />
+        <span className="switch" />
         <span>
           <span className="block font-bold">Point for stumping</span>
-          <span className="block text-sm text-ink/60">
+          <span className="block text-sm text-ink/65">
             If the actor&apos;s team gives up, the team that picked the movie
             gets the point.
           </span>
@@ -220,10 +220,9 @@ export default function Setup() {
 
       <CustomWords />
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink/60">
+      
+      <div className="contents">
+        <p className="text-sm text-ink/65">
           <strong className="text-ink">{fresh}</strong> fresh titles ready
           {s.played.length > 0 && (
             <>
@@ -242,7 +241,7 @@ export default function Setup() {
             sfx.unlock();
             s.startGame();
           }}
-          className="btn tone-game min-h-14 w-full text-lg"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Start game
         </button>
@@ -263,7 +262,7 @@ function PlayersInput({ players, onChange }: { players: string[]; onChange: (pla
       }}
       placeholder="Players (optional): Asha, Ravi…"
       aria-label="Player names, comma separated, to rotate actors"
-      className="field mt-2 min-h-10 border-[color-mix(in_oklab,var(--tone-dark)_50%,transparent)] bg-surface/80 py-1.5 text-sm"
+      className="field mt-2 min-h-10 text-sm"
     />
   );
 }
@@ -279,7 +278,7 @@ function CustomWords() {
         <span className="inline-block transition-transform group-open:rotate-90">▸</span>{" "}
         Add your own titles{customWords.length > 0 && ` (${customWords.length})`}
       </summary>
-      <p className="mt-2 text-sm text-ink/55">One per line: movies, songs, anything.</p>
+      <p className="mt-2 text-sm text-ink/65">One per line: movies, songs, anything.</p>
       <textarea
         value={text}
         onChange={(e) => {

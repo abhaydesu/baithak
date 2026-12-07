@@ -1,0 +1,211 @@
+/*
+ * What every page shares (the home page adds landing.css on top).
+ *
+ * The page itself is neutral: paper, ink, and a lot of room. Colour is flat
+ * and only ever belongs to a thing: one of the five regulars, an object, a
+ * game, a puzzle piece. No gradients, textures or tints.
+ *
+ * Type: Plus Jakarta Sans for display and labels, Inter for reading.
+ *
+ * Everything sits in the components layer so Tailwind utilities on the same
+ * element still win. Declaring the order here keeps it right whichever
+ * stylesheet loads first.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .landing {
+    --lp-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --lp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --lp-ink: var(--color-ink);
+    --lp-ink-soft: var(--color-ink-soft);
+    --lp-quiet: light-dark(#f3f0ea, #1b1916);
+    --lp-quiet-deep: light-dark(#e6dfd2, #35312b);
+    --lp-gutter: max(1.25rem, (100vw - 72rem) / 2);
+
+    overflow-x: clip;
+    color: var(--lp-ink);
+  }
+  @media (min-width: 640px) {
+    .landing {
+      --lp-gutter: max(2rem, (100vw - 70rem) / 2);
+    }
+  }
+
+  /* ---- Type ------------------------------------------------------------ */
+  .lp-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .lp-h2 {
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  }
+
+  .lp-h1 {
+    font-size: clamp(2.75rem, 12.4vw, 6rem);
+  }
+  .lp-lead {
+    max-width: 30rem;
+    margin-top: 1.5rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.55;
+    color: var(--lp-ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* ---- Room ------------------------------------------------------------ */
+  /* Every section keeps the same wide gap below it, and the same step from
+     its heading to what follows. Change the rhythm of the page here. */
+  .lp-section {
+    padding-bottom: clamp(7.5rem, 15vw, 13rem);
+    scroll-margin-top: 7rem;
+  }
+  .lp-page-head {
+    padding-block: clamp(2.75rem, 7vw, 6.5rem) clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .lp-body {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .lp-wrap {
+    padding-inline: max(var(--lp-gutter), env(safe-area-inset-left)) max(var(--lp-gutter), env(safe-area-inset-right));
+  }
+  .lp-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  /* A regular, mid-game, on a flat field */
+  .scene {
+    --limb: #1c1917;
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 1.75rem;
+  }
+  .scene-item {
+    position: absolute;
+    translate: -50% -50%;
+    rotate: var(--turn);
+    line-height: 0;
+    transition: translate 0.5s var(--lp-spring), rotate 0.5s var(--lp-spring);
+  }
+  .scene-glyph svg > ellipse:first-child {
+    display: none;
+  }
+  @media (hover: hover) {
+    .scene-host:hover .scene-buddy {
+      translate: -50% -56%;
+    }
+    .scene-host:hover .scene-glyph {
+      translate: -50% -60%;
+      rotate: calc(var(--turn) + 10deg);
+    }
+    .scene-host:hover .buddy-arm {
+      transform: rotate(118deg);
+    }
+  }
+
+  /* ---- Closing --------------------------------------------------------- */
+  .closing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(4rem, 8vw, 7rem) 1.25rem 0;
+    overflow: clip; /* not hidden: that would capture the row's scroll animation */
+    border-radius: clamp(1.75rem, 3vw, 2.5rem);
+    background: var(--lp-quiet);
+    text-align: center;
+  }
+  .closing-title {
+    font-size: clamp(2.1rem, 5.6vw, 4.75rem);
+  }
+  .closing .lp-ctas {
+    margin-top: clamp(2rem, 3.5vw, 2.75rem);
+  }
+  .closing .btn-pill-quiet {
+    --face: var(--color-surface);
+  }
+  .closing-row {
+    display: flex;
+    justify-content: center;
+    width: 112%;
+    margin-top: clamp(3.5rem, 6vw, 5rem);
+    /* cropped a little under the chin */
+    margin-bottom: -5.5%;
+  }
+  .closing-buddy {
+    flex: 0 1 15rem;
+    margin-inline: -0.35%;
+    transition: translate 0.5s var(--lp-spring);
+  }
+  .closing-buddy:nth-child(even) {
+    translate: 0 14%;
+  }
+  @media (hover: hover) {
+    .closing-buddy:hover {
+      translate: 0 -8%;
+    }
+  }
+
+  /* ---- Motion ---------------------------------------------------------- */
+  .lp-in {
+    animation: lp-in 0.8s calc(var(--d, 0) * 80ms + 0.05s) var(--lp-ease) both;
+  }
+}
+
+/* Scroll-linked reveals, where the browser supports them. Elsewhere,
+   everything simply shows. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-reveal {
+      animation: lp-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 22%;
+    }
+    .closing-row {
+      animation: lp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
+
+@keyframes lp-in {
+  from { opacity: 0; translate: 0 0.9rem; }
+}
+@keyframes lp-reveal {
+  from { opacity: 0; translate: 0 2rem; }
+}
+@keyframes lp-rise {
+  from { translate: 0 45%; }
+}
+@keyframes lp-pop {
+  from { opacity: 0; scale: 0.3; }
+}
+@keyframes lp-deal {
+  from { opacity: 0; translate: 0 1.25rem; }
+}
+@keyframes lp-float {
+  from { translate: 0 -5%; rotate: calc(var(--turn) - 4deg); }
+  to { translate: 0 5%; rotate: calc(var(--turn) + 4deg); }
+}
+@keyframes lp-breathe {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1.015 0.98; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .lp-in {
+    animation: none;
+  }
+  .landing :is(.scene-item, .closing-buddy) {
+    transition: none;
+  }
+}

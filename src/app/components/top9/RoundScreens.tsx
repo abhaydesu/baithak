@@ -17,7 +17,6 @@ import {
   otherTeam,
   useTop9,
 } from "@/store/top9Store";
-import Character from "../Character";
 import {
   Board,
   GuessBox,
@@ -26,10 +25,12 @@ import {
   useQuestion,
   useTop9Sound,
 } from "./Board";
+import { Face } from "../play/Cast";
+import { toneKind } from "../play/kinds";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">
+    <p className="font-medium text-ink-soft">
       {children}
     </p>
   );
@@ -43,7 +44,7 @@ function BoardHeader() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-display text-xl font-extrabold leading-snug tracking-tight">
+      <p className="font-display text-xl font-semibold leading-snug tracking-[-0.04em]">
         {question?.prompt}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -77,7 +78,7 @@ function BoardHeader() {
         </div>
       </div>
       {s.settings.mode === "host" && (
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-ink/65">
           {s.hostView
             ? "Answers are showing. Tap “Room view” before you turn the phone around."
             : "Room view: answers hidden. Tap “Host view” to see them again."}
@@ -115,7 +116,7 @@ export function Intro() {
 
       {options.length > 2 && (
         <div>
-          <p className="mb-2 text-sm font-semibold text-ink-soft">
+          <p className="mb-2 font-medium text-ink-soft">
             Host picks the category
           </p>
           <div
@@ -140,7 +141,7 @@ export function Intro() {
       )}
 
       <div
-        className={`inset-well relative grid h-72 shrink-0 place-items-center overflow-hidden px-5 pb-8 pt-10 text-center transition-opacity ${
+        className={`inset-well relative grid h-[clamp(12rem,32svh,18rem)] shrink-0 place-items-center overflow-hidden px-5 pb-8 pt-10 text-center transition-opacity ${
           s.loading ? "opacity-40" : ""
         }`}
         aria-busy={s.loading}
@@ -156,11 +157,11 @@ export function Intro() {
           key={question.id}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`font-display ${fitPromptClass(question.prompt)} font-extrabold leading-tight tracking-tight`}
+          className={`font-display ${fitPromptClass(question.prompt)} font-semibold leading-tight tracking-[-0.04em]`}
         >
           {question.prompt}
         </motion.p>
-        <span className="absolute bottom-3 right-3 text-xs font-semibold text-ink/45">
+        <span className="absolute bottom-3 right-3 text-xs font-semibold text-ink/65">
           {question.source === "survey"
             ? `Real survey · ${question.answers.length} answers`
             : `Baithak original · ${question.answers.length} answers`}
@@ -176,7 +177,7 @@ export function Intro() {
         </p>
       )}
 
-      <p className="text-center text-sm text-ink/60">
+      <p className="text-center text-sm text-ink/65">
         {s.settings.mode === "host"
           ? "Host: read it out loud."
           : "Read it out loud."}{" "}
@@ -188,7 +189,7 @@ export function Intro() {
           type="button"
           disabled={s.loading}
           onClick={s.startFaceoff}
-          className="btn tone-yellow min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Start the face-off
         </button>
@@ -196,7 +197,7 @@ export function Intro() {
           type="button"
           disabled={s.loading}
           onClick={() => void s.skipQuestion()}
-          className="self-center text-sm font-bold text-ink/60 inline-flex min-h-11 items-center justify-center underline underline-offset-4 disabled:opacity-50"
+          className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4 disabled:opacity-50"
         >
           {s.loading ? "Finding another…" : "Skip this question"}
         </button>
@@ -224,13 +225,12 @@ export function Faceoff() {
       <BoardHeader />
       <Board tappable={host} />
       {host ? (
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink/65">
           Tap the answers they give. Misses here aren&apos;t strikes.
         </p>
       ) : (
         <GuessBox placeholder="Type a face-off answer…" />
       )}
-      <div className="brick-divider" />
       <div>
         <p className="mb-3 text-center font-bold">Who won the face-off?</p>
         <div className="grid grid-cols-2 gap-3">
@@ -248,7 +248,7 @@ export function Faceoff() {
             </button>
           ))}
         </div>
-        <p className="mt-2 text-center text-xs text-ink/50">
+        <p className="mt-2 text-center text-xs text-ink/65">
           They choose to play; the board is theirs.
         </p>
       </div>
@@ -277,7 +277,7 @@ export function Play() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <Eyebrow>In control</Eyebrow>
-          <p className="font-display text-2xl font-extrabold tracking-tight">
+          <p className="font-display text-2xl font-semibold tracking-[-0.04em]">
             {team?.name}
           </p>
         </div>
@@ -287,27 +287,27 @@ export function Play() {
       <Board tappable={host} />
       {host ? (
         <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-ink/60 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-ink/65 [&::-webkit-details-marker]:hidden">
             <span className="inline-block transition-transform group-open:rotate-90">
               ▸
             </span>{" "}
             Type a guess instead
           </summary>
           <div className="mt-3">
-            <GuessBox onMiss={{ label: "Strike ✗", action: giveStrike }} />
+            <GuessBox onMiss={{ label: "Strike", action: giveStrike }} />
           </div>
         </details>
       ) : (
-        <GuessBox onMiss={{ label: "Give a strike ✗", action: giveStrike }} />
+        <GuessBox onMiss={{ label: "Give a strike", action: giveStrike }} />
       )}
       <button
         type="button"
         onClick={giveStrike}
         className="btn tone-red w-full"
       >
-        ✗ Strike · not on the board
+        Strike · not on the board
       </button>
-      <p className="-mt-2 text-center text-xs text-ink/50">
+      <p className="-mt-2 text-center text-xs text-ink/65">
         {MAX_STRIKES - s.strikes}{" "}
         {MAX_STRIKES - s.strikes === 1 ? "strike" : "strikes"} left before{" "}
         {s.control !== null
@@ -336,14 +336,10 @@ export function Steal() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
-        <Character
-          kind="fibber"
-          tone={thief.tone}
-          className="h-24 w-20 shrink-0 animate-wobble"
-        />
+        <Face kind={toneKind(thief.tone)} className="play-face-lg" />
         <div>
           <Eyebrow>Three strikes!</Eyebrow>
-          <p className="font-display text-2xl font-extrabold leading-tight tracking-tight">
+          <p className="font-display text-2xl font-semibold leading-tight tracking-[-0.04em]">
             {thief.name}, steal it!
           </p>
           <p className="mt-1 text-sm text-ink/65">
@@ -355,7 +351,7 @@ export function Steal() {
       <BoardHeader />
       <Board tappable={host} />
       {host ? (
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink/65">
           If their answer is up there, tap it.
         </p>
       ) : (
@@ -386,17 +382,18 @@ export function RoundEnd() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
+        {winner && <Face kind={toneKind(winner.tone)} className="play-face-lg" />}
         <div>
           <Eyebrow>{stolen ? "Stolen!" : "Round over"}</Eyebrow>
-          <p className="font-display text-2xl font-extrabold leading-tight tracking-tight">
+          <p className="font-display text-2xl font-semibold leading-tight tracking-[-0.04em]">
             {winner ? `${winner.name} +${points}` : "No points this round"}
           </p>
           {multiplier(s) > 1 && winner && (
-            <p className="text-sm text-ink/60">{s.pot} in the pot, doubled.</p>
+            <p className="text-sm text-ink/65">{s.pot} in the pot, doubled.</p>
           )}
         </div>
       </div>
-      <p className="font-display text-lg font-bold leading-snug">
+      <p className="font-display text-lg font-semibold leading-snug">
         {question?.prompt}
       </p>
       <Board tappable={false} />
@@ -408,7 +405,7 @@ export function RoundEnd() {
               play("ding");
               s.revealRest();
             }}
-            className="btn tone-blue w-full"
+            className="btn tone-white w-full"
           >
             Reveal the other {hidden} {hidden === 1 ? "answer" : "answers"}
           </button>
@@ -420,7 +417,7 @@ export function RoundEnd() {
             play(last ? "fanfare" : "tap");
             void s.nextRound();
           }}
-          className="btn tone-yellow min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           {s.loading
             ? "Getting the next board…"
@@ -432,7 +429,7 @@ export function RoundEnd() {
           <button
             type="button"
             onClick={s.undo}
-            className="self-center text-sm font-bold text-ink/55 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+            className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
           >
             Oops, undo that
           </button>

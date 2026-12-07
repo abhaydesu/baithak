@@ -1,82 +1,71 @@
 import Link from "next/link";
 
 import { allGames } from "@/lib/games";
+import type { RegularKind } from "@/lib/regulars";
 import { SITE } from "@/lib/site";
-import Mascot from "./Mascot";
 import { LogoMark } from "./Logo";
+import Crowd from "./landing/Crowd";
+import { FooterLink, type BubblyName } from "./landing/Icons";
+import { PAINT } from "./landing/palette";
+import "./landing/footer.css";
 
-const linkClass = "text-ink-soft transition-colors hover:text-ink";
+const links: { href: string; label: string; icon: BubblyName; kind: RegularKind }[] = [
+  { href: "/games", label: "All games", icon: "play", kind: "chhotu" },
+  { href: "/#how", label: "How it works", icon: "compass", kind: "mukhiya" },
+  { href: "/tools", label: "Timer & word deck", icon: "bell", kind: "rangu" },
+  { href: "/#faq", label: "Questions", icon: "message", kind: "chupa" },
+];
 
+/**
+ * The site footer: big, quiet and mostly empty, with the links on one side
+ * and the regulars wandering about on the other.
+ */
 export default function Footer() {
   return (
-    <>
-      <footer className="relative mt-24 overflow-hidden border-t border-line bg-paper-deep md:mt-32">
-        <div className="mx-auto max-w-6xl px-5 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-          <div className="grid gap-12 lg:grid-cols-[1.2fr_0.6fr_1.4fr] lg:gap-16">
-            <div>
-              <Link href="/" className="flex w-fit items-center" aria-label="Baithak home">
-                <span className="flex items-baseline gap-[0.35rem]">
-                <LogoMark className="h-[2.15rem]" />
-                <span className="relative -top-[0.44rem] font-display text-[2.1rem] font-extrabold leading-none tracking-[-0.04em] text-ink [font-stretch:94%]">
-                  baithak
-                </span>
-                </span>
-              </Link>
-              <p className="mt-5 max-w-xs leading-relaxed text-ink-soft">
-                Party games for friends and family, run from one phone. Rules,
-                timers, words and scores, ready when everyone is.
-              </p>
-            </div>
+    <footer className="lp-foot">
+      <div className="mx-auto grid max-w-6xl gap-16 px-6 pt-4 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+        <div>
+          <Link href="/" aria-label={`${SITE.name} home`} className="inline-block rounded-lg outline-offset-4">
+            <LogoMark className="h-11" />
+          </Link>
 
-            <nav aria-label="Baithak">
-              <h2 className="font-display font-bold text-ink">{SITE.name}</h2>
-              <ul className="mt-4 space-y-2.5">
-                {[
-                  ["/games", "All games"],
-                  ["/tools", "Timer & word deck"],
-                  ["/#faq", "FAQ"],
-                ].map(([href, label]) => (
-                  <li key={href}>
-                    <Link href={href} className={linkClass}>
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          <nav aria-label={SITE.name} className="mt-10 sm:mt-14">
+            <ul className="space-y-2 sm:space-y-3">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <FooterLink href={l.href} icon={l.icon} color={PAINT[l.kind]}>
+                    {l.label}
+                  </FooterLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-            <nav aria-label="Games">
-              <h2 className="font-display font-bold text-ink">Games</h2>
-              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
-                {allGames.map((game) => (
-                  <li key={game.slug}>
-                    <Link href={game.href} className={linkClass}>
-                      {game.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-
-          <div className="mt-16 flex flex-col gap-1 border-t border-line pt-6 text-sm text-ink-soft sm:flex-row sm:justify-between">
-            <p>
-              © {new Date().getFullYear()} {SITE.name}
-            </p>
-            <p>Made for game nights across India.</p>
-          </div>
+          <nav aria-label="Games" className="mt-14 sm:mt-20">
+            <h2 className="lp-foot-label">Every game</h2>
+            <ul className="mt-3 grid max-w-sm grid-cols-2 gap-x-4 sm:mt-5 sm:gap-x-8">
+              {allGames.map((game) => (
+                <li key={game.slug}>
+                  <Link href={game.href} className="lp-foot-small lp-foot-game">
+                    {game.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        {/* The cast from the logo, peeking up from the bottom of the page */}
-        <div
-          aria-hidden="true"
-          className="mt-10 flex items-end justify-center gap-1 pb-28 md:-mb-8 md:mt-14 md:pb-0"
-        >
-          <Mascot kind="laddoo" mood="happy" className="h-20 w-20 -rotate-6 md:h-28 md:w-28" delay={0.4} />
-          <Mascot kind="uncle" mood="cheer" color="#7c5cff" className="h-24 w-24 md:h-36 md:w-36" />
-          <Mascot kind="samosa" mood="wink" className="h-20 w-20 rotate-6 md:h-28 md:w-28" delay={1.1} />
-        </div>
-      </footer>
-    </>
+        <Crowd />
+      </div>
+
+      <div className="mx-auto max-w-6xl px-6 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-16 sm:px-8 sm:pb-16 sm:pt-28">
+        <p className="lp-foot-small font-semibold">
+          © {new Date().getFullYear()} {SITE.name}
+        </p>
+        <p className="lp-foot-small mt-2 max-w-sm">
+          Party games for friends and family, run from one phone. Made for game nights across India.
+        </p>
+      </div>
+    </footer>
   );
 }

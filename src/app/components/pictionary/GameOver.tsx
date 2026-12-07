@@ -1,15 +1,16 @@
 "use client";
 
 import { teamScore, usePictionary } from "@/store/pictionaryStore";
-import Character from "../Character";
+import { Face, Winners } from "../play/Cast";
+import { toneKind } from "../play/kinds";
 
 const CONFETTI = [
-  "#ff5a45",
-  "#ffc61a",
-  "#2f8cff",
-  "#25b35f",
+  "#ff5a36",
+  "#ffbf2f",
+  "#5a8bff",
+  "#1fb57a",
   "#7c5cff",
-  "#ff4f9a",
+  "#ff8abf",
 ];
 
 export default function GameOver() {
@@ -44,15 +45,11 @@ export default function GameOver() {
       </div>
 
       <div className="flex flex-col items-center text-center">
-        <Character
-          kind="host"
-          tone={tie ? "yellow" : (winners[0]?.team.tone ?? "yellow")}
-          className="h-40 w-36 animate-bob"
-        />
-        <p className="mt-4 text-sm font-semibold text-ink-soft">
+        <Winners kinds={winners.map((w) => toneKind(w.team.tone))} glyph="pencil" />
+        <p className="mt-4 font-medium text-ink-soft">
           {tie ? "It's a tie!" : "And the winner is"}
         </p>
-        <h2 className="mt-1 font-display text-[clamp(2.2rem,10vw,3.5rem)] font-extrabold leading-none tracking-tight">
+        <h2 className="mt-1 font-display text-[clamp(2.2rem,10vw,3.5rem)] font-semibold leading-none tracking-[-0.04em]">
           {winners.map((w) => w.team.name).join(" & ")}
         </h2>
       </div>
@@ -63,13 +60,14 @@ export default function GameOver() {
             key={team.id}
             className={`brick brick-flat tone-${team.tone} flex items-center gap-3 px-4 py-3`}
           >
-            <span className="font-display text-lg font-extrabold text-ink/50">
+            <span className="font-display text-lg font-semibold text-ink/65">
               {score === top ? "★" : `#${i + 1}`}
             </span>
-            <span className="flex-1 font-display text-lg font-bold">
+            <Face kind={toneKind(team.tone)} className="play-face-sm" />
+            <span className="flex-1 font-display text-lg font-semibold">
               {team.name}
             </span>
-            <span className="font-display text-3xl font-extrabold tabular-nums">
+            <span className="font-display text-3xl font-semibold tabular-nums">
               {score}
             </span>
           </li>
@@ -90,18 +88,18 @@ export default function GameOver() {
                 <span>
                   <strong>{h.word}</strong>
                   {h.custom && (
-                    <span className="text-ink/50" title="Written in by players">
+                    <span className="text-ink/65" title="Written in by players">
                       {" "}
                       ✎
                     </span>
                   )}
-                  <span className="text-ink/50">
+                  <span className="text-ink/65">
                     {" "}
                     · {nameOf(h.teamId)}
                     {h.drawer ? ` (${h.drawer})` : ""}
                   </span>
                 </span>
-                <span className="shrink-0 text-xs font-bold text-ink/60">
+                <span className="shrink-0 text-xs font-bold text-ink/65">
                   {h.outcome === "guessed"
                     ? "✓ Got it"
                     : h.stolenBy
@@ -118,7 +116,7 @@ export default function GameOver() {
         <button
           type="button"
           onClick={s.rematch}
-          className="btn tone-red min-h-14 text-lg"
+          className="btn tone-game min-h-14 text-lg"
         >
           Rematch
         </button>

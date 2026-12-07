@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { sfx } from "@/lib/sfx";
-import { ClockIcon } from "./Icons";
+import "./tools.css";
 
 interface TimerProps {
   initialSeconds?: number;
@@ -89,49 +89,102 @@ export default function Timer({
     setCustomOpen(false);
   }
 
+  const label = (p: number) => (p < 60 ? `${p}s` : `${p / 60}m`);
+
   return (
-    <div className="surface p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 font-display text-xl font-bold text-ink">
-          <ClockIcon width={20} height={20} /> {title}
-        </h3>
-        <div className="flex flex-wrap justify-end gap-1.5">
-          {presets.map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={length === p}
-              onClick={() => {
-                reset(p);
-                setCustomOpen(false);
-              }}
-              className="pill h-9 min-h-0 min-w-11 px-2.5 text-xs"
-            >
-              {p < 60 ? `${p}s` : `${p / 60}m`}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-expanded={customOpen}
-            aria-controls="timer-custom-duration"
-            onClick={() => {
-              setCustomOpen((open) => !open);
-              setCustomError("");
-            }}
-            className="pill h-9 min-h-0 px-3 text-xs"
-          >
-            Custom
-          </button>
+    <div className="tool tool-timer">
+      <h3 className="tool-title">{title}</h3>
+
+      {/* An alarm clock on two feet: the ring drains, and it shakes at the end */}
+      <div className="clock" data-urgent={urgent || undefined} data-done={done || undefined}>
+        <svg viewBox="0 0 320 340" aria-hidden="true">
+          <path d="M88 284L66 326M232 284L254 326" stroke="#1c1917" strokeWidth="16" strokeLinecap="round" />
+          <g className="clock-bells">
+            <path d="M160 46V22M146 18H174" stroke="#1c1917" strokeWidth="12" strokeLinecap="round" />
+            <path d="M40 92A52 52 0 0 1 118 30Z" fill="#ffbf2f" stroke="#ffbf2f" strokeWidth="10" strokeLinejoin="round" />
+            <path d="M280 92A52 52 0 0 0 202 30Z" fill="#ffbf2f" stroke="#ffbf2f" strokeWidth="10" strokeLinejoin="round" />
+          </g>
+          <circle cx="160" cy="180" r="130" fill="#fffaf0" />
+          <circle cx="160" cy="180" r="112" fill="none" stroke="#ece4d4" strokeWidth="14" />
+          <circle
+            className="clock-left"
+            cx="160"
+            cy="180"
+            r="112"
+            fill="none"
+            strokeWidth="14"
+            strokeLinecap={progress > 0 ? "round" : "butt"}
+            pathLength="1"
+            strokeDasharray={`${progress} 1`}
+            data-progress={progress}
+            transform="rotate(-90 160 180)"
+          />
+        </svg>
+        <div role="timer" aria-live={done ? "assertive" : "off"} className="clock-time">
+          <span className="sr-only">
+            {done ? "Time is up" : `${mm} minutes and ${ss} seconds remaining`}
+          </span>
+          <span aria-hidden="true" className="inline-flex items-center justify-center">
+            {done ? (
+              "Time!"
+            ) : (
+              <>
+                <span>{mm}</span>
+                <span className="clock-colon">:</span>
+                <span>{ss}</span>
+              </>
+            )}
+          </span>
         </div>
       </div>
 
-      {customOpen && (
-        <form
-          id="timer-custom-duration"
-          onSubmit={applyCustomTime}
-          className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl bg-paper-deep/60 p-4"
+      <div className="tool-row">
+        {running ? (
+          <button type="button" onClick={pause} className="btn-pill flex-1">
+            Pause
+          </button>
+        ) : (
+          <button type="button" onClick={start} className="btn-pill flex-1">
+            {done ? "Again" : seconds < length ? "Resume" : "Start"}
+          </button>
+        )}
+        <button type="button" onClick={() => reset()} className="btn-pill btn-pill-quiet">
+          Reset
+        </button>
+      </div>
+
+      <div className="tool-chips">
+        {presets.map((p) => (
+          <button
+            key={p}
+            type="button"
+            aria-pressed={length === p}
+            onClick={() => {
+              reset(p);
+              setCustomOpen(false);
+            }}
+            className="tool-chip"
+          >
+            {label(p)}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-expanded={customOpen}
+          aria-controls="timer-custom-duration"
+          onClick={() => {
+            setCustomOpen((open) => !open);
+            setCustomError("");
+          }}
+          className="tool-chip"
         >
-          <label className="grid gap-1 text-xs font-semibold text-ink-soft">
+          Custom
+        </button>
+      </div>
+
+      {customOpen && (
+        <form id="timer-custom-duration" onSubmit={applyCustomTime} className="tool-custom">
+          <label>
             Minutes
             <input
               type="number"
@@ -141,10 +194,10 @@ export default function Timer({
               inputMode="numeric"
               value={customMinutes}
               onChange={(event) => setCustomMinutes(event.target.value)}
-              className="h-10 w-20 rounded-xl border border-line bg-surface px-3 text-base text-ink"
+              className="tool-input"
             />
           </label>
-          <label className="grid gap-1 text-xs font-semibold text-ink-soft">
+          <label>
             Seconds
             <input
               type="number"
@@ -154,72 +207,19 @@ export default function Timer({
               inputMode="numeric"
               value={customSeconds}
               onChange={(event) => setCustomSeconds(event.target.value)}
-              className="h-10 w-20 rounded-xl border border-line bg-surface px-3 text-base text-ink"
+              className="tool-input"
             />
           </label>
-          <button type="submit" className="press press-sm">
+          <button type="submit" className="btn-pill btn-pill-quiet">
             Set time
           </button>
           {customError && (
-            <p role="alert" className="w-full text-sm font-medium text-rani">
+            <p role="alert" className="w-full font-medium">
               {customError}
             </p>
           )}
         </form>
       )}
-
-      <div
-        className={`mt-5 overflow-hidden rounded-2xl bg-paper px-4 pb-5 pt-4 text-center ${
-          urgent ? "animate-wobble" : ""
-        }`}
-      >
-        <div
-          role="timer"
-          aria-live={done ? "assertive" : "off"}
-          className={`font-display text-[clamp(4rem,22vw,6.5rem)] font-bold leading-none tabular-nums transition-colors ${
-            urgent || done ? "text-rani" : "text-ink"
-          }`}
-        >
-          <span className="sr-only">
-            {done ? "Time is up" : `${mm} minutes and ${ss} seconds remaining`}
-          </span>
-          <span aria-hidden="true" className="inline-flex items-center justify-center gap-[0.08em]">
-            {done ? (
-              "Time!"
-            ) : (
-              <>
-                <span>{mm}</span>
-                <span className="px-[0.04em]">:</span>
-                <span>{ss}</span>
-              </>
-            )}
-          </span>
-        </div>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-black/5">
-          <div
-            className="h-full rounded-full transition-[width] duration-200 ease-linear"
-            style={{
-              width: `${progress * 100}%`,
-              background: "var(--color-ink)",
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="mt-5 grid grid-cols-[1fr_auto] gap-3">
-        {running ? (
-          <button type="button" onClick={pause} className="press">
-            Pause
-          </button>
-        ) : (
-          <button type="button" onClick={start} className="press">
-            {done ? "Again" : seconds < length ? "Resume" : "Start"}
-          </button>
-        )}
-        <button type="button" onClick={() => reset()} className="pill min-h-[3.25rem] px-6">
-          Reset
-        </button>
-      </div>
     </div>
   );
 }

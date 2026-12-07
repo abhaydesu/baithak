@@ -1,0 +1,729 @@
+/* The home page (src/app/page.tsx). Type, spacing and the shared pieces are
+   in base.css. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---- Hero ------------------------------------------------------------ */
+  .hero {
+    position: relative;
+    padding-top: clamp(2.75rem, 11vw, 6rem);
+    padding-bottom: clamp(6rem, 12vw, 9rem);
+    overflow-x: clip;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: 1.25rem;
+    text-align: center;
+  }
+  .hero-title {
+    font-size: clamp(2.5rem, 12.2vw, 5rem);
+  }
+  .hero-lead {
+    max-width: 25rem;
+    margin-top: 1.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--lp-ink-soft);
+    text-wrap: balance;
+  }
+  .hero-copy .lp-ctas {
+    margin-top: 2rem;
+  }
+  /* Phones and tablets: the picture sits under the buttons. --u is one unit
+     of the layout in HeroStage.tsx. */
+  .hero-stage {
+    --u: min(100vw / 390, 1.75px);
+    position: relative;
+    height: calc(330 * var(--u));
+    margin-top: 1.5rem;
+    user-select: none;
+  }
+  .hero-item {
+    position: absolute;
+    left: calc(50% + var(--sx) * var(--u));
+    top: calc(50% + var(--sy) * var(--u));
+    width: calc(var(--sw) * var(--u));
+    transform: translate(
+      calc(-50% + var(--mx, 0) * var(--z) * -1.6px),
+      calc(-50% + var(--my, 0) * var(--z) * -1.2px)
+    );
+    transition: transform 0.9s var(--lp-ease);
+    animation: lp-pop 0.75s calc(var(--i) * 28ms + 0.2s) var(--lp-spring) both;
+  }
+  .hero-wide-only {
+    display: none;
+  }
+  .hero-thing {
+    display: block;
+    width: 100%;
+    rotate: var(--turn);
+    animation: lp-float calc(5s + var(--i) * 0.37s) calc(var(--i) * -0.9s) ease-in-out infinite alternate;
+  }
+  .hero-buddy {
+    transform-origin: 50% 90%;
+    cursor: pointer;
+  }
+  .hero-bob {
+    rotate: var(--turn);
+  }
+  .hero-bob > svg {
+    transform-origin: 50% 95%;
+    animation: lp-breathe calc(3.4s + var(--i) * 0.2s) calc(var(--i) * -0.8s) ease-in-out infinite;
+  }
+  /* Whoever has the phone, or is about to, has a hand up */
+  .hero-buddy[data-hand="left"]:is([data-holding="true"], [data-ready]) .buddy-arm-left,
+  .hero-buddy[data-hand="right"]:is([data-holding="true"], [data-ready]) .buddy-arm-right {
+    transform: rotate(118deg);
+  }
+  .hero-stage[data-paused="true"] :is(.hero-thing, .hero-bob > svg) {
+    animation-play-state: paused;
+  }
+  .hero-flyer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (min-width: 1024px) {
+    .hero {
+      display: grid;
+      min-height: min(calc(100svh - 4rem), 50rem);
+      place-items: center;
+      padding-block: 4.5rem 6.5rem;
+    }
+    .hero-title {
+      font-size: clamp(4rem, 5.9vw, 5.5rem);
+    }
+    .hero-lead {
+      max-width: 27rem;
+      font-size: 1.1875rem;
+    }
+    .hero-copy .lp-ctas {
+      margin-top: 2.5rem;
+    }
+    /* Either side of the headline, and off the edges where it's narrow */
+    .hero-stage {
+      --u: clamp(0.82px, 100vw / 1440, 1.2px);
+      position: absolute;
+      inset: 0 0 2rem;
+      height: auto;
+      margin: 0;
+    }
+    .hero-item {
+      left: calc(50% + var(--x) * var(--u));
+      top: calc(50% + var(--y) * var(--u));
+      width: calc(var(--w) * var(--u));
+    }
+    .hero-wide-only {
+      display: block;
+    }
+  }
+
+  /* ---- The shelf ------------------------------------------------------- */
+  .hero + .lp-section {
+    margin-top: clamp(4rem, 10vw, 9rem);
+  }
+  .shelf-moods {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline: calc(var(--lp-gutter) * -1);
+    padding-inline: calc(var(--lp-gutter) - 0.25rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  @media (min-width: 768px) {
+    .shelf-moods {
+      margin-inline: -0.25rem;
+      padding-inline: 0;
+    }
+  }
+  .shelf-mood {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    color: var(--lp-ink-soft);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    word-spacing: 0.14em;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .shelf-mood:hover {
+    color: var(--lp-ink);
+  }
+  .shelf-mood[aria-pressed="true"] {
+    background: light-dark(#efece6, #26231f);
+    color: var(--lp-ink);
+  }
+  .shelf {
+    display: flex;
+    gap: clamp(0.875rem, 1.6vw, 1.25rem);
+    margin-top: 1.75rem;
+    padding: 0.5rem var(--lp-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--lp-gutter);
+    scrollbar-width: none;
+  }
+  .shelf::-webkit-scrollbar,
+  .shelf-moods::-webkit-scrollbar {
+    display: none;
+  }
+  .shelf-slot {
+    flex: 0 0 clamp(15.5rem, 72vw, 20.5rem);
+    scroll-snap-align: start;
+    animation: lp-deal 0.6s calc(var(--i) * 50ms) var(--lp-ease) both;
+  }
+  .shelf-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 1.75rem;
+    background: var(--lp-quiet);
+    transition: scale 0.35s var(--lp-spring);
+  }
+  .shelf-card:active {
+    scale: 0.98;
+  }
+  .shelf-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.4rem 1.4rem 1.6rem;
+  }
+  .shelf-players {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: light-dark(#e5e0d7, #302c27);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .shelf-title {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+    line-height: 1.1;
+  }
+  .shelf-line {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--lp-ink-soft);
+  }
+
+  /* ---- How it works ---------------------------------------------------- */
+  .how {
+    display: grid;
+    gap: clamp(0.875rem, 1.6vw, 1.25rem);
+  }
+  .how-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 29rem;
+    padding: clamp(1.6rem, 3vw, 2.5rem);
+    overflow: hidden;
+    border-radius: clamp(1.75rem, 3vw, 2.5rem);
+    isolation: isolate;
+  }
+  .how-card h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.6vw, 2.125rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+    line-height: 1.1;
+  }
+  .how-card p {
+    max-width: 17.5rem;
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+    line-height: 1.5;
+  }
+  .how-pick {
+    background: #3358f4;
+    color: #fff;
+    --motif: #5f82ff;
+  }
+  .how-pass {
+    background: #ffc233;
+    color: #1c1917;
+    --motif: #f5ad10;
+  }
+  .how-everyone {
+    background: #0c7a52;
+    color: #fff;
+    --motif: #23996d;
+  }
+  .how-motif {
+    position: absolute;
+    right: -3.5rem;
+    top: -3.5rem;
+    z-index: -1;
+    width: clamp(8.5rem, 17vw, 14rem);
+    color: var(--motif);
+  }
+  .how-pass .how-motif {
+    right: -1.5rem;
+    top: -1.5rem;
+  }
+  /* Bits of the app: light objects in any theme */
+  .how-ui {
+    background: #fffefb;
+    color: #1c1917;
+    border-radius: 1.5rem;
+  }
+  .how-list {
+    margin: auto auto -5.5rem;
+    width: min(100%, 24rem);
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+    translate: 0 0;
+    transition: translate 0.7s var(--lp-ease);
+  }
+  .how-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 1.25rem;
+  }
+  .how-row:nth-child(2) {
+    background: #f3f0ea;
+  }
+  .how-row b,
+  .how-score b,
+  .fit-link b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-spacing: 0.14em;
+    line-height: 1.25;
+  }
+  .how-row small,
+  .fit-link small {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.8125rem;
+    color: #6a655e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .how-thumb {
+    display: block;
+    flex-shrink: 0;
+    width: 3rem;
+    padding: 0.2rem;
+    border-radius: 0.95rem;
+  }
+  .how-play {
+    display: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    background: #1c1917;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .how-row:nth-child(2) .how-play {
+    display: block;
+  }
+  .how-secret {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 19rem);
+    margin: auto auto 0;
+    padding: 1.1rem 1.1rem 1.25rem;
+    border-radius: 1.75rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    transition: scale 0.35s var(--lp-spring);
+  }
+  .how-secret[data-open="true"] {
+    scale: 0.97;
+  }
+  .how-secret-to {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-spacing: 0.14em;
+  }
+  .how-secret-word {
+    display: grid;
+    width: 100%;
+    margin-top: 0.9rem;
+    padding: 1.9rem 0.75rem;
+    place-items: center;
+    border-radius: 1.1rem;
+    background: #1c1917;
+    color: #8d867c;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    word-spacing: 0.08em;
+    line-height: 1.2;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .how-word {
+    filter: blur(5px);
+    transition: filter 0.2s ease;
+  }
+  .how-secret[data-open="true"] .how-secret-word {
+    background: #ff5a36;
+    color: #1c1917;
+  }
+  .how-secret[data-open="true"] .how-word {
+    filter: none;
+  }
+  .how-secret-hint {
+    margin-top: 0.9rem;
+    font-size: 0.9375rem;
+    color: #6a655e;
+  }
+  .how-scores {
+    display: grid;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 2.5rem;
+  }
+  .how-score {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1.4rem 0.8rem 0.9rem;
+    font-size: 1.125rem;
+    /* the leader is out in front, the others tucked behind */
+    z-index: calc(3 - var(--i));
+    margin-top: calc(var(--i) * -0.15rem + 0.5rem);
+    scale: calc(1 - var(--i) * 0.05);
+    box-shadow: 0 0 0 1px rgb(28 25 23 / 0.06);
+    transition: translate 0.5s var(--lp-spring);
+  }
+  .how-points {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .how-plus {
+    position: absolute;
+    right: 1rem;
+    top: -0.9rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    color: #1c1917;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    rotate: 6deg;
+  }
+  @media (hover: hover) {
+    .how-pick:hover .how-list {
+      translate: 0 -2.5rem;
+    }
+    .how-everyone:hover .how-score {
+      translate: 0.75rem 0;
+    }
+  }
+  @media (min-width: 768px) {
+    .how {
+      grid-template-columns: 1fr 1fr;
+    }
+    .how-card {
+      min-height: 33rem;
+    }
+    .how-everyone {
+      grid-column: 1 / -1;
+      display: grid;
+      min-height: 25rem;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+    .how-everyone-text {
+      order: 2;
+    }
+    .how-scores {
+      width: auto;
+      margin: 0 0 0 -4.5rem;
+      padding: 0;
+    }
+    .how-score {
+      padding: 1rem 1.6rem 1rem 3.5rem;
+    }
+  }
+
+  /* ---- The puzzle ------------------------------------------------------ */
+  .pieces {
+    position: relative;
+    width: 100%;
+  }
+  .pieces-wide {
+    display: none;
+  }
+  .pieces-small {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .pieces-wide {
+      display: block;
+    }
+    .pieces-small {
+      display: none;
+    }
+  }
+  /* Only the shape itself catches the pointer, not its whole box */
+  .piece {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: translate 0.45s var(--lp-spring);
+  }
+  .piece > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .piece-face {
+    pointer-events: auto;
+  }
+  .piece-icon {
+    position: absolute;
+    translate: -50% -50%;
+    line-height: 0;
+    opacity: 0.8;
+  }
+  .piece-text {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .piece-text h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .piece-text p {
+    margin-top: 0.7rem;
+    font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .pieces-small h3 {
+    font-size: clamp(1.15rem, 5.8vw, 1.75rem);
+  }
+  @media (hover: hover) {
+    .piece:hover {
+      translate: 0 -6px;
+    }
+  }
+
+  /* ---- How many of you tonight? ---------------------------------------- */
+  .fit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  .fit-room {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    justify-content: center;
+    /* two rows of eight, kept clear so the dial never jumps */
+    gap: 0.35rem;
+    max-width: 21rem;
+    min-height: 5rem;
+  }
+  .fit-seat {
+    width: min(2.25rem, 9vw);
+    animation: lp-pop 0.45s var(--lp-spring) both;
+  }
+  @media (min-width: 640px) {
+    .fit-room {
+      max-width: 37rem;
+      min-height: 8.75rem;
+      gap: 0.75rem;
+    }
+    .fit-seat {
+      width: 3.75rem;
+    }
+  }
+  .fit-dial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.5rem, 5vw, 3rem);
+    margin-top: 2.5rem;
+  }
+  .fit-count {
+    min-width: 2.1ch;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 10vw, 7.5rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .fit-count small {
+    display: block;
+    margin-top: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--lp-ink-soft);
+  }
+  /* A slider sized for a thumb: 44px tall to the touch, filled up to --p */
+  .lp-range {
+    --track: linear-gradient(90deg, var(--lp-ink) var(--p), var(--lp-quiet-deep) var(--p));
+    appearance: none;
+    width: min(100%, 26rem);
+    height: 2.75rem;
+    margin-top: 1.5rem;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .lp-range::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  .lp-range::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  .lp-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    margin-top: -0.75rem;
+    border: 5px solid var(--color-paper);
+    border-radius: 999px;
+    background: #ff5a36;
+  }
+  .lp-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    border: 5px solid var(--color-paper);
+    border-radius: 999px;
+    background: #ff5a36;
+  }
+  .fit-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 62rem;
+    margin: 1.5rem auto 0;
+  }
+  .fit-slot {
+    animation: lp-deal 0.4s var(--lp-ease) both;
+  }
+  .fit-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1.35rem 0.5rem 0.5rem;
+    border-radius: 1.4rem;
+    background: var(--lp-quiet);
+    transition: background-color 0.2s ease, scale 0.35s var(--lp-spring);
+  }
+  .fit-link small {
+    color: var(--lp-ink-soft);
+  }
+  @media (hover: hover) {
+    .fit-link:hover {
+      background: var(--lp-quiet-deep);
+    }
+  }
+  .fit-link:active {
+    scale: 0.97;
+  }
+  @media (max-width: 639px) {
+    .lp-ctas .btn-pill {
+      padding-inline: 1.1rem;
+    }
+    .how-card {
+      padding-top: 5.5rem;
+    }
+    .how-play {
+      display: none !important;
+    }
+    .fit-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+    .fit-link {
+      height: 100%;
+      padding: 0.5rem 0.6rem 0.5rem 0.5rem;
+      gap: 0.6rem;
+      font-size: 0.9375rem;
+    }
+    .fit-link .how-thumb {
+      width: 2.5rem;
+      border-radius: 0.85rem;
+    }
+  }
+
+}
+
+/* FAQ questions in the display face */
+.lp-faq h3 button {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  word-spacing: 0.12em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing :is(.hero-item, .hero-thing, .hero-bob > svg, .shelf-slot, .fit-seat, .fit-slot) {
+    animation: none;
+  }
+  .landing :is(.hero-item, .shelf-card, .how-list, .how-score, .how-secret, .piece) {
+    transition: none;
+  }
+}

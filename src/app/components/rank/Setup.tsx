@@ -10,16 +10,18 @@ import {
   rankPool,
 } from "@/lib/rank/topics";
 import { MAX_PLAYERS, MIN_PLAYERS, totalTurns, useRank } from "@/store/rankStore";
+import { seatKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const ROUNDS = [1, 2, 3];
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/50">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -34,10 +36,10 @@ export default function Setup() {
   const canStart = players.length >= MIN_PLAYERS && settings.packs.length > 0;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">New game</h2>
-        <p className="mt-1 text-ink/60">
+        <h2 className="play-h">New game</h2>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Each turn, one player ranks everyone else on a topic and defends it.
           The group votes on whether it&apos;s fair. Add players in any order.
         </p>
@@ -48,16 +50,14 @@ export default function Setup() {
         <ol className="grid gap-2 sm:grid-cols-2">
           {players.map((player, i) => (
             <li key={player.id} className="flex items-center gap-2">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface font-display font-extrabold">
-                {i + 1}
-              </span>
+              <Face kind={seatKind(i)} />
               <input
                 aria-label={`Player ${i + 1} name`}
                 value={player.name}
                 maxLength={18}
                 onChange={(e) => s.renamePlayer(player.id, e.target.value)}
                 onFocus={(e) => e.target.select()}
-                className="field min-h-10 flex-1 py-1.5 font-display font-bold"
+                className="field min-w-0 flex-1 font-display font-semibold"
               />
               {players.length > MIN_PLAYERS && (
                 <button
@@ -85,7 +85,7 @@ export default function Setup() {
 
       <section>
         <Label hint={`${totalTurns(s)} turns total`}>Turns each</Label>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-2">
           {ROUNDS.map((n) => (
             <button
               key={n}
@@ -145,23 +145,22 @@ export default function Setup() {
             onChange={() => s.togglePack(AFTER_DARK_ID)}
             className="peer sr-only"
           />
-          <span className="relative h-7 w-12 shrink-0 rounded-full border-2 border-line bg-track shadow-[inset_0_2px_0_rgb(0_0_0/0.06)] transition-colors peer-checked:border-[#c63a28] peer-checked:bg-[#ff5a45] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border-2 after:border-line after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:border-[#c63a28] peer-focus-visible:outline-3" />
+          <span className="switch" />
           <span>
             <span className="block font-bold">
               {afterDarkPack.label}{" "}
-              <span className="font-normal text-ink/50">· {afterDarkPack.topics.length}</span>
+              <span className="font-normal text-ink/65">· {afterDarkPack.topics.length}</span>
             </span>
-            <span className="block text-sm text-ink/60">
+            <span className="block text-sm text-ink/65">
               Cheeky, grown-up topics. Leave off when kids are playing.
             </span>
           </span>
         </label>
       </section>
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink/60">
+      
+      <div className="contents">
+        <p className="text-sm text-ink/65">
           <strong className="text-ink">{fresh}</strong> fresh topics ready
           {s.played.length > 0 && (
             <>
@@ -188,7 +187,7 @@ export default function Setup() {
           type="button"
           disabled={!canStart}
           onClick={s.startGame}
-          className="btn tone-game min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Start game
         </button>

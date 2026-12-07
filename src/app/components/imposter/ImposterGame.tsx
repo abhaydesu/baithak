@@ -2,7 +2,7 @@
 
 import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useImposter } from "@/store/imposterStore";
-import Studs from "../Studs";
+import Stage from "../play/Stage";
 import GameOver from "./GameOver";
 import {
   Discuss,
@@ -21,28 +21,17 @@ export default function ImposterGame() {
   const { hydrated, inGame } = useGameLifecycle("imposter", useImposter, phase);
 
   if (!hydrated) {
-    return (
-      <div className="brick tone-white mt-3 grid min-h-[28rem] place-items-center p-6">
-        <Studs count={3} />
-        <p className="font-display text-lg font-bold text-ink/40">
-          Shuffling the cards…
-        </p>
-      </div>
-    );
+    return <Stage slug="imposter" loading="Shuffling the cards…" />;
   }
 
   // Every player sees the same colours, so nobody can tell cards apart from
   // across the room.
-  const tone = phase === "setup" || phase === "gameover" ? "white" : "green";
+  const tone = phase === "setup" || phase === "gameover" ? "white" : "yellow";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="play-game">
       {inGame && <Scoreboard />}
-      <div
-        className={`brick tone-${tone} mt-3 min-h-[28rem] p-5 transition-colors sm:p-7`}
-        aria-live="polite"
-      >
-        <Studs count={3} />
+      <Stage slug="imposter" phase={phase} tone={tone}>
         {phase === "setup" && <Setup />}
         {phase === "pass" && <Pass />}
         {phase === "reveal" && <Reveal />}
@@ -52,7 +41,7 @@ export default function ImposterGame() {
         {phase === "guess" && <Guess />}
         {phase === "roundover" && <RoundOver />}
         {phase === "gameover" && <GameOver />}
-      </div>
+      </Stage>
     </div>
   );
 }

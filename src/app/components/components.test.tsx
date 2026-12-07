@@ -6,6 +6,9 @@ vi.mock("next/navigation", () => ({
   usePathname: () => mockedPathname,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
 }));
+vi.mock("next/font/google", () => ({
+  Anek_Devanagari: () => ({ variable: "a", className: "a" }),
+}));
 vi.mock("@/lib/sfx", () => ({ sfx: new Proxy({}, { get: () => () => {} }) }));
 
 import { monkey } from "@/test/monkey";
@@ -16,33 +19,20 @@ import type { GlyphKind } from "@/lib/gameArt";
 import { GAME_ART } from "@/lib/gameArt";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import * as Icons from "./Icons";
-import Character from "./Character";
 import EndGameButton from "./EndGameButton";
 import Faq from "./Faq";
 import Footer from "./Footer";
-import GameArt from "./GameArt";
 import GameCard from "./GameCard";
 import GameCatalogue from "./GameCatalogue";
 import GameDetails from "./GameDetails";
 import GameGlyph from "./GameGlyph";
 import { HandTransition, handCardVariants } from "./HandTransition";
-import HeroShowcase from "./HeroShowcase";
 import JsonLd from "./JsonLd";
 import KitChecklist from "./KitChecklist";
-import LegoBuilder from "./LegoBuilder";
 import Logo, { LogoMark } from "./Logo";
-import Marker from "./Marker";
-import Mascot from "./Mascot";
 import NavDock from "./NavDock";
-import PhoneDemo from "./PhoneDemo";
-import PixelHorizon from "./PixelHorizon";
 import PlayLink from "./PlayLink";
-import PressButton from "./PressButton";
 import RandomWordGenerator from "./RandomWordGenerator";
-import SectionHeading from "./SectionHeading";
-import Studs from "./Studs";
-import SurpriseButton from "./SurpriseButton";
-import Moment, { MOMENTS } from "./phone/Moment";
 
 beforeEach(() => {
   mockedPathname = "/games";
@@ -63,23 +53,13 @@ describe("static components", () => {
       unmount();
     }
   });
-  it("renders every glyph, art and character", () => {
+  it("renders every glyph", () => {
     const kinds = new Set<GlyphKind>(Object.values(GAME_ART).map((a) => a.glyph));
     for (const kind of kinds) render(<GameGlyph kind={kind} />);
-    for (const slug of [...Object.keys(GAME_ART), "unknown"]) render(<GameArt slug={slug} />);
-    for (const g of allGames) render(<Character kind={g.character} />);
-    render(<Character kind="pakora" />);
-    for (const kind of ["didi", "uncle", "samosa", "laddoo", "dice", "kulfi"] as const) {
-      for (const mood of ["wink", "cheer", "shocked", "shifty", "happy", "sweaty"] as const) {
-        render(<Mascot kind={kind} mood={mood} fuse delay={1} title="t" />);
-      }
-    }
-    expect(document.querySelectorAll("svg").length).toBeGreaterThan(20);
+    expect(document.querySelectorAll("svg").length).toBeGreaterThan(0);
   });
   it("renders simple pieces", () => {
-    render(<><Footer /><Logo /><LogoMark /><Marker>hi</Marker><Studs count={4} /><SectionHeading title="T" description="D" id="x" /><PixelHorizon /><PixelHorizon compact /><HeroShowcase /></>);
-    render(<PressButton href="/x" color="#fff" on="#000" size="lg">Go</PressButton>);
-    render(<PressButton href="/x" size="sm">Go</PressButton>);
+    render(<><Footer /><Logo /><LogoMark /></>);
     render(<JsonLd data={{ a: "</script>" }} />);
     expect(document.querySelector("script[type='application/ld+json']")!.innerHTML).not.toContain("</script>");
   });
@@ -101,8 +81,6 @@ describe("static components", () => {
     fireEvent.click(screen.getByText("Pen"));
     fireEvent.click(screen.getByText("Pen"));
     monkey(10, 2);
-    render(<KitChecklist items={[]} />);
-    expect(screen.getByText(/Nothing at all/)).toBeInTheDocument();
   });
   it("confirms before ending a game", () => {
     const onEnd = vi.fn();
@@ -117,16 +95,16 @@ describe("static components", () => {
     rerender(<HandTransition handKey="b">y</HandTransition>);
     expect(handCardVariants).toHaveProperty("show");
   });
-  it("renders moments", () => {
-    for (const spec of Object.values(MOMENTS)) render(<Moment spec={spec} glyph="tiles" />);
-  });
 });
 
 describe("GameDetails", () => {
   const base = { slug: "imposter", title: "Imposter", description: "d", players: "3-8", duration: "20m", kit: ["Pen"], steps: ["Setup: do it", "Just play"] };
   it("renders with and without play, tools, notes", () => {
     render(<GameDetails {...base} />);
-    render(<GameDetails {...base} details="more" onScreen builtIn={["Timer"]} note="small print" tools={<p>tools</p>} play={{ href: "/p", storageKey: STORAGE_KEYS.imposter, pitch: "pitch" }} />);
+    expect(screen.queryByText("Nothing to bring")).toBeNull();
+    render(<GameDetails {...base} kit={[]} />);
+    expect(screen.getByText("Nothing to bring")).toBeInTheDocument();
+    render(<GameDetails {...base} details="more" onScreen builtIn={["Timer"]} note="small print" tools={<p>tools</p>} play={{ href: "/p", storageKey: STORAGE_KEYS.imposter }} />);
     for (const g of offlineGames) render(<GameDetails {...base} slug={g.slug} title={g.title} />);
     expect(screen.getAllByText("Imposter").length).toBeGreaterThan(0);
   });
@@ -164,15 +142,17 @@ describe("interactive components", () => {
     render(<NavDock />);
     monkey(10, 1);
   });
-  it("nav dock shows pending tab immediately and clears stale pending on return navigation", () => {
+  it("header marks the tapped page current immediately and clears stale pending on return", () => {
     mockedPathname = "/";
     const { rerender } = render(<NavDock />);
-    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByRole("link", { name: "Games" })[0]).not.toHaveAttribute("aria-current");
+    const link = (name: string) => screen.getByRole("link", { name });
+    expect(link("Games")).not.toHaveAttribute("aria-current");
+    expect(link("Tools")).not.toHaveAttribute("aria-current");
+    // In-page sections never claim to be the current page.
+    expect(link("How it works")).not.toHaveAttribute("aria-current");
 
-    fireEvent.click(screen.getAllByRole("link", { name: "Games" })[0]);
-    expect(screen.getAllByRole("link", { name: "Games" })[0]).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByRole("link", { name: "Home" })[0]).not.toHaveAttribute("aria-current");
+    fireEvent.click(link("Games"));
+    expect(link("Games")).toHaveAttribute("aria-current", "page");
 
     // Route arrives at /games, clearing pending.
     mockedPathname = "/games";
@@ -180,39 +160,40 @@ describe("interactive components", () => {
     act(() => {
       vi.advanceTimersByTime(10);
     });
-    expect(screen.getAllByRole("link", { name: "Games" })[0]).toHaveAttribute("aria-current", "page");
+    expect(link("Games")).toHaveAttribute("aria-current", "page");
 
-    // Navigating back to / via non-tab link or browser Back must highlight Home, not stale Games.
+    // Back on home (via browser Back or another link): nothing stale stays current.
     mockedPathname = "/";
     rerender(<NavDock />);
-    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByRole("link", { name: "Games" })[0]).not.toHaveAttribute("aria-current");
+    expect(link("Games")).not.toHaveAttribute("aria-current");
 
-    // Cancelled/stalled navigation falls back to actual pathname after timeout.
-    fireEvent.click(screen.getAllByRole("link", { name: "Tools" })[0]);
-    expect(screen.getAllByRole("link", { name: "Tools" })[0]).toHaveAttribute("aria-current", "page");
+    // Cancelled/stalled navigation falls back to the actual pathname after a timeout.
+    fireEvent.click(link("Tools"));
+    expect(link("Tools")).toHaveAttribute("aria-current", "page");
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByRole("link", { name: "Tools" })[0]).not.toHaveAttribute("aria-current");
+    expect(link("Tools")).not.toHaveAttribute("aria-current");
   });
-  it("surprise button picks a game", () => {
-    render(<SurpriseButton compact label="Surprise" />);
-    render(<SurpriseButton className="x" />);
-    monkey(5, 1);
-  });
-  it("lego builder survives play", () => {
-    render(<LegoBuilder />);
-    monkey(120, 4);
-  });
-  it("phone demo opens every game", () => {
-    const games = allGames.map(({ slug, title, href }) => ({ slug, title, href }));
-    for (const seed of [1, 2, 3]) {
-      render(<PhoneDemo games={games} />);
-      monkey(300, seed);
-      cleanup();
-    }
+  it("toggles the mobile menu drawer and closes on Escape or route change", () => {
+    mockedPathname = "/";
+    const { rerender } = render(<NavDock />);
+    const toggle = screen.getByRole("button", { name: "Open menu" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("navigation", { name: "Mobile" })).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("navigation", { name: "Mobile" })).toBeInTheDocument();
+    mockedPathname = "/tools";
+    rerender(<NavDock />);
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).toBeNull();
   });
   it("random word generator", () => {
     for (const seed of [1, 2, 3]) {
@@ -225,5 +206,19 @@ describe("interactive components", () => {
     localStorage.setItem("vybrid_custom_words", "{bad");
     cleanup();
     render(<RandomWordGenerator />);
+  });
+});
+
+describe("Footer", () => {
+  it("links the main pages and every game, with the regulars standing about", () => {
+    const { container } = render(<Footer />);
+    for (const name of ["All games", "How it works", "Timer & word deck", "Questions"]) {
+      expect(screen.getByRole("link", { name })).toBeInTheDocument();
+    }
+    for (const game of allGames) {
+      expect(screen.getByRole("link", { name: game.title })).toHaveAttribute("href", game.href);
+    }
+    expect(container.querySelectorAll(".lp-crowd .buddy")).toHaveLength(5);
+    cleanup();
   });
 });

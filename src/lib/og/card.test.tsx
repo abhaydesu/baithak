@@ -13,7 +13,7 @@ import { OG_SIZE, shareCard } from "./card";
 
 afterEach(() => vi.unstubAllGlobals());
 
-const base = { eyebrow: "Plays on one phone", lines: ["Top 9"], subtitle: "2+ players" };
+const base = { slug: "top-9", title: "Top 9", subtitle: "2+ players" };
 
 describe("shareCard", () => {
   it("embeds the display font when it loads", async () => {
@@ -21,17 +21,17 @@ describe("shareCard", () => {
     vi.stubGlobal("fetch", vi.fn()
       .mockResolvedValueOnce({ text: async () => "src: url(https://f/x.ttf) format('truetype')" })
       .mockResolvedValueOnce({ arrayBuffer: async () => buf }));
-    await shareCard({ ...base, tone: "blue" });
+    await shareCard(base);
     const options = ctor.mock.calls.at(-1)![1];
     expect(options).toMatchObject({ ...OG_SIZE });
     expect(options.fonts?.[0]?.data).toBe(buf);
   });
   it("falls back to the default font on failure or odd CSS", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    await shareCard({ ...base, tone: "nope" });
+    await shareCard({ ...base, slug: "nope" });
     expect(ctor.mock.calls.at(-1)![1].fonts).toBeUndefined();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ text: async () => "no font here" }));
-    await shareCard({ ...base, lines: ["A", "B"] });
+    await shareCard({ ...base, slug: undefined });
     expect(ctor.mock.calls.at(-1)![1].fonts).toBeUndefined();
   });
 });

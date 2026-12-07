@@ -20,7 +20,8 @@ import {
   type Role,
   type RoundEvent,
 } from "@/store/mafiaStore";
-import Character from "../Character";
+import { Face, Holder, Star, Winners } from "../play/Cast";
+import { playerKind } from "../play/kinds";
 
 function useSound() {
   const muted = useMafia((s) => s.muted);
@@ -31,7 +32,7 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">
+    <p className="font-medium text-ink-soft">
       {children}
     </p>
   );
@@ -50,16 +51,17 @@ export function Pass() {
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex w-full flex-col items-center">
         <Eyebrow>
-          Round {s.round.number} · role {index + 1} of {s.players.length}
+          Role {index + 1} of {s.players.length}
         </Eyebrow>
         <p className="mt-4 text-lg text-ink/65">Pass the phone to</p>
-        <h2 className="font-display text-[clamp(2.2rem,10vw,3.4rem)] font-extrabold leading-none tracking-tight [overflow-wrap:anywhere]">
+        <h2 className="font-display text-[clamp(2.2rem,10vw,3.4rem)] font-semibold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]">
           {holder.name}
         </h2>
-        <p className="mt-3 max-w-xs text-sm text-ink/55">
+        <p className="mt-3 max-w-xs text-sm text-ink/65">
           Only {holder.name} looks at the next screen. Everyone else, eyes off.
         </p>
       </div>
+      <Holder kind={playerKind(s.players, holder.id)} />
       <button
         type="button"
         onClick={() => {
@@ -67,7 +69,7 @@ export function Pass() {
           play("tap");
           s.showCard();
         }}
-        className="btn tone-purple min-h-14 w-full text-lg"
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         I&apos;m {holder.name}, show my role
       </button>
@@ -93,7 +95,7 @@ function RoleCardFace({
 
   return (
     <>
-      <p className="text-sm font-semibold text-ink-soft">
+      <p className="font-medium text-ink-soft">
         {role === "mafia"
           ? "You are"
           : role === "villager"
@@ -101,7 +103,7 @@ function RoleCardFace({
             : "You are the"}
       </p>
       <p
-        className={`mt-1 font-display text-[clamp(2.5rem,12vw,4.2rem)] font-extrabold leading-none tracking-tight ${meta.color}`}
+        className={`mt-1 font-display text-[clamp(2.5rem,12vw,4.2rem)] font-semibold leading-none tracking-[-0.04em] ${meta.color}`}
       >
         {meta.label}
       </p>
@@ -113,11 +115,11 @@ function RoleCardFace({
               <strong>{otherMafia.map((p) => p.name).join(", ")}</strong>
             </>
           ) : (
-            <span className="text-ink/60">Flying solo tonight.</span>
+            <span className="text-ink/65">Flying solo tonight.</span>
           )}
         </p>
       )}
-      <p className="mt-3 max-w-xs text-sm text-ink/60">{meta.summary}</p>
+      <p className="mt-3 max-w-xs text-sm text-ink/65">{meta.summary}</p>
     </>
   );
 }
@@ -176,14 +178,15 @@ export function NightPass() {
           {alive.length}
         </Eyebrow>
         <p className="mt-4 text-lg text-ink/65">Pass the phone to</p>
-        <h2 className="font-display text-[clamp(2.2rem,10vw,3.4rem)] font-extrabold leading-none tracking-tight [overflow-wrap:anywhere]">
+        <h2 className="font-display text-[clamp(2.2rem,10vw,3.4rem)] font-semibold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]">
           {actor.name}
         </h2>
-        <p className="mt-3 max-w-xs text-sm text-ink/55">
+        <p className="mt-3 max-w-xs text-sm text-ink/65">
           Night has fallen on the village. Only {actor.name} looks at the next
           screen.
         </p>
       </div>
+      <Holder kind={playerKind(s.players, actor.id)} />
       <button
         type="button"
         onClick={() => {
@@ -191,7 +194,7 @@ export function NightPass() {
           play("tap");
           s.startNightTurn();
         }}
-        className="btn tone-purple min-h-14 w-full text-lg"
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         I&apos;m {actor.name}, take night turn
       </button>
@@ -226,7 +229,7 @@ function NightActInner() {
           <Eyebrow>
             Night {round.cycle} · {actor!.name} only
           </Eyebrow>
-          <h2 className="mt-2 font-display text-[clamp(1.8rem,8vw,2.4rem)] font-extrabold leading-tight tracking-tight">
+          <h2 className="mt-2 font-display text-[clamp(1.8rem,8vw,2.4rem)] font-semibold leading-tight tracking-[-0.04em]">
             Detective · Investigate
           </h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink/65">
@@ -242,14 +245,14 @@ function NightActInner() {
             animate={{ scale: 1, opacity: 1 }}
             className="inset-well flex flex-1 flex-col items-center justify-center px-4 py-8 text-center"
           >
-            <p className="text-sm font-semibold text-ink-soft">
+            <p className="font-medium text-ink-soft">
               Investigation result
             </p>
-            <p className="mt-2 font-display text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere]">
+            <p className="mt-2 font-display text-3xl font-semibold tracking-[-0.04em] [overflow-wrap:anywhere]">
               {playerName(s, checkedId)}
             </p>
             <p
-              className={`mt-2 font-display text-2xl font-extrabold ${checkedIsMafia ? "text-danger" : "text-success"}`}
+              className={`mt-2 font-display text-2xl font-semibold ${checkedIsMafia ? "text-danger" : "text-success"}`}
             >
               {checkedIsMafia ? "Mafia" : "Innocent"}
             </p>
@@ -269,14 +272,17 @@ function NightActInner() {
                       play("tap");
                       setPicked(p.id);
                     }}
-                    className="keycap tone-white h-14 flex-col gap-0 px-2 font-display text-base"
+                    className="keycap tone-white h-14 px-2 font-display text-base"
                   >
-                    <span className="max-w-full truncate">{p.name}</span>
-                    {prev && (
-                      <span className="text-xs font-semibold opacity-65">
-                        {prev.isMafia ? "Mafia" : "Innocent"}
-                      </span>
-                    )}
+                    <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
+                    <span className="grid min-w-0">
+                      <span className="truncate">{p.name}</span>
+                      {prev && (
+                        <span className="text-xs font-semibold opacity-65">
+                          {prev.isMafia ? "Mafia" : "Innocent"}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
@@ -305,7 +311,7 @@ function NightActInner() {
                 play(hit ? "ding" : "tap");
                 s.investigate(picked);
               }}
-              className="btn tone-blue min-h-14 w-full text-lg disabled:opacity-50"
+              className="btn tone-game min-h-14 w-full text-lg"
             >
               {picked
                 ? `Investigate ${playerName(s, picked)}`
@@ -340,7 +346,7 @@ function NightActInner() {
         <Eyebrow>
           Night {round.cycle} · {actor!.name} only
         </Eyebrow>
-        <h2 className="mt-2 font-display text-[clamp(1.8rem,8vw,2.4rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-[clamp(1.8rem,8vw,2.4rem)] font-semibold leading-tight tracking-[-0.04em]">
           {copy.title}
         </h2>
         <p className="mx-auto mt-1 max-w-sm text-sm text-ink/65">{copy.body}</p>
@@ -360,17 +366,20 @@ function NightActInner() {
                 play("tap");
                 setPicked(p.id);
               }}
-              className="keycap tone-white h-14 flex-col gap-0 px-2 font-display text-base disabled:opacity-45"
+              className="keycap tone-white h-14 px-2 font-display text-base disabled:opacity-45"
             >
-              <span className="max-w-full truncate">
-                {p.name}
-                {p.id === actor!.id && role !== "mafia" ? " (you)" : ""}
-              </span>
-              {isFellowMafia && (
-                <span className="text-xs font-semibold opacity-70">
-                  Mafia
+              <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
+              <span className="grid min-w-0">
+                <span className="truncate">
+                  {p.name}
+                  {p.id === actor!.id && role !== "mafia" ? " (you)" : ""}
                 </span>
-              )}
+                {isFellowMafia && (
+                  <span className="text-xs font-semibold opacity-70">
+                    Mafia
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
@@ -385,7 +394,7 @@ function NightActInner() {
             play("tap");
             s.submitNightAction(picked);
           }}
-          className="btn tone-white min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-white min-h-14 w-full text-lg"
         >
           {picked ? doneLabel : "Tap a player"}
         </button>
@@ -424,10 +433,10 @@ function NarratorStepScreen() {
       <div className="flex min-h-[26rem] flex-col gap-5">
         <div>
           <Eyebrow>Night {round.cycle} · Narrator · Step 1</Eyebrow>
-          <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">
+          <h2 className="mt-1 font-display text-3xl font-semibold tracking-[-0.04em]">
             Call the Mafia
           </h2>
-          <p className="mt-1 text-xs font-semibold text-ink/55">
+          <p className="mt-1 text-xs font-semibold text-ink/65">
             Mafia:{" "}
             <strong className="text-ink">
               {livingMafia.map((p) => p.name).join(", ")}
@@ -436,17 +445,17 @@ function NarratorStepScreen() {
         </div>
 
         <div className="inset-well p-4 text-left">
-          <p className="text-sm font-semibold text-ink-soft">
+          <p className="font-medium text-ink-soft">
             Say out loud
           </p>
-          <p className="mt-1 font-display text-lg font-bold leading-snug">
+          <p className="mt-1 font-display text-lg font-semibold leading-snug">
             &ldquo;Everyone close your eyes and go to sleep. Mafia, open your
             eyes and point at who you want to eliminate tonight.&rdquo;
           </p>
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-semibold text-ink-soft">
+          <p className="mb-2 font-medium text-ink-soft">
             Who did the Mafia point at?
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -461,6 +470,7 @@ function NarratorStepScreen() {
                 }}
                 className="keycap tone-white h-13 px-2 font-display text-base"
               >
+                <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
                 <span className="truncate">{p.name}</span>
               </button>
             ))}
@@ -475,7 +485,7 @@ function NarratorStepScreen() {
               play("tap");
               s.narratorAdvance(picked);
             }}
-            className="btn tone-purple min-h-14 w-full text-lg disabled:opacity-50"
+            className="btn tone-game min-h-14 w-full text-lg"
           >
             {picked
               ? `Lock in ${playerName(s, picked)} · Next`
@@ -494,11 +504,11 @@ function NarratorStepScreen() {
       <div className="flex min-h-[26rem] flex-col gap-5">
         <div>
           <Eyebrow>Night {round.cycle} · Narrator · Step 2</Eyebrow>
-          <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">
+          <h2 className="mt-1 font-display text-3xl font-semibold tracking-[-0.04em]">
             Call the Doctor
           </h2>
           {doctorPlayer && (
-            <p className="mt-1 text-xs font-semibold text-ink/55">
+            <p className="mt-1 text-xs font-semibold text-ink/65">
               Doctor:{" "}
               <strong className="text-ink">
                 {doctorPlayer.name}
@@ -509,10 +519,10 @@ function NarratorStepScreen() {
         </div>
 
         <div className="inset-well p-4 text-left">
-          <p className="text-sm font-semibold text-ink-soft">
+          <p className="font-medium text-ink-soft">
             Say out loud
           </p>
-          <p className="mt-1 font-display text-lg font-bold leading-snug">
+          <p className="mt-1 font-display text-lg font-semibold leading-snug">
             &ldquo;Mafia, close your eyes. Doctor, open your eyes and point at
             who you want to save tonight.&rdquo;
           </p>
@@ -520,7 +530,7 @@ function NarratorStepScreen() {
 
         {doctorAlive ? (
           <div>
-            <p className="mb-2 text-sm font-semibold text-ink-soft">
+            <p className="mb-2 font-medium text-ink-soft">
               Who did the Doctor point at?
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -535,6 +545,7 @@ function NarratorStepScreen() {
                   }}
                   className="keycap tone-white h-13 px-2 font-display text-base"
                 >
+                  <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
                   <span className="truncate">{p.name}</span>
                 </button>
               ))}
@@ -555,7 +566,7 @@ function NarratorStepScreen() {
               play("tap");
               s.narratorAdvance(doctorAlive ? picked : null);
             }}
-            className="btn tone-purple min-h-14 w-full text-lg disabled:opacity-50"
+            className="btn tone-game min-h-14 w-full text-lg"
           >
             {doctorAlive
               ? picked
@@ -587,11 +598,11 @@ function NarratorStepScreen() {
     <div className="flex min-h-[26rem] flex-col gap-5">
       <div>
         <Eyebrow>Night {round.cycle} · Narrator · Step 3</Eyebrow>
-        <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">
+        <h2 className="mt-1 font-display text-3xl font-semibold tracking-[-0.04em]">
           Call the Detective
         </h2>
         {detectivePlayer && (
-          <p className="mt-1 text-xs font-semibold text-ink/55">
+          <p className="mt-1 text-xs font-semibold text-ink/65">
             Detective:{" "}
             <strong className="text-ink">
               {detectivePlayer.name}
@@ -602,10 +613,10 @@ function NarratorStepScreen() {
       </div>
 
       <div className="inset-well p-4 text-left">
-        <p className="text-sm font-semibold text-ink-soft">
+        <p className="font-medium text-ink-soft">
           Say out loud
         </p>
-        <p className="mt-1 font-display text-lg font-bold leading-snug">
+        <p className="mt-1 font-display text-lg font-semibold leading-snug">
           &ldquo;{s.settings.doctor ? "Doctor" : "Mafia"}, close your eyes.
           Detective, open your eyes and point at someone to investigate.&rdquo;
         </p>
@@ -614,7 +625,7 @@ function NarratorStepScreen() {
       {detectiveAlive ? (
         <>
           <div>
-            <p className="mb-2 text-sm font-semibold text-ink-soft">
+            <p className="mb-2 font-medium text-ink-soft">
               Who did the Detective point at?
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -631,6 +642,7 @@ function NarratorStepScreen() {
                     }}
                     className="keycap tone-white h-13 px-2 font-display text-base"
                   >
+                    <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
                     <span className="truncate">{p.name}</span>
                   </button>
                 ))}
@@ -640,7 +652,7 @@ function NarratorStepScreen() {
           {picked && (
             <div className="inset-well px-4 py-3 text-center">
               <p
-                className={`font-display text-xl font-extrabold ${pickedIsMafia ? "text-danger" : "text-success"}`}
+                className={`font-display text-xl font-semibold ${pickedIsMafia ? "text-danger" : "text-success"}`}
               >
                 {pickedIsMafia
                   ? `${playerName(s, picked)} is Mafia — nod yes`
@@ -664,7 +676,7 @@ function NarratorStepScreen() {
             play("tap");
             s.narratorAdvance(detectiveAlive ? picked : null);
           }}
-          className="btn tone-purple min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Wake the village
         </button>
@@ -703,16 +715,16 @@ export function Dawn() {
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
         <Eyebrow>Morning · Day {round.cycle}</Eyebrow>
-        <Character
-          kind={victimId ? "hotseat" : "detective"}
-          tone={victimId ? "red" : "green"}
-          className="mt-4 h-32 w-28 animate-bob"
-        />
+        {victimId ? (
+          <Star kind={playerKind(s.players, victimId)} pose="rest" />
+        ) : (
+          <Winners kinds={alivePlayers(s).map((p) => playerKind(s.players, p.id))} />
+        )}
         <motion.h2
           initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 280, damping: 18 }}
-          className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]"
+          className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]"
         >
           {victimName
             ? `${victimName} was eliminated in the night.`
@@ -752,7 +764,7 @@ export function Dawn() {
           play("tap");
           s.leaveDawn();
         }}
-        className={`btn ${round.outcome ? "tone-red" : "tone-purple"} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         {round.outcome ? "See round results" : "Start day discussion"}
       </button>
@@ -791,13 +803,13 @@ function DayClock() {
     <div className="inset-well px-4 pb-4 pt-3 text-center">
       <div
         role="timer"
-        className={`inline-flex items-baseline justify-center font-display text-6xl font-extrabold tabular-nums tracking-[0.06em] ${seconds <= 10 && running ? "text-alert" : ""}`}
+        className={`inline-flex items-baseline justify-center font-display text-6xl font-semibold tabular-nums tracking-[0.06em] ${seconds <= 10 && running ? "text-alert" : ""}`}
       >
         <span>{mm}</span>
         <span className="mx-1.5">:</span>
         <span>{ss}</span>
       </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full bg-black/5">
+      <div className="mt-3 h-3 overflow-hidden rounded-full bg-ink/10">
         <div
           className="h-full rounded-full bg-[#7c5cff]"
           style={{ width: `${(ms / total) * 100}%` }}
@@ -890,7 +902,7 @@ export function Discuss() {
         <Eyebrow>
           Day {s.round.cycle} · {alive.length} players left
         </Eyebrow>
-        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-semibold leading-tight tracking-[-0.04em]">
           Debate &amp; find the Mafia
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-ink/65">
@@ -906,7 +918,7 @@ export function Discuss() {
       {s.settings.discussSeconds > 0 && <DayClock />}
 
       <div className="inset-well px-4 py-3">
-        <p className="text-sm font-semibold text-ink-soft">
+        <p className="font-medium text-ink-soft">
           In the village
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -931,7 +943,7 @@ export function Discuss() {
             play("tap");
             s.goToVote();
           }}
-          className="btn tone-red min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Time to vote
         </button>
@@ -954,7 +966,7 @@ export function Vote() {
     <div className="flex min-h-[26rem] flex-col gap-5">
       <div className="text-center">
         <Eyebrow>Day {round.cycle} · Village vote</Eyebrow>
-        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-semibold leading-tight tracking-[-0.04em]">
           Who gets voted out?
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-ink/65">
@@ -978,6 +990,7 @@ export function Vote() {
               }}
               className="keycap tone-white h-14 px-2 font-display text-base disabled:line-through disabled:opacity-40"
             >
+              <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
               <span className="truncate">{p.name}</span>
             </button>
           );
@@ -994,7 +1007,7 @@ export function Vote() {
             play(hit ? "ding" : "buzzer");
             s.vote(picked);
           }}
-          className="btn tone-red min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           {picked ? `Vote out ${playerName(s, picked)}` : "Tap a player"}
         </button>
@@ -1004,7 +1017,7 @@ export function Vote() {
             onClick={s.backToDiscuss}
             className="btn tone-white"
           >
-            More discussion
+            Keep talking
           </button>
           <button
             type="button"
@@ -1035,12 +1048,8 @@ export function Verdict() {
     return (
       <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
         <div className="flex flex-col items-center">
-          <Character
-            kind="detective"
-            tone="purple"
-            className="h-32 w-28 animate-bob"
-          />
-          <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight tracking-tight">
+          <Star kind="chupa" glyph="fedora" pose="rest" />
+          <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-[-0.04em]">
             Nobody was voted out.
           </h2>
           <p className="mt-3 max-w-xs text-lg text-ink/70">
@@ -1053,7 +1062,7 @@ export function Verdict() {
             play("tap");
             s.continueAfterVerdict();
           }}
-          className="btn tone-purple min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Start Night {round.cycle + 1}
         </button>
@@ -1094,16 +1103,12 @@ export function Verdict() {
   return (
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
-        <Character
-          kind={hit ? "fibber" : "hotseat"}
-          tone={hit ? "green" : "red"}
-          className="h-32 w-28 animate-bob"
-        />
+        <Star kind={playerKind(s.players, votedId)} pose="rest" />
         <motion.h2
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 16 }}
-          className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]"
+          className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]"
         >
           {headline}
         </motion.h2>
@@ -1115,7 +1120,7 @@ export function Verdict() {
           play("tap");
           s.continueAfterVerdict();
         }}
-        className={`btn ${round.outcome === "village" ? "tone-green" : round.outcome === "mafia" ? "tone-red" : "tone-purple"} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         {round.outcome ? "See round results" : `Start Night ${round.cycle + 1}`}
       </button>
@@ -1177,7 +1182,8 @@ export function RoundOver() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
-        <h2 className="font-display text-4xl font-extrabold tracking-tight">
+        <Winners kinds={winners.map((id) => playerKind(s.players, id))} />
+        <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em]">
           {copy.title}
         </h2>
         <p className="mt-1 text-ink/65">
@@ -1189,10 +1195,10 @@ export function RoundOver() {
 
       <dl className="inset-well grid gap-3 px-4 py-4 text-left">
         <div>
-          <dt className="text-sm font-semibold text-ink-soft">
+          <dt className="font-medium text-ink-soft">
             The Mafia
           </dt>
-          <dd className="font-display text-xl font-extrabold">
+          <dd className="font-display text-xl font-semibold">
             {mafiaNames.join(", ")}
           </dd>
         </div>
@@ -1201,7 +1207,7 @@ export function RoundOver() {
           <div className="grid grid-cols-2 gap-2">
             {doctor && (
               <div>
-                <dt className="text-sm font-semibold text-ink-soft">
+                <dt className="font-medium text-ink-soft">
                   Doctor
                 </dt>
                 <dd className="font-bold">{doctor.name}</dd>
@@ -1209,7 +1215,7 @@ export function RoundOver() {
             )}
             {detective && (
               <div>
-                <dt className="text-sm font-semibold text-ink-soft">
+                <dt className="font-medium text-ink-soft">
                   Detective
                 </dt>
                 <dd className="font-bold">{detective.name}</dd>
@@ -1220,7 +1226,7 @@ export function RoundOver() {
 
         {round.events.length > 0 && (
           <div>
-            <dt className="text-sm font-semibold text-ink-soft">
+            <dt className="font-medium text-ink-soft">
               How it played out
             </dt>
             <dd className="mt-1">
@@ -1235,7 +1241,7 @@ export function RoundOver() {
 
         {winners.length > 0 && (
           <div>
-            <dt className="text-sm font-semibold text-ink-soft">
+            <dt className="font-medium text-ink-soft">
               Points
             </dt>
             <dd className="text-sm font-semibold">
@@ -1252,7 +1258,7 @@ export function RoundOver() {
             play("tap");
             s.nextRound();
           }}
-          className="btn tone-purple min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Next round
         </button>

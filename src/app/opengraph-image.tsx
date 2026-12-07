@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 export default function OpengraphImage() {
   return shareCard({
-    lines: ["Game night,", "sorted."],
+    title: "Game night, sorted.",
     subtitle: "Party games for friends and family, on one phone.",
   });
 }

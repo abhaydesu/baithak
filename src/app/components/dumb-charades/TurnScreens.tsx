@@ -14,9 +14,10 @@ import {
   totalTurns,
   useDumbCharades,
 } from "@/store/dumbCharadesStore";
-import Character from "../Character";
 import { HandTransition, handCardVariants } from "../HandTransition";
 import { ShuffleIcon } from "../Icons";
+import { Holder, Star } from "../play/Cast";
+import { toneKind } from "../play/kinds";
 
 function useSound() {
   const muted = useDumbCharades((s) => s.muted);
@@ -27,7 +28,7 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">{children}</p>
+    <p className="font-medium text-ink-soft">{children}</p>
   );
 }
 
@@ -84,8 +85,8 @@ export function Handoff() {
         <Eyebrow>
           Turn {s.turn + 1} of {totalTurns(s)}
         </Eyebrow>
-        <Character kind="mimer" tone={picker.tone} className="mt-4 h-32 w-28 animate-bob" />
-        <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-none tracking-tight">
+        <Star kind={toneKind(picker.tone)} glyph="clapper" />
+        <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-none tracking-[-0.04em]">
           {picker.name}
         </h2>
         <p className="mt-3 max-w-xs text-lg text-ink/75">
@@ -98,7 +99,7 @@ export function Handoff() {
           )}
           .
         </p>
-        <p className="mt-2 max-w-xs text-sm text-ink/55">
+        <p className="mt-2 max-w-xs text-sm text-ink/65">
           Huddle up and keep the screen away from {team.name}.
         </p>
       </div>
@@ -109,7 +110,7 @@ export function Handoff() {
           play("tap");
           s.revealHand();
         }}
-        className={`btn tone-${picker.tone} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         We&apos;re picking, show the titles
       </button>
@@ -128,13 +129,13 @@ function WordOption({ card, onPick }: { card: CharadesCard; onPick: () => void }
       variants={handCardVariants}
       type="button"
       onClick={onPick}
-      className={`brick brick-flat brick-press tone-${meta.tone} flex w-full items-center gap-3 px-4 py-4 text-left`}
+      className="brick brick-flat brick-press tone-white flex w-full items-center gap-3 px-4 py-4 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-[1.5rem] font-extrabold leading-tight tracking-tight">
+        <span className="block font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.04em]">
           {card.word}
         </span>
-        <span className="mt-1 flex items-center gap-2 text-xs font-bold text-ink/55">
+        <span className="mt-1 flex items-center gap-2 text-xs font-bold text-ink/65">
           {meta.label}
           {dots > 0 && (
             <span className="flex gap-0.5" aria-label={card.level}>
@@ -145,7 +146,7 @@ function WordOption({ card, onPick }: { card: CharadesCard; onPick: () => void }
           )}
         </span>
       </span>
-      <span className="btn btn-sm tone-white pointer-events-none shrink-0">Give this</span>
+      <span className={`btn btn-sm tone-${meta.tone} pointer-events-none shrink-0`}>Give this</span>
     </motion.button>
   );
 }
@@ -193,13 +194,13 @@ export function Choose() {
   const picker = pickingTeam(s);
 
   return (
-    <div className="flex min-h-[26rem] flex-col gap-5">
+    <div className="flex min-h-[26rem] flex-col gap-4">
       <div>
-        <Eyebrow>{picker.name} only 🤫</Eyebrow>
-        <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">
+        <Eyebrow>{picker.name} only</Eyebrow>
+        <h2 className="mt-1 font-display text-3xl font-semibold tracking-[-0.04em]">
           Pick a movie for {team.name}
         </h2>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-ink/65">
           Make it tricky, but actable. Skipped titles go back in the deck.
         </p>
       </div>
@@ -215,7 +216,7 @@ export function Choose() {
 
       <HandTransition
         handKey={s.hand.map((c) => c.word).join("|")}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-2.5"
       >
         {s.hand.map((card) => (
           <WordOption
@@ -240,7 +241,7 @@ export function Choose() {
       >
         <ShuffleIcon width={18} height={18} />
         Show different titles
-        {shuffles > 0 && <span className="text-ink/45">· {shuffles}</span>}
+        {shuffles > 0 && <span className="text-ink/65">· {shuffles}</span>}
       </button>
 
       <WriteYourOwn tone={picker.tone} />
@@ -260,8 +261,8 @@ export function Pass() {
   return (
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
-        <Eyebrow>Movie locked in 🔒</Eyebrow>
-        <h2 className="mt-4 font-display text-[clamp(1.8rem,8vw,2.6rem)] font-extrabold leading-tight tracking-tight">
+        <Eyebrow>Movie locked in</Eyebrow>
+        <h2 className="mt-4 font-display text-[clamp(1.8rem,8vw,2.6rem)] font-semibold leading-tight tracking-[-0.04em]">
           Hand the phone to {actor ?? team.name}
         </h2>
         <p className="mt-3 max-w-xs text-ink/65">
@@ -269,6 +270,7 @@ export function Pass() {
           Only the actor looks at the next screen.
         </p>
       </div>
+      <Holder kind={toneKind(team.tone)} />
       <div className="flex w-full flex-col gap-3">
         <button
           type="button"
@@ -276,14 +278,14 @@ export function Pass() {
             play("tap");
             s.showWordToActor();
           }}
-          className={`btn tone-${team.tone} min-h-14 w-full text-lg`}
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           I&apos;m acting, show me the movie
         </button>
         <button
           type="button"
           onClick={s.backToHand}
-          className="self-center text-sm font-bold text-ink/60 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+          className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
         >
           {picker.name}: change the movie
         </button>
@@ -296,7 +298,6 @@ export function Pass() {
 
 export function Ready() {
   const s = useDumbCharades();
-  const team = currentTeam(s);
   const picker = pickingTeam(s);
   const play = useSound();
   if (!s.word) return null;
@@ -305,17 +306,17 @@ export function Ready() {
     <div className="flex min-h-[26rem] flex-col gap-5">
       <div>
         <Eyebrow>Your movie, courtesy of {picker.name}</Eyebrow>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-ink/65">
           Memorise it. When your team is watching, start the stopwatch and act it out.
         </p>
       </div>
 
-      <div className="inset-well grid h-60 shrink-0 place-items-center overflow-hidden px-4 py-8 text-center">
+      <div className="inset-well grid min-h-60 flex-1 place-items-center overflow-hidden px-4 py-8 text-center">
         <motion.p
           initial={{ scale: 0.8, rotate: -4, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 16 }}
-          className={`break-words font-display ${fitWordClass(s.word.word)} font-extrabold leading-none tracking-tight [overflow-wrap:anywhere]`}
+          className={`break-words font-display ${fitWordClass(s.word.word)} font-semibold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]`}
         >
           {s.word.word}
         </motion.p>
@@ -329,7 +330,7 @@ export function Ready() {
           play("tap");
           s.startClock();
         }}
-        className={`btn tone-${team.tone} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         Start acting
       </button>
@@ -392,11 +393,11 @@ export function Acting() {
         <div
           role="timer"
           aria-label="Time acting"
-          className="font-display text-[clamp(4.5rem,24vw,7.5rem)] font-extrabold leading-none tabular-nums tracking-tighter"
+          className="font-display text-[clamp(4.5rem,24vw,7.5rem)] font-semibold leading-none tabular-nums tracking-[-0.05em]"
         >
           {formatTime(ms)}
         </div>
-        <p className="mt-2 text-sm text-ink/55">
+        <p className="mt-2 text-sm text-ink/65">
           {running ? "No clock to beat. Take your time." : "Paused"}
         </p>
       </div>
@@ -411,7 +412,11 @@ export function Acting() {
         </motion.p>
       )}
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="play-filler">
+        <Star kind={toneKind(team.tone)} glyph="clapper" small />
+      </div>
+
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={() => {
@@ -458,14 +463,15 @@ export function Result() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <Star kind={toneKind(team.tone)} glyph={guessed ? "clapper" : undefined} pose={guessed ? "cheer" : "rest"} />
+        <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em]">
           {guessed ? "Got it!" : "Stumped!"}
         </h2>
         <p className="mt-1 text-ink/65">
           The movie was{" "}
           <strong className="font-display text-xl text-ink">{s.word?.word}</strong>
         </p>
-        <p className="mt-1 text-sm text-ink/50">
+        <p className="mt-1 text-sm text-ink/65">
           {guessed ? `Guessed in ${time}` : `${team.name} gave up after ${time}`}
         </p>
       </div>
@@ -475,7 +481,7 @@ export function Result() {
           +1 for {winner.name}
         </p>
       ) : (
-        <p className="text-ink/60">No points this turn.</p>
+        <p className="text-ink/65">No points this turn.</p>
       )}
 
       <div className="mt-auto flex flex-col gap-3">
@@ -486,14 +492,14 @@ export function Result() {
             if (isLastTurn) play("fanfare");
             s.nextTurn();
           }}
-          className={`btn tone-${team.tone} min-h-14 w-full text-lg`}
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           {isLastTurn ? "See the winner" : "Next turn"}
         </button>
         <button
           type="button"
           onClick={() => s.setOutcome(guessed ? "gaveup" : "guessed")}
-          className="self-center text-sm font-bold text-ink/55 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+          className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
         >
           {guessed ? "Oops, they didn't get it" : `Actually, ${team.name} got it`}
         </button>

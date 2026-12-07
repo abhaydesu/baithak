@@ -2,6 +2,9 @@
 
 import { answeringId, useWeakest } from "@/store/weakestStore";
 import EndGameButton from "../EndGameButton";
+import { Face } from "../play/Cast";
+import { seatKind } from "../play/kinds";
+import SoundIcon from "../play/SoundIcon";
 
 export default function Scoreboard() {
   const s = useWeakest();
@@ -19,28 +22,26 @@ export default function Scoreboard() {
           aria-label={s.muted ? "Turn sound on" : "Mute sound"}
           className="keycap tone-white h-9 w-9 text-sm"
         >
-          {s.muted ? "🔇" : "🔊"}
+          <SoundIcon muted={s.muted} />
         </button>
         <EndGameButton onEnd={s.endGame} />
       </div>
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {s.players.map((p) => {
+      {/* Faces only, so the question and every button fit on one screen */}
+      <ol className="flex flex-wrap justify-center gap-1">
+        {s.players.map((p, i) => {
           const out = s.out.includes(p.id);
-          const t = s.tally[p.id];
           return (
             <li
               key={p.id}
+              title={p.name}
               aria-current={active === p.id ? "true" : undefined}
-              className={`brick brick-flat ${active === p.id ? "tone-blue" : "tone-white"} flex items-center gap-2 px-2.5 py-2 ${out ? "opacity-40" : ""}`}
+              className={`rounded-2xl p-1.5 ${active === p.id ? "tone-blue bg-[var(--tone)]" : ""} ${out ? "opacity-25 grayscale" : ""}`}
             >
-              <span className={`min-w-0 flex-1 truncate text-sm font-bold ${out ? "line-through" : ""}`}>
+              <Face kind={seatKind(i)} className="play-face-sm" />
+              <span className="sr-only">
                 {p.name}
+                {out ? ", out" : ""}
               </span>
-              {!out && t && s.phase !== "final" && (
-                <span className="text-xs font-bold tabular-nums text-ink/60">
-                  {t.correct}/{t.correct + t.wrong}
-                </span>
-              )}
             </li>
           );
         })}

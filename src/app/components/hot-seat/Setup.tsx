@@ -11,6 +11,8 @@ import {
 } from "@/lib/charades/words";
 import { sfx } from "@/lib/sfx";
 import { MAX_TEAMS, useHotSeat } from "@/store/hotSeatStore";
+import { toneKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const TIMER_OPTIONS = [30, 45, 60, 90, 120];
 const TURN_OPTIONS = [1, 2, 3, 5, 8];
@@ -29,11 +31,11 @@ const LEVELS: Array<{ id: LevelSetting; label: string }> = [
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/45">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -48,10 +50,10 @@ export default function Setup() {
   const allIds = charadesCategories.map((c) => c.id);
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">New game</h2>
-        <p className="mt-1 text-ink/60">
+        <h2 className="play-h">New game</h2>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Set up teams. One player takes the hot seat, facing away from the phone.
           Their team describes each word so they can guess it, and the phone
           deals the words and runs the clock.
@@ -64,15 +66,13 @@ export default function Setup() {
           {teams.map((team, i) => (
             <li key={team.id} className={`brick brick-flat tone-${team.tone} p-3`}>
               <div className="flex items-center gap-2">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-[var(--tone-edge)] bg-[var(--tone-solid)] font-display font-extrabold text-white">
-                  {i + 1}
-                </span>
+                <Face kind={toneKind(team.tone)} />
                 <input
                   aria-label={`Team ${i + 1} name`}
                   value={team.name}
                   maxLength={20}
                   onChange={(e) => s.renameTeam(team.id, e.target.value)}
-                  className="field min-h-10 flex-1 border-[var(--tone-dark)] py-1.5 font-display font-bold"
+                  className="field min-w-0 flex-1 font-display font-semibold"
                 />
                 {teams.length > 2 && (
                   <button
@@ -99,10 +99,10 @@ export default function Setup() {
         )}
       </section>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <section className="grid gap-10 sm:grid-cols-2 sm:gap-6">
         <div>
           <Label>Time per turn</Label>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {TIMER_OPTIONS.map((sec) => (
               <button
                 key={sec}
@@ -120,7 +120,7 @@ export default function Setup() {
           <Label hint={`${teams.length * settings.turnsPerTeam} turns total`}>
             Turns per team
           </Label>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {TURN_OPTIONS.map((n) => (
               <button
                 key={n}
@@ -138,7 +138,7 @@ export default function Setup() {
 
       <section>
         <Label>Difficulty</Label>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           {LEVELS.map((d) => (
             <button
               key={d.id}
@@ -155,7 +155,7 @@ export default function Setup() {
 
       <section>
         <Label hint="Skips per turn">Passes</Label>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           {PASS_OPTIONS.map((o) => (
             <button
               key={o.label}
@@ -215,10 +215,9 @@ export default function Setup() {
 
       <CustomWords />
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink/60">
+      
+      <div className="contents">
+        <p className="text-sm text-ink/65">
           <strong className="text-ink">{fresh}</strong> fresh words ready
           {s.played.length > 0 && (
             <>
@@ -237,7 +236,7 @@ export default function Setup() {
             sfx.unlock();
             s.startGame();
           }}
-          className="btn tone-game min-h-14 w-full text-lg"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Start game
         </button>
@@ -264,7 +263,7 @@ function PlayersInput({
       }}
       placeholder="Hot seat order (optional): Asha, Ravi…"
       aria-label="Player names, comma separated, to rotate the hot seat"
-      className="field mt-2 min-h-10 border-[color-mix(in_oklab,var(--tone-dark)_50%,transparent)] bg-surface/80 py-1.5 text-sm"
+      className="field mt-2 min-h-10 text-sm"
     />
   );
 }
@@ -282,7 +281,7 @@ function CustomWords() {
         Add your own words
         {customWords.length > 0 && ` (${customWords.length})`}
       </summary>
-      <p className="mt-2 text-sm text-ink/55">
+      <p className="mt-2 text-sm text-ink/65">
         Inside jokes, family names, anything. One per line.
       </p>
       <textarea

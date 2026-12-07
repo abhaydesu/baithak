@@ -8,6 +8,8 @@ import {
 } from "@/lib/weakest/questions";
 import { sfx } from "@/lib/sfx";
 import { MAX_PLAYERS, MIN_PLAYERS, useWeakest } from "@/store/weakestStore";
+import { seatKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const SECONDS = [60, 90, 120];
 const LEVELS: Array<{ id: DifficultySetting; label: string }> = [
@@ -19,11 +21,11 @@ const LEVELS: Array<{ id: DifficultySetting; label: string }> = [
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-xs text-ink/50">{hint}</span>}
+      {hint && <span className="text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -35,10 +37,10 @@ export default function Setup() {
   const canStart = players.length >= MIN_PLAYERS && poolSize > 0;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">New game</h2>
-        <p className="mt-1 text-ink/60">
+        <h2 className="play-h">New game</h2>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Answer questions in a chain, bank your points, then vote out the
           weakest link. Someone who isn&apos;t playing holds the phone and acts
           as quizmaster, reading out each question.
@@ -50,16 +52,14 @@ export default function Setup() {
         <ol className="grid gap-2 sm:grid-cols-2">
           {players.map((player, i) => (
             <li key={player.id} className="flex items-center gap-2">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface font-display font-extrabold">
-                {i + 1}
-              </span>
+              <Face kind={seatKind(i)} />
               <input
                 aria-label={`Player ${i + 1} name`}
                 value={player.name}
                 maxLength={18}
                 onChange={(e) => s.renamePlayer(player.id, e.target.value)}
                 onFocus={(e) => e.target.select()}
-                className="field min-h-10 flex-1 py-1.5 font-display font-bold"
+                className="field min-w-0 flex-1 font-display font-semibold"
               />
               {players.length > MIN_PLAYERS && (
                 <button
@@ -87,7 +87,7 @@ export default function Setup() {
 
       <section>
         <Label hint="Gets shorter each round">First round length</Label>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-2">
           {SECONDS.map((sec) => (
             <button
               key={sec}
@@ -104,7 +104,7 @@ export default function Setup() {
 
       <section>
         <Label>Difficulty</Label>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           {LEVELS.map((l) => (
             <button
               key={l.id}
@@ -152,9 +152,8 @@ export default function Setup() {
         </div>
       </section>
 
-      <div className="brick-divider" />
-
-      <div className="flex flex-col gap-4">
+      
+      <div className="contents">
         {!canStart && (
           <p className="text-sm font-semibold text-danger">
             {players.length < MIN_PLAYERS
@@ -169,7 +168,7 @@ export default function Setup() {
             sfx.unlock();
             s.startGame();
           }}
-          className="btn tone-game min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game play-go min-h-14 w-full text-lg"
         >
           Start game
         </button>

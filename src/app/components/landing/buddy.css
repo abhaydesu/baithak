@@ -1,0 +1,66 @@
+/*
+ * The regulars (Buddy.tsx): flat cut-out shapes with ink faces and line
+ * limbs. The limbs sit on the page, so they turn pale in dark mode; on a
+ * coloured field, set --limb to keep them dark.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .buddy {
+    display: inline-block;
+    line-height: 0;
+  }
+  .buddy > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .buddy-limbs {
+    fill: none;
+    stroke: var(--limb, light-dark(#1c1917, #f3eee4));
+    stroke-width: 8.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .buddy-phone {
+    stroke: none;
+    opacity: 0;
+  }
+  [data-holding="true"] .buddy-phone {
+    opacity: 1;
+  }
+  /* The right arm is the left one mirrored, so both lift the same way */
+  .buddy-arm {
+    transform: rotate(0deg);
+    transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .buddy[data-pose="left"] .buddy-arm-left,
+  .buddy[data-pose="right"] .buddy-arm-right,
+  .buddy[data-pose="cheer"] .buddy-arm {
+    transform: rotate(108deg);
+  }
+  .buddy-look {
+    transform: translate(calc(var(--lx, 0) * 6px), calc(var(--ly, 0) * 4.5px));
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .buddy-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: buddy-blink 5.2s var(--blink, 0s) infinite;
+  }
+}
+
+@keyframes buddy-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buddy-blink {
+    animation: none;
+  }
+  .buddy-arm,
+  .buddy-look {
+    transition: none;
+  }
+}

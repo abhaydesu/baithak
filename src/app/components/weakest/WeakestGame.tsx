@@ -2,7 +2,7 @@
 
 import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useWeakest } from "@/store/weakestStore";
-import Studs from "../Studs";
+import Stage from "../play/Stage";
 import GameOver from "./GameOver";
 import Scoreboard from "./Scoreboard";
 import { Final, Intro, RoundOver, RoundScreen, Vote } from "./Screens";
@@ -13,24 +13,15 @@ export default function WeakestGame() {
   const { hydrated, inGame } = useGameLifecycle("weakest-link", useWeakest, phase);
 
   if (!hydrated) {
-    return (
-      <div className="brick tone-white mt-3 grid min-h-[28rem] place-items-center p-6">
-        <Studs count={3} />
-        <p className="font-display text-lg font-bold text-ink/40">Warming up the quizmaster…</p>
-      </div>
-    );
+    return <Stage slug="weakest-link" loading="Warming up the quizmaster…" />;
   }
 
-  const tone = phase === "round" ? "blue" : phase === "vote" ? "red" : "white";
+  const tone = phase === "vote" ? "red" : "blue";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="play-game">
       {inGame && <Scoreboard />}
-      <div
-        className={`brick tone-${tone} mt-3 min-h-[28rem] p-5 transition-colors sm:p-7`}
-        aria-live="polite"
-      >
-        <Studs count={3} />
+      <Stage slug="weakest-link" phase={phase} tone={tone}>
         {phase === "setup" && <Setup />}
         {phase === "intro" && <Intro />}
         {phase === "round" && <RoundScreen />}
@@ -38,7 +29,7 @@ export default function WeakestGame() {
         {phase === "vote" && <Vote />}
         {phase === "final" && <Final />}
         {phase === "gameover" && <GameOver />}
-      </div>
+      </Stage>
     </div>
   );
 }

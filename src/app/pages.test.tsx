@@ -8,9 +8,9 @@ vi.mock("next/og", () => ({
   },
 }));
 vi.mock("next/font/google", () => ({
-  Kalam: () => ({ variable: "k", className: "k" }),
-  Poppins: () => ({ variable: "p", className: "p" }),
-  Bricolage_Grotesque: () => ({ variable: "b", className: "b" }),
+  Plus_Jakarta_Sans: () => ({ variable: "j", className: "j" }),
+  Inter: () => ({ variable: "i", className: "i" }),
+  Anek_Devanagari: () => ({ variable: "a", className: "a" }),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/games",

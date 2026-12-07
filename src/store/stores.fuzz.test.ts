@@ -7,7 +7,6 @@ import { useCategories } from "./categoriesStore";
 import { useCharades } from "./charadesStore";
 import { useDumbCharades } from "./dumbCharadesStore";
 import { useFiveSecond } from "./fiveSecondStore";
-import { useGameStore } from "./gameStore";
 import { useHotSeat } from "./hotSeatStore";
 import { useImposter } from "./imposterStore";
 import { useMafia } from "./mafiaStore";
@@ -23,7 +22,7 @@ type Store = UseBoundStore<StoreApi<Record<string, unknown>>> & {
 const stores: [string, Store][] = [
   ["bomb", useBomb], ["categories", useCategories], ["charades", useCharades],
   ["dumbCharades", useDumbCharades], ["fiveSecond", useFiveSecond],
-  ["game", useGameStore], ["hotSeat", useHotSeat], ["imposter", useImposter],
+  ["hotSeat", useHotSeat], ["imposter", useImposter],
   ["mafia", useMafia], ["pictionary", usePictionary], ["rank", useRank],
   ["top9", useTop9], ["weakest", useWeakest],
 ] as unknown as [string, Store][];

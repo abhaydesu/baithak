@@ -1,0 +1,339 @@
+/* A game's own page (GameDetails.tsx). */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .gd-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    margin-block: 0 0.25rem;
+    color: var(--lp-ink-soft);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    word-spacing: 0.14em;
+    transition: color 0.2s ease;
+  }
+  .gd-back:hover {
+    color: var(--lp-ink);
+  }
+
+  .gd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .gd-main {
+    min-width: 0;
+  }
+  .gd-h2 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.1;
+  }
+
+  /* ---- The block ------------------------------------------------------- */
+  .gd-hero {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 46%);
+    overflow: hidden;
+    padding: 1.4rem 0 0 1.4rem;
+    border-radius: 1.75rem;
+    background: var(--field);
+    color: var(--on);
+  }
+  .gd-title,
+  .gd-lead {
+    grid-column: 1 / -1;
+    padding-right: 1.4rem;
+  }
+  .gd-title {
+    font-size: clamp(2.25rem, 10vw, 3.25rem);
+    line-height: 1;
+  }
+  .gd-lead {
+    max-width: 34rem;
+    margin-top: 0.7rem;
+    font-size: 1rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .gd-facts {
+    display: grid;
+    gap: 0.4rem;
+    align-content: end;
+    padding-block: 1rem 1.4rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .gd-facts > li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+  .gd-scene {
+    align-self: end;
+    justify-self: end;
+    width: min(100%, 15rem);
+    border-radius: 0;
+  }
+  .gd-ctas {
+    display: none;
+  }
+  .gd-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    gap: 0.6rem;
+    margin-inline: calc(var(--lp-gutter) * -1);
+    padding: 0.75rem var(--lp-gutter) max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--color-paper);
+  }
+  .gd-bar > * {
+    flex: 1 1 auto;
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+  /* "Resume game" and "Tap again to end it" side by side on the smallest phones */
+  @media (max-width: 374px) {
+    .gd-bar > * {
+      padding-inline: 0.5rem;
+      font-size: 0.9375rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .gd {
+      grid-template-columns: 23rem minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(2.5rem, 4vw, 3.5rem);
+    }
+    .gd-hero {
+      position: sticky;
+      top: 5.75rem;
+      display: flex;
+      flex-direction: column;
+      min-height: min(42rem, calc(100svh - 9rem));
+      padding: 2rem 0 0 2rem;
+      border-radius: 2.25rem;
+    }
+    .gd-title,
+    .gd-lead {
+      padding-right: 2rem;
+    }
+    .gd-title {
+      font-size: 3.25rem;
+    }
+    .gd-lead {
+      margin-top: 1rem;
+      font-size: 1.0625rem;
+    }
+    /* The block keeps its colour in both themes, so its buttons do too */
+    .gd-ctas {
+      --color-ink: #1c1917;
+      --color-on-ink: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      padding-right: 2rem;
+    }
+    .gd-ctas .btn-pill-quiet {
+      --face: rgb(255 255 255 / 0.6);
+    }
+    .gd-hero[data-deep] .gd-ctas {
+      --color-ink: #ffffff;
+      --color-on-ink: #1c1917;
+    }
+    .gd-hero[data-deep] .btn-pill-quiet {
+      --face: rgb(255 255 255 / 0.16);
+    }
+    .gd-facts {
+      grid-template-columns: auto auto;
+      justify-content: start;
+      gap: 0.5rem 1.25rem;
+      padding-block: 1.5rem 1rem;
+    }
+    /* Shorter windows get a smaller picture, so the block still fits */
+    .gd-scene {
+      width: min(88%, max(9rem, 100svh - 33rem));
+      margin: auto 0 0 auto;
+    }
+    .gd-bar {
+      display: none;
+    }
+  }
+
+  /* ---- How to play ----------------------------------------------------- */
+  .gd-details {
+    max-width: 44rem;
+    margin-top: 0.6rem;
+    line-height: 1.5;
+    color: var(--lp-ink-soft);
+    text-wrap: pretty;
+  }
+  .kit {
+    margin-top: 1.1rem;
+  }
+  .kit-title {
+    margin-bottom: 0.5rem;
+  }
+  .kit-title,
+  .gd-step h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    word-spacing: 0.1em;
+    line-height: 1.25;
+  }
+  .kit-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .kit-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem 0.4rem 0.7rem;
+    border-radius: 1.4rem;
+    background: var(--lp-quiet);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: scale 0.35s var(--lp-spring);
+  }
+  .kit-item:active:not(:disabled) {
+    scale: 0.97;
+  }
+  .kit-item:disabled {
+    cursor: default;
+  }
+  .kit-tick {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 999px;
+    background: var(--lp-quiet-deep);
+    color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .kit-item[aria-pressed="true"] .kit-tick {
+    background: #1fb57a;
+    color: #1c1917;
+  }
+  .kit-in {
+    color: var(--lp-ink-soft);
+    font-weight: 400;
+  }
+  .gd-steps {
+    display: grid;
+    gap: 1.15rem;
+    margin-top: 1.5rem;
+  }
+  .gd-step {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.8rem;
+  }
+  .gd-badge {
+    width: 100%;
+    height: auto;
+    margin-top: -0.2rem;
+  }
+  .gd-step p {
+    margin-top: 0.2rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--lp-ink-soft);
+    text-wrap: pretty;
+  }
+  .gd-note {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--lp-ink-soft);
+  }
+  @media (min-width: 640px) {
+    .gd-steps {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6rem 2rem;
+    }
+    .gd-step {
+      grid-template-columns: 2.5rem 1fr;
+    }
+  }
+
+  .gd-tools-section {
+    margin-top: 3rem;
+    scroll-margin-top: 6rem;
+  }
+  .gd-tools {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  /* ---- More games: a row to swipe on phones, three across on desktop --- */
+  .gd-next {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .gd-more {
+    display: grid;
+    grid-auto-columns: min(17rem, 78vw);
+    grid-auto-flow: column;
+    gap: 0.75rem;
+    margin: 1.1rem calc(var(--lp-gutter) * -1) 0;
+    padding-inline: var(--lp-gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--lp-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .gd-more > li {
+    height: 9.5rem;
+    scroll-snap-align: start;
+  }
+  .gd-more .gd-more-card .gcard-text {
+    padding: 1.25rem 0 1.25rem 1.25rem;
+  }
+  .gd-more .gd-more-card .gcard-title {
+    font-size: 1.375rem;
+  }
+  .gd-more .gd-more-card .gcard-line {
+    display: none;
+  }
+  .gd-more .gd-more-card .gcard-meta {
+    flex-direction: column;
+    gap: 0;
+    margin-top: auto;
+    font-size: 0.875rem;
+  }
+  .gd-more .gd-more-card .gcard-scene {
+    align-self: flex-end;
+    width: 52%;
+    height: auto;
+    margin: 0 0.25rem 0 -0.5rem;
+  }
+  @media (min-width: 1024px) {
+    .gd-more {
+      grid-auto-columns: 1fr;
+      gap: 1.25rem;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+    .gd-more > li {
+      height: 11.5rem;
+    }
+  }
+}

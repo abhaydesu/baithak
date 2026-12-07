@@ -73,32 +73,32 @@ export function Board({ tappable }: BoardProps) {
                     : `Answer ${i + 1}, hidden`
               }
               className={`brick brick-flat flex min-h-12 w-full items-center gap-3 px-2.5 py-1.5 text-left disabled:cursor-default ${
-                isRevealed ? "tone-yellow" : "tone-blue"
+                isRevealed ? "tone-yellow board-open" : "tone-white"
               } ${canTap ? "brick-press" : ""}`}
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-[var(--tone-dark)] bg-surface font-display text-sm font-extrabold">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink/10 font-display text-sm font-semibold">
                 {i + 1}
               </span>
               {isRevealed ? (
                 <>
-                  <span className="min-w-0 flex-1 font-display text-lg font-extrabold uppercase leading-tight tracking-tight">
+                  <span className="min-w-0 flex-1 font-display text-lg font-semibold leading-tight tracking-[-0.04em]">
                     {answer.text}
                   </span>
-                  <span className="grid h-8 min-w-10 shrink-0 place-items-center rounded-lg bg-[var(--tone-solid)] px-1.5 font-display font-extrabold tabular-nums text-ink">
+                  <span className="grid h-8 min-w-10 shrink-0 place-items-center rounded-lg bg-[#1c1917] px-1.5 font-display font-semibold tabular-nums text-white">
                     {answer.points}
                   </span>
                 </>
               ) : showHidden ? (
                 <>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink/55">
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink/65">
                     {answer.text}
                   </span>
-                  <span className="shrink-0 text-xs font-bold text-ink/45 tabular-nums">
+                  <span className="shrink-0 text-xs font-bold text-ink/65 tabular-nums">
                     {answer.points}
                   </span>
                 </>
               ) : (
-                <span className="h-2 flex-1 rounded-full bg-surface/50" />
+                <span className="h-2 flex-1 rounded-full bg-ink/10" />
               )}
             </button>
           </motion.li>
@@ -119,10 +119,10 @@ export function Strikes({ count }: { count: number }) {
       {Array.from({ length: MAX_STRIKES }, (_, i) => (
         <span
           key={i}
-          className={`grid h-9 w-9 place-items-center rounded-xl border-2 font-display text-xl font-extrabold transition-colors ${
+          className={`grid h-9 w-9 place-items-center rounded-xl font-display text-xl font-semibold transition-colors ${
             i < count
-              ? "border-[#c63a28] bg-[#ff5a45] text-white shadow-[0_3px_0_#c63a28]"
-              : "border-line bg-surface/70 text-ink/15"
+              ? "bg-[#ff5a36] text-[#1c1917]"
+              : "bg-ink/10 text-ink/25"
           }`}
         >
           ✗
@@ -155,7 +155,7 @@ export function StrikeFlash({
             {Array.from({ length: count }, (_, i) => (
               <span
                 key={i}
-                className="grid h-24 w-24 place-items-center rounded-3xl border-4 border-[#c63a28] bg-[#ff5a45] font-display text-7xl font-extrabold text-white shadow-[0_8px_0_#c63a28]"
+                className="grid h-24 w-24 place-items-center rounded-3xl bg-[#ff5a36] font-display text-7xl font-semibold text-[#1c1917]"
               >
                 ✗
               </span>
@@ -226,7 +226,7 @@ export function GuessBox({
         <button
           type="submit"
           disabled={!text.trim()}
-          className="btn tone-blue shrink-0"
+          className="btn tone-white shrink-0"
         >
           Check
         </button>

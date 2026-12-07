@@ -10,6 +10,8 @@ import {
   TOTAL_BOARDS,
 } from "@/lib/top9/categories";
 import { useTop9, type HostMode } from "@/store/top9Store";
+import { toneKind } from "../play/kinds";
+import { Face } from "../play/Cast";
 
 const ROUND_OPTIONS = [3, 5, 7, 10];
 const MODES: Array<{ id: HostMode; label: string; hint: string }> = [
@@ -25,11 +27,11 @@ function Label({
   hint?: React.ReactNode;
 }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-      <h3 className="shrink-0 text-sm font-semibold text-ink-soft">
+    <div className="mb-3.5 flex items-baseline justify-between gap-2">
+      <h3 className="play-label">
         {children}
       </h3>
-      {hint && <span className="text-right text-xs text-ink/45">{hint}</span>}
+      {hint && <span className="text-right text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -50,12 +52,12 @@ export default function Setup() {
   const adultOn = selected.includes(ADULT_CATEGORY);
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="play-setup">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <h2 className="play-h">
           New game
         </h2>
-        <p className="mt-1 text-ink/60">
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Two teams, one board. Guess what the crowd said.
         </p>
       </div>
@@ -68,15 +70,13 @@ export default function Setup() {
               key={i}
               className={`brick brick-flat tone-${team.tone} flex items-center gap-2 p-3`}
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-[var(--tone-edge)] bg-[var(--tone-solid)] font-display font-extrabold text-white">
-                {i + 1}
-              </span>
+              <Face kind={toneKind(team.tone)} />
               <input
                 aria-label={`Team ${i + 1} name`}
                 value={team.name}
                 maxLength={20}
                 onChange={(e) => s.renameTeam(i, e.target.value)}
-                className="field min-h-10 flex-1 border-[var(--tone-dark)] py-1.5 font-display font-bold"
+                className="field min-w-0 flex-1 font-display font-semibold"
               />
             </li>
           ))}
@@ -99,7 +99,7 @@ export default function Setup() {
             </button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-ink/55">
+        <p className="mt-2 text-sm text-ink/65">
           {s.settings.mode === "host"
             ? "The host holds the phone, sees the answers, and taps them in as teams call them out. Flip to room view to show everyone the board."
             : "Nobody sees the answers. Type each guess in and the board checks it, typos and all."}
@@ -146,13 +146,13 @@ export default function Setup() {
               className={`keycap tone-${c.tone === "white" ? "yellow" : c.tone} h-10 px-3 text-sm`}
             >
               {c.label}
-              <span className="rounded-md bg-black/5 px-1.5 text-xs tabular-nums">
+              <span className="rounded-md bg-ink/10 px-1.5 text-xs tabular-nums">
                 {c.count.toLocaleString("en-IN")}
               </span>
             </button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-ink/55">
+        <p className="mt-2 text-sm text-ink/65">
           The host can also switch category before any round.
         </p>
 
@@ -164,13 +164,13 @@ export default function Setup() {
               onChange={() => s.toggleCategory(ADULT_CATEGORY)}
               className="peer sr-only"
             />
-            <span className="relative h-7 w-12 shrink-0 rounded-full border-2 border-line bg-track shadow-[inset_0_2px_0_rgb(0_0_0/0.06)] transition-colors peer-checked:border-[#c63a28] peer-checked:bg-[#ff5a45] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border-2 after:border-line after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:border-[#c63a28] peer-focus-visible:outline-3" />
+            <span className="switch" />
             <span>
               <span className="block font-bold">
                 {adult.label}{" "}
-                <span className="font-normal text-ink/50">· {adult.count}</span>
+                <span className="font-normal text-ink/65">· {adult.count}</span>
               </span>
-              <span className="block text-sm text-ink/60">
+              <span className="block text-sm text-ink/65">
                 Cheeky, grown-up questions. Leave off when kids are playing.
               </span>
             </span>
@@ -194,7 +194,7 @@ export default function Setup() {
           ))}
         </div>
         {s.used.length > 0 && (
-          <p className="mt-2 text-sm text-ink/55">
+          <p className="mt-2 text-sm text-ink/65">
             {s.used.length} boards played on this phone won&apos;t come up
             again.{" "}
             <button
@@ -215,19 +215,18 @@ export default function Setup() {
           onChange={(e) => s.updateSettings({ doubleFinal: e.target.checked })}
           className="peer sr-only"
         />
-        <span className="relative h-7 w-12 shrink-0 rounded-full border-2 border-line bg-track shadow-[inset_0_2px_0_rgb(0_0_0/0.06)] transition-colors peer-checked:border-[#178443] peer-checked:bg-[#25b35f] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border-2 after:border-line after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:border-[#178443] peer-focus-visible:outline-3" />
+        <span className="switch" />
         <span>
           <span className="block font-bold">
             Double points in the final round
           </span>
-          <span className="block text-sm text-ink/60">
+          <span className="block text-sm text-ink/65">
             Keeps it close until the very end.
           </span>
         </span>
       </label>
 
-      <div className="brick-divider" />
-
+      
       {s.notice && (
         <p className="inset-well px-3 py-2 text-sm font-semibold text-danger">
           {s.notice}
@@ -241,7 +240,7 @@ export default function Setup() {
           sfx.unlock();
           void s.startGame();
         }}
-        className="btn tone-game min-h-14 w-full text-lg"
+        className="btn tone-game play-go min-h-14 w-full text-lg"
       >
         {s.loading
           ? "Dealing the questions…"
@@ -250,7 +249,7 @@ export default function Setup() {
             : "Start game"}
       </button>
 
-      <p className="text-center text-xs text-ink/45">
+      <p className="text-center text-sm text-ink-soft">
         Survey questions from{" "}
         <a
           href={SURVEY_CREDIT.url}

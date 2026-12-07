@@ -11,6 +11,9 @@ import {
   useDumbCharades,
 } from "@/store/dumbCharadesStore";
 import EndGameButton from "../EndGameButton";
+import { Face } from "../play/Cast";
+import { toneKind } from "../play/kinds";
+import SoundIcon from "../play/SoundIcon";
 
 export default function Scoreboard() {
   const state = useDumbCharades();
@@ -36,7 +39,7 @@ export default function Scoreboard() {
           aria-label={state.muted ? "Turn sound on" : "Mute sound"}
           className="keycap tone-white h-9 w-9 text-sm"
         >
-          {state.muted ? "🔇" : "🔊"}
+          <SoundIcon muted={state.muted} />
         </button>
         <button
           type="button"
@@ -58,16 +61,17 @@ export default function Scoreboard() {
           return (
             <li
               key={team.id}
-              className={`brick brick-flat tone-${team.tone} flex flex-col items-center px-1.5 pb-2 pt-2 text-center ${isActive ? "" : "opacity-60 saturate-50"}`}
+              className={`brick brick-flat tone-${team.tone} team-tile px-1.5 pb-2 pt-2 text-center ${isActive ? "" : "opacity-60 saturate-50"}`}
               aria-current={isActive ? "true" : undefined}
             >
               <span className="w-full truncate text-xs font-bold leading-tight sm:text-xs">
                 {team.name}
               </span>
-              <span className="relative font-display text-3xl font-extrabold tabular-nums leading-none">
+              <Face kind={toneKind(team.tone)} className="play-face-sm" />
+              <span className="relative font-display text-3xl font-semibold tabular-nums leading-none">
                 {teamScore(team, state.history)}
                 {pending === team.id && (
-                  <span className="absolute -right-6 -top-1 rounded-full bg-[var(--tone-solid)] px-1.5 text-xs text-white">
+                  <span className="absolute -right-6 top-1 rounded-full bg-[var(--tone-solid)] px-1.5 text-xs text-[#1c1917]">
                     +1
                   </span>
                 )}

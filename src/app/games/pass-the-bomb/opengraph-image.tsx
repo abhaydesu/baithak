@@ -9,9 +9,8 @@ export const alt = `${game.title}, on Baithak`;
 
 export default function Image() {
   return shareCard({
-    eyebrow: "Plays on one phone",
-    lines: [game.title],
-    subtitle: `${game.players} players · ${game.duration}`,
-    tone: game.tone,
+    slug: game.slug,
+    title: game.title,
+    subtitle: `${game.players} players, ${game.duration}. Plays on one phone.`,
   });
 }

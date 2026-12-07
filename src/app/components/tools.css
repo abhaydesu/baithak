@@ -1,0 +1,290 @@
+/* The timer and the word deck (Timer.tsx, RandomWordGenerator.tsx): two solid
+   blocks of colour with a real object on each. The same in both themes. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    overflow: hidden;
+    border-radius: clamp(1.75rem, 3vw, 2.5rem);
+    background: var(--tool);
+    color: var(--tool-on);
+  }
+  .tool-timer {
+    --tool: #3358f4;
+    --tool-on: #ffffff;
+    --tool-soft: rgb(255 255 255 / 0.16);
+    --tool-pick: #ffffff;
+    --tool-pick-on: #1c1917;
+  }
+  .tool-deck {
+    --tool: #ffc233;
+    --tool-on: #1c1917;
+    --tool-soft: rgb(255 255 255 / 0.42);
+    --tool-pick: #1c1917;
+    --tool-pick-on: #ffffff;
+  }
+  .tool .btn-pill {
+    --face: var(--tool-pick);
+    --on: var(--tool-pick-on);
+  }
+  .tool .btn-pill-quiet {
+    --face: var(--tool-soft);
+    --on: var(--tool-on);
+  }
+  @media (hover: hover) {
+    .tool .btn-pill:hover {
+      background: color-mix(in oklab, var(--face) 88%, #8a8378);
+    }
+  }
+  .tool-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.6vw, 2.125rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+    line-height: 1.1;
+  }
+  .tool-count {
+    font-variant-numeric: tabular-nums;
+  }
+  .tool-row {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .tool-label {
+    margin-bottom: 0.7rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-spacing: 0.12em;
+  }
+  .tool-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tool-chip {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 1.05rem;
+    border-radius: 999px;
+    background: var(--tool-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.2s ease, color 0.2s ease, scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .tool-chip:active {
+    scale: 0.95;
+  }
+  .tool-chip[aria-pressed="true"] {
+    background: var(--tool-pick);
+    color: var(--tool-pick-on);
+  }
+  .tool-input {
+    height: 3.25rem;
+    padding: 0 1.1rem;
+    border-radius: 1.1rem;
+    background: #fffefb;
+    color: #1c1917;
+    font-size: 1rem;
+  }
+  .tool-input::placeholder {
+    color: #8d867c;
+  }
+  .tool-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .tool-custom label {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+  }
+  .tool-custom .tool-input {
+    width: 6rem;
+  }
+  .tool-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-spacing: 0.12em;
+    list-style: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+  }
+  .tool-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .tool-more[open] summary {
+    margin-bottom: 0.75rem;
+  }
+  .tool-words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tool-more .tool-words {
+    margin-top: 0.75rem;
+  }
+  .tool-words > span {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: var(--tool-soft);
+    font-size: 0.9375rem;
+  }
+  .tool-words > button {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  /* ---- The clock ------------------------------------------------------- */
+  .clock {
+    position: relative;
+    width: min(100%, 26rem);
+    margin: auto;
+    transform-origin: 50% 96%;
+  }
+  .clock > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .clock-left {
+    stroke: #ff5a36;
+    transition: stroke-dasharray 0.25s linear;
+  }
+  .clock-time {
+    position: absolute;
+    inset: 14.7% 9.4% 8.8%;
+    display: grid;
+    place-items: center;
+    color: #1c1917;
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 17vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-colon {
+    padding-inline: 0.03em;
+    translate: 0 -0.06em;
+  }
+  .clock-bells {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .clock[data-urgent] {
+    animation: clock-sway 1s ease-in-out infinite;
+  }
+  .clock[data-done] {
+    animation: clock-ring 0.14s linear 10;
+  }
+
+  /* ---- The deck -------------------------------------------------------- */
+  .deck {
+    position: relative;
+    margin: 4.25rem auto 0.75rem;
+    width: min(100%, 26rem);
+  }
+  .deck-peeker {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 2.9rem);
+    width: 8rem;
+    translate: -50% 0;
+  }
+  .deck-card,
+  .deck-back {
+    border-radius: 1.75rem;
+  }
+  .deck-back {
+    position: absolute;
+    inset: 0;
+    background: #ff5a36;
+    rotate: 3.5deg;
+  }
+  .deck-back-2 {
+    background: #3358f4;
+    rotate: -4deg;
+  }
+  .deck-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 15.5rem;
+    padding: 2rem 1.25rem;
+    overflow: hidden;
+    background: #fffefb;
+    color: #1c1917;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.25s ease, color 0.25s ease, scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .deck-card:active {
+    scale: 0.98;
+  }
+  .deck-word {
+    max-width: 12ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 9vw, 3.1rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    word-spacing: 0.08em;
+    line-height: 1.06;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    transition: filter 0.2s ease;
+  }
+  .deck-hint {
+    font-size: 0.9375rem;
+    opacity: 0.6;
+  }
+  .deck-card[data-hidden] {
+    background: #1c1917;
+    color: #f6f4f0;
+  }
+  .deck-card[data-hidden] .deck-word {
+    filter: blur(14px);
+    user-select: none;
+  }
+}
+
+@keyframes clock-sway {
+  0%, 100% { rotate: -2deg; }
+  50% { rotate: 2deg; }
+}
+@keyframes clock-ring {
+  25% { rotate: -5deg; }
+  75% { rotate: 5deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock {
+    animation: none !important;
+  }
+}

@@ -17,11 +17,10 @@ export default async function Image({
   const { slug } = await params;
   const game = offlineGames.find((g) => g.slug === slug);
   return shareCard({
-    eyebrow: "How to play",
-    lines: [game?.title ?? "Baithak"],
+    slug: game?.slug,
+    title: game?.title ?? "Baithak",
     subtitle: game
-      ? `${game.players} players · ${game.duration} · rules and tools on one phone`
+      ? `${game.players} players, ${game.duration}. Rules and tools on one phone.`
       : "Party games on one phone.",
-    tone: game?.tone,
   });
 }

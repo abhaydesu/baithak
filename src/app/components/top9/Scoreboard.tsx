@@ -4,6 +4,9 @@ import { useState } from "react";
 
 import { multiplier, useTop9 } from "@/store/top9Store";
 import EndGameButton from "../EndGameButton";
+import { Face } from "../play/Cast";
+import { toneKind } from "../play/kinds";
+import SoundIcon from "../play/SoundIcon";
 
 export default function Scoreboard() {
   const s = useTop9();
@@ -26,7 +29,7 @@ export default function Scoreboard() {
           aria-label={s.muted ? "Turn sound on" : "Mute sound"}
           className="keycap tone-white h-9 w-9 text-sm"
         >
-          {s.muted ? "🔇" : "🔊"}
+          <SoundIcon muted={s.muted} />
         </button>
         <button
           type="button"
@@ -44,14 +47,15 @@ export default function Scoreboard() {
           <li
             key={i}
             aria-current={active === i ? "true" : undefined}
-            className={`brick brick-flat tone-${team.tone} flex flex-col items-center px-2 pb-2 pt-2 text-center transition-opacity ${
+            className={`brick brick-flat tone-${team.tone} team-tile px-2 pb-2 pt-2 text-center transition-opacity ${
               active === null || active === i ? "" : "opacity-60 saturate-50"
             }`}
           >
             <span className="w-full truncate text-xs font-bold">
               {team.name}
             </span>
-            <span className="font-display text-3xl font-extrabold tabular-nums leading-none">
+            <Face kind={toneKind(team.tone)} className="play-face-sm" />
+            <span className="font-display text-3xl font-semibold tabular-nums leading-none">
               {team.score}
             </span>
             {editing && (

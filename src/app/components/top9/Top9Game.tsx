@@ -2,7 +2,7 @@
 
 import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { otherTeam, useTop9 } from "@/store/top9Store";
-import Studs from "../Studs";
+import Stage from "../play/Stage";
 import GameOver from "./GameOver";
 import { Faceoff, Intro, Play, RoundEnd, Steal } from "./RoundScreens";
 import Scoreboard from "./Scoreboard";
@@ -25,23 +25,13 @@ export default function Top9Game() {
   const { hydrated, inGame } = useGameLifecycle("top-9", useTop9, phase);
 
   if (!hydrated) {
-    return (
-      <div className="brick tone-white mt-3 grid min-h-[28rem] place-items-center p-6">
-        <Studs count={3} />
-        <p className="font-display text-lg font-bold text-ink/40">
-          Setting up the board…
-        </p>
-      </div>
-    );
+    return <Stage slug="top-9" loading="Setting up the board…" />;
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="play-game">
       {inGame && <Scoreboard />}
-      <div
-        className={`brick tone-${tone} mt-3 min-h-[28rem] p-5 transition-colors sm:p-7`}
-      >
-        <Studs count={3} />
+      <Stage slug="top-9" phase={phase} tone={tone}>
         {phase === "setup" && <Setup />}
         {phase === "intro" && <Intro />}
         {phase === "faceoff" && <Faceoff />}
@@ -49,7 +39,7 @@ export default function Top9Game() {
         {phase === "steal" && <Steal />}
         {phase === "roundEnd" && <RoundEnd />}
         {phase === "gameover" && <GameOver />}
-      </div>
+      </Stage>
     </div>
   );
 }

@@ -12,7 +12,8 @@ import {
   totalTurns,
   useCategories,
 } from "@/store/categoriesStore";
-import Character from "../Character";
+import { Star } from "../play/Cast";
+import { playerKind } from "../play/kinds";
 
 function useSound() {
   const muted = useCategories((s) => s.muted);
@@ -23,7 +24,7 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">
+    <p className="font-medium text-ink-soft">
       {children}
     </p>
   );
@@ -43,15 +44,15 @@ export function Handoff() {
         <Eyebrow>
           Turn {s.turn + 1} of {totalTurns(s)}
         </Eyebrow>
-        <Character kind="writer" tone="green" className="mt-4 h-36 w-32 animate-bob" />
-        <h2 className="mt-4 line-clamp-2 break-words font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-none tracking-tight">
+        <Star kind={playerKind(s.players, speaker.id)} glyph="bolt" />
+        <h2 className="mt-4 line-clamp-2 break-words font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-none tracking-[-0.04em]">
           {speaker.name}
         </h2>
         <p className="mt-3 max-w-xs text-lg text-ink/75">
           You&apos;re up! Say as many answers as you can in{" "}
           <strong className="text-ink">{s.settings.seconds} seconds</strong>.
         </p>
-        <p className="mt-2 max-w-xs text-sm text-ink/60">
+        <p className="mt-2 max-w-xs text-sm text-ink/65">
           <strong className="text-ink">{judge.name}</strong> holds the phone and
           taps once for every good answer. No repeats, no waffling. Everyone
           else can call out answers that don&apos;t fit.
@@ -64,7 +65,7 @@ export function Handoff() {
           play("tap");
           s.startTurn();
         }}
-        className="btn tone-green min-h-14 w-full text-lg"
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         Reveal the category
       </button>
@@ -111,13 +112,13 @@ export function Live() {
       <div className={`flex items-center gap-3 ${urgent && running ? "animate-wobble" : ""}`}>
         <div
           role="timer"
-          className={`inline-flex items-baseline font-display text-4xl font-extrabold tabular-nums leading-none tracking-[0.06em] ${urgent ? "text-alert" : ""}`}
+          className={`inline-flex items-baseline font-display text-4xl font-semibold tabular-nums leading-none tracking-[0.06em] ${urgent ? "text-alert" : ""}`}
         >
           <span>{mm}</span>
           <span className="mx-1">:</span>
           <span>{ss}</span>
         </div>
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-black/5">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
           <div
             className="h-full rounded-full bg-[var(--tone-solid)]"
             style={{ width: `${(ms / total) * 100}%` }}
@@ -125,11 +126,11 @@ export function Live() {
         </div>
       </div>
 
-      <div className="inset-well relative grid h-52 shrink-0 place-items-center overflow-hidden px-4 pb-4 pt-9 text-center">
+      <div className="inset-well relative grid h-[clamp(9rem,23svh,13rem)] shrink-0 place-items-center overflow-hidden px-4 pb-4 pt-9 text-center">
         {running ? (
           <>
             {s.letter && (
-              <span className="absolute right-3 top-2.5 grid h-10 w-10 place-items-center rounded-xl border-2 border-[var(--tone-edge)] bg-[var(--tone-solid)] font-display text-2xl font-extrabold text-white">
+              <span className="absolute right-3 top-2.5 grid h-10 w-10 place-items-center rounded-xl bg-[var(--tone-solid)] font-display text-2xl font-semibold text-[var(--tone-on)]">
                 {s.letter}
               </span>
             )}
@@ -143,7 +144,7 @@ export function Live() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -14 }}
                 transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                className={`font-display ${fitPromptClass(s.topic ?? "")} font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]`}
+                className={`font-display ${fitPromptClass(s.topic ?? "")} font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]`}
               >
                 {s.topic}
               </motion.p>
@@ -151,8 +152,8 @@ export function Live() {
           </>
         ) : (
           <div>
-            <p className="font-display text-3xl font-extrabold text-ink/40">Paused</p>
-            <p className="mt-1 text-sm text-ink/50">The category is hidden until you resume.</p>
+            <p className="font-display text-3xl font-semibold text-ink/65">Paused</p>
+            <p className="mt-1 text-sm text-ink/65">The category is hidden until you resume.</p>
           </div>
         )}
       </div>
@@ -206,7 +207,7 @@ export function Live() {
             play("tap");
             s.endTurn();
           }}
-          className="self-center text-sm font-bold text-ink/55 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+          className="self-center text-sm font-bold text-ink/65 inline-flex min-h-11 items-center justify-center underline underline-offset-4"
         >
           Finish this turn early
         </button>
@@ -232,7 +233,8 @@ export function Result() {
   return (
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex w-full flex-col items-center">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+        <Star kind={playerKind(s.players, speaker.id)} pose={s.count > 0 ? "cheer" : "rest"} />
+        <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em]">
           {s.count === 0
             ? "Not this time"
             : s.count === 1
@@ -244,7 +246,7 @@ export function Result() {
           {s.letter ? ` starting with ${s.letter}` : ""}
         </p>
 
-        <p className="mt-5 text-sm text-ink/55">
+        <p className="mt-5 text-sm text-ink/65">
           Miscounted? Fix the tally before moving on.
         </p>
         <div className="mt-2 flex items-center gap-4">
@@ -257,7 +259,7 @@ export function Result() {
           >
             −
           </button>
-          <span className="w-16 font-display text-5xl font-extrabold tabular-nums">
+          <span className="w-16 font-display text-5xl font-semibold tabular-nums">
             {s.count}
           </span>
           <button
@@ -277,7 +279,7 @@ export function Result() {
           if (isLast) play("fanfare");
           s.nextTurn();
         }}
-        className="btn tone-green min-h-14 w-full text-lg"
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         {isLast ? "See the winner" : "Next player"}
       </button>

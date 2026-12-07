@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { isEliminated, playerScore, useMafia } from "@/store/mafiaStore";
 import EndGameButton from "../EndGameButton";
+import SoundIcon from "../play/SoundIcon";
 
 function stageLabel(phase: string, cycle: number) {
   if (phase === "pass" || phase === "reveal") return "Role deal";
@@ -43,9 +44,9 @@ export default function Scoreboard() {
           onClick={state.toggleMuted}
           aria-pressed={state.muted}
           aria-label={state.muted ? "Turn sound on" : "Mute sound"}
-          className="keycap tone-white h-9 px-3 text-xs"
+          className="keycap tone-white h-9 w-9 text-sm"
         >
-          {state.muted ? "Sound off" : "Sound on"}
+          <SoundIcon muted={state.muted} />
         </button>
         <button
           type="button"
@@ -81,7 +82,7 @@ export default function Scoreboard() {
                   >
                     −
                   </button>
-                  <span className="w-6 text-center font-display text-xl font-extrabold tabular-nums">
+                  <span className="w-6 text-center font-display text-xl font-semibold tabular-nums">
                     {playerScore(state, p.id)}
                   </span>
                   <button
@@ -96,7 +97,7 @@ export default function Scoreboard() {
               );
             })}
           </ol>
-          <p className="text-center text-xs text-ink/50">
+          <p className="text-center text-xs text-ink/65">
             Village +1 each when the town wins · Mafia +2 each when the Mafia
             wins.
           </p>

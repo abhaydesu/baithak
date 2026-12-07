@@ -16,7 +16,8 @@ import {
   useWeakest,
   weakestByStats,
 } from "@/store/weakestStore";
-import Character from "../Character";
+import { Face, Star } from "../play/Cast";
+import { playerKind } from "../play/kinds";
 
 function useSound() {
   const muted = useWeakest((s) => s.muted);
@@ -27,19 +28,19 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">{children}</p>
+    <p className="font-medium text-ink-soft">{children}</p>
   );
 }
 
 function QuestionCard({ question, answer }: { question: string; answer: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="inset-well grid h-40 shrink-0 place-items-center overflow-hidden px-4 py-4 text-center">
-        <p className={`font-display ${fitPromptClass(question)} font-extrabold leading-tight tracking-tight`}>
+      <div className="inset-well grid h-[clamp(8rem,17svh,10rem)] shrink-0 place-items-center overflow-hidden px-4 py-4 text-center">
+        <p className={`font-display ${fitPromptClass(question)} font-semibold leading-tight tracking-[-0.04em]`}>
           {question}
         </p>
       </div>
-      <p className="text-center text-sm text-ink/60">
+      <p className="text-center text-sm text-ink/65">
         Answer: <strong className="text-ink">{answer}</strong>
       </p>
     </div>
@@ -55,8 +56,8 @@ export function Intro() {
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
         <Eyebrow>Round {s.round + 1}</Eyebrow>
-        <Character kind="paan" tone="blue" className="mt-4 h-32 w-28 animate-bob" />
-        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight">
+        <Star kind={playerKind(s.players, answeringId(s))} glyph="chain" />
+        <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.04em]">
           {s.alive.length} players left
         </h2>
         <p className="mt-3 max-w-xs text-ink/70">
@@ -67,7 +68,7 @@ export function Intro() {
           </strong>
           . Build a chain of right answers and bank it before someone slips.
         </p>
-        <p className="mt-2 max-w-xs text-sm text-ink/55">
+        <p className="mt-2 max-w-xs text-sm text-ink/65">
           The quizmaster holds the phone, reads each question out loud and taps
           Right or Wrong.
         </p>
@@ -79,7 +80,7 @@ export function Intro() {
           play("tap");
           s.startRound();
         }}
-        className="btn tone-blue min-h-14 w-full text-lg"
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         Start the clock
       </button>
@@ -109,11 +110,11 @@ export function RoundScreen() {
       <div className="flex items-center gap-3">
         <div
           role="timer"
-          className={`font-display text-4xl font-extrabold tabular-nums leading-none ${urgent ? "text-alert" : ""}`}
+          className={`font-display text-4xl font-semibold tabular-nums leading-none ${urgent ? "text-alert" : ""}`}
         >
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
         </div>
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-black/5">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
           <div
             className="h-full rounded-full bg-[var(--tone-solid)]"
             style={{ width: `${(ms / total) * 100}%` }}
@@ -122,7 +123,8 @@ export function RoundScreen() {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <h2 className="min-w-0 truncate font-display text-3xl font-extrabold tracking-tight">
+        <Face kind={playerKind(s.players, answeringId(s))} />
+        <h2 className="min-w-0 flex-1 truncate font-display text-3xl font-semibold tracking-[-0.04em]">
           {who}
         </h2>
         <span className="chip tone-white shrink-0 px-3 py-1 text-sm">
@@ -133,8 +135,8 @@ export function RoundScreen() {
       {running && s.question ? (
         <QuestionCard question={s.question.q} answer={s.question.a} />
       ) : (
-        <div className="inset-well grid h-40 shrink-0 place-items-center text-center">
-          <p className="font-display text-3xl font-extrabold text-ink/40">Paused</p>
+        <div className="inset-well grid h-[clamp(8rem,17svh,10rem)] shrink-0 place-items-center text-center">
+          <p className="font-display text-3xl font-semibold text-ink/65">Paused</p>
         </div>
       )}
 
@@ -143,17 +145,17 @@ export function RoundScreen() {
           {LADDER.map((v, i) => (
             <li
               key={i}
-              className={`grid h-9 flex-1 place-items-center rounded-lg border-2 font-display text-sm font-extrabold ${
+              className={`grid h-9 flex-1 place-items-center rounded-lg font-display text-sm font-semibold ${
                 i < s.chain
-                  ? "border-[#178443] bg-[#25b35f] text-white"
-                  : "border-line bg-surface text-ink/40"
+                  ? "bg-[#1fb57a] text-[#1c1917]"
+                  : "bg-ink/10 text-ink/65"
               }`}
             >
               {v}
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-center text-sm text-ink/60">
+        <p className="mt-2 text-center text-sm text-ink/65">
           In the chain: <strong className="text-ink">{potOf(s.chain)}</strong>
           {" · "}next right answer is worth {nextValue(s.chain)}
         </p>
@@ -217,7 +219,7 @@ export function RoundOver() {
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div>
         <Eyebrow>Time! Round {s.round} over</Eyebrow>
-        <h2 className="mt-2 font-display text-4xl font-extrabold tracking-tight">
+        <h2 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em]">
           {s.roundBank} banked
         </h2>
       </div>
@@ -226,19 +228,20 @@ export function RoundOver() {
           const t = s.tally[id] ?? { correct: 0, wrong: 0 };
           return (
             <li key={id} className="brick brick-flat tone-white flex items-center gap-3 px-3 py-2">
+              <Face kind={playerKind(s.players, id)} className="play-face-sm" />
               <span className="min-w-0 flex-1 truncate font-bold">{nameOf(s, id)}</span>
-              <span className="text-sm text-ink/60">
+              <span className="text-sm text-ink/65">
                 {t.correct} right · {t.wrong} wrong
               </span>
             </li>
           );
         })}
       </ul>
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/65">
         The numbers say <strong className="text-ink">{nameOf(s, weakest)}</strong> had
         the toughest round. But you decide.
       </p>
-      <button type="button" onClick={s.toVote} className="btn tone-red mt-auto min-h-14 w-full text-lg">
+      <button type="button" onClick={s.toVote} className="btn tone-game mt-auto min-h-14 w-full text-lg">
         Time to vote
       </button>
     </div>
@@ -253,10 +256,10 @@ export function Vote() {
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div>
         <Eyebrow>The vote</Eyebrow>
-        <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight">
+        <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.04em]">
           Who is the weakest link?
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-ink/60">
+        <p className="mx-auto mt-2 max-w-sm text-sm text-ink/65">
           Count down from three and everyone points at one player. Tap whoever
           got the most votes. In a tie, the strongest link decides.
         </p>
@@ -272,6 +275,7 @@ export function Vote() {
             }}
             className="btn tone-white min-h-14"
           >
+            <Face kind={playerKind(s.players, id)} className="play-face-sm" />
             <span className="truncate">{nameOf(s, id)}</span>
           </button>
         ))}
@@ -297,15 +301,16 @@ export function Final() {
           {ids.map((id, i) => (
             <div
               key={id}
-              className={`brick brick-flat ${i === slot ? "tone-blue" : "tone-white opacity-70"} px-3 py-2`}
+              className={`flex flex-col items-center rounded-3xl px-3 py-2 ${i === slot ? "bg-[var(--card)]" : "opacity-60"}`}
             >
-              <p className="truncate text-sm font-bold">{nameOf(s, id)}</p>
-              <p className="font-display text-3xl font-extrabold tabular-nums">{scores[i]}</p>
+              <Face kind={playerKind(s.players, id)} />
+              <p className="max-w-full truncate text-sm font-bold">{nameOf(s, id)}</p>
+              <p className="font-display text-3xl font-semibold tabular-nums">{scores[i]}</p>
             </div>
           ))}
         </div>
       </div>
-      <h2 className="font-display text-2xl font-extrabold tracking-tight">{who}</h2>
+      <h2 className="sr-only">{who}</h2>
       <QuestionCard question={s.question.q} answer={s.question.a} />
       <div className="mt-auto grid grid-cols-2 gap-3">
         <button

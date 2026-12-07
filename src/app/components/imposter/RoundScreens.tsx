@@ -16,7 +16,8 @@ import {
   useImposter,
   type Card,
 } from "@/store/imposterStore";
-import Character from "../Character";
+import { Face, Holder, Star, Winners } from "../play/Cast";
+import { playerKind } from "../play/kinds";
 
 function useSound() {
   const muted = useImposter((s) => s.muted);
@@ -27,7 +28,7 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">
+    <p className="font-medium text-ink-soft">
       {children}
     </p>
   );
@@ -60,7 +61,7 @@ export function Pass() {
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex w-full flex-col items-center">
         <Eyebrow>
-          Round {s.round.number} · card {index + 1} of {s.players.length}
+          Card {index + 1} of {s.players.length}
         </Eyebrow>
         {index === 0 && (
           <div className="mt-3 w-full">
@@ -68,13 +69,14 @@ export function Pass() {
           </div>
         )}
         <p className="mt-4 text-lg text-ink/65">Pass the phone to</p>
-        <h2 className="font-display text-[clamp(2.2rem,10vw,3.4rem)] font-extrabold leading-none tracking-tight [overflow-wrap:anywhere]">
+        <h2 className="font-display text-[clamp(2.2rem,10vw,3.4rem)] font-semibold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]">
           {holder.name}
         </h2>
-        <p className="mt-3 max-w-xs text-sm text-ink/55">
+        <p className="mt-3 max-w-xs text-sm text-ink/65">
           Only {holder.name} looks at the next screen. Everyone else, eyes off.
         </p>
       </div>
+      <Holder kind={playerKind(s.players, holder.id)} />
       <button
         type="button"
         onClick={() => {
@@ -82,7 +84,7 @@ export function Pass() {
           play("tap");
           s.showCard();
         }}
-        className="btn tone-green min-h-14 w-full text-lg"
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         I&apos;m {holder.name}, show my card
       </button>
@@ -104,10 +106,10 @@ function CardFace({ card, categoryId }: { card: Card; categoryId: string }) {
   if (card.kind === "imposter") {
     return (
       <>
-        <p className="text-sm font-semibold text-ink-soft">
+        <p className="font-medium text-ink-soft">
           You are the
         </p>
-        <p className="mt-1 font-display text-[clamp(2.6rem,13vw,4.5rem)] font-extrabold leading-none tracking-tight text-danger">
+        <p className="mt-1 font-display text-[clamp(2.6rem,13vw,4.5rem)] font-semibold leading-none tracking-[-0.04em] text-danger">
           Imposter
         </p>
         {card.hint ? (
@@ -115,9 +117,9 @@ function CardFace({ card, categoryId }: { card: Card; categoryId: string }) {
             Hint: <strong>{card.hint}</strong>
           </p>
         ) : (
-          <p className="mt-5 text-ink/60">No hint. Good luck.</p>
+          <p className="mt-5 text-ink/65">No hint. Good luck.</p>
         )}
-        <p className="mt-3 max-w-xs text-sm text-ink/55">
+        <p className="mt-3 max-w-xs text-sm text-ink/65">
           Blend in. Listen to the clues, fake yours, and try to work out the
           word.
         </p>
@@ -127,20 +129,20 @@ function CardFace({ card, categoryId }: { card: Card; categoryId: string }) {
 
   return (
     <>
-      <p className="text-sm font-semibold text-ink-soft">
+      <p className="font-medium text-ink-soft">
         The secret word is
       </p>
       <p
-        className={`mt-2 break-words font-display ${wordSize(card.word)} font-extrabold leading-[1.02] tracking-tight [overflow-wrap:anywhere]`}
+        className={`mt-2 break-words font-display ${wordSize(card.word)} font-semibold leading-[1.02] tracking-[-0.04em] [overflow-wrap:anywhere]`}
       >
         {card.word}
       </p>
       {mode === "classic" && category && (
-        <p className="mt-5 text-ink/60">
+        <p className="mt-5 text-ink/65">
           {category.emoji} {category.label}
         </p>
       )}
-      <p className="mt-3 max-w-xs text-sm text-ink/55">
+      <p className="mt-3 max-w-xs text-sm text-ink/65">
         {mode === "classic"
           ? "Give clues that prove you know it, without handing it to the imposter."
           : "Someone has a different word. Careful, it might be you."}
@@ -159,12 +161,12 @@ export function Reveal() {
 
   return (
     <div className="flex min-h-[26rem] flex-col gap-6">
-      <Eyebrow>{holder.name} only 🤫</Eyebrow>
+      <Eyebrow>{holder.name} only</Eyebrow>
       <motion.div
         initial={{ rotateY: 90, opacity: 0 }}
         animate={{ rotateY: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 22 }}
-        className="inset-well flex h-[22rem] shrink-0 flex-col items-center justify-center overflow-hidden px-4 py-6 text-center"
+        className="inset-well flex min-h-[18rem] flex-1 flex-col items-center justify-center overflow-hidden px-4 py-6 text-center"
       >
         {card && <CardFace card={card} categoryId={s.round.word.categoryId} />}
       </motion.div>
@@ -213,15 +215,15 @@ function ClueClock() {
     <div className="inset-well px-4 pb-4 pt-3 text-center">
       <div
         role="timer"
-        className={`inline-flex items-baseline justify-center font-display text-6xl font-extrabold tabular-nums tracking-[0.06em] ${seconds <= 10 && running ? "text-alert" : ""}`}
+        className={`inline-flex items-baseline justify-center font-display text-6xl font-semibold tabular-nums tracking-[0.06em] ${seconds <= 10 && running ? "text-alert" : ""}`}
       >
         <span>{mm}</span>
         <span className="mx-1.5">:</span>
         <span>{ss}</span>
       </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full bg-black/5">
+      <div className="mt-3 h-3 overflow-hidden rounded-full bg-ink/10">
         <div
-          className="h-full rounded-full bg-[#25b35f]"
+          className="h-full rounded-full bg-[var(--tone-solid)]"
           style={{ width: `${(ms / total) * 100}%` }}
         />
       </div>
@@ -296,7 +298,7 @@ export function Discuss() {
     <div className="flex min-h-[26rem] flex-col gap-5">
       <div className="text-center">
         <Eyebrow>Clue time</Eyebrow>
-        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-semibold leading-tight tracking-[-0.04em]">
           {starter} goes first
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-ink/65">
@@ -306,7 +308,13 @@ export function Discuss() {
         </p>
       </div>
 
-      {s.settings.discussSeconds > 0 && <ClueClock />}
+      {s.settings.discussSeconds > 0 ? (
+        <ClueClock />
+      ) : (
+        <div className="play-filler">
+          <Star kind={playerKind(s.players, s.round.starterId)} />
+        </div>
+      )}
 
       <div className="mt-auto flex flex-col gap-3">
         <button
@@ -315,7 +323,7 @@ export function Discuss() {
             play("tap");
             s.goToVote();
           }}
-          className="btn tone-red min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Time to vote
         </button>
@@ -344,7 +352,7 @@ export function Vote() {
             ? `${remaining} more to find`
             : "Point on three"}
         </Eyebrow>
-        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-semibold leading-tight tracking-[-0.04em]">
           Who&apos;s the imposter?
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-ink/65">
@@ -371,6 +379,7 @@ export function Vote() {
               }}
               className="keycap tone-white h-14 px-2 font-display text-base disabled:line-through disabled:opacity-40"
             >
+              <Face kind={playerKind(s.players, p.id)} className="play-face-sm" />
               <span className="truncate">{p.name}</span>
             </button>
           );
@@ -387,7 +396,7 @@ export function Vote() {
             play(hit ? "ding" : "buzzer");
             s.vote(picked);
           }}
-          className="btn tone-red min-h-14 w-full text-lg disabled:opacity-50"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           {picked ? `Vote out ${playerName(s, picked)}` : "Tap a player"}
         </button>
@@ -430,7 +439,7 @@ export function Verdict() {
   let cta: string;
   if (round.troll) {
     headline = `${name} was an imposter…`;
-    body = "…and so was everyone else. Troll round! 😈";
+    body = "…and so was everyone else. Troll round!";
     cta = "See what happened";
   } else if (hit) {
     headline = `${name} was the imposter!`;
@@ -454,16 +463,12 @@ export function Verdict() {
   return (
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
-        <Character
-          kind={hit ? "fibber" : "hotseat"}
-          tone={hit ? "red" : "white"}
-          className="h-32 w-28 animate-bob"
-        />
+        <Star kind={playerKind(s.players, votedId)} glyph={hit ? "card" : undefined} pose={hit ? "cheer" : "rest"} />
         <motion.h2
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 16 }}
-          className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]"
+          className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]"
         >
           {headline}
         </motion.h2>
@@ -475,7 +480,7 @@ export function Verdict() {
           play("tap");
           s.continueVoting();
         }}
-        className={`btn ${hit && !round.troll ? "tone-green" : "tone-red"} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         {cta}
       </button>
@@ -496,7 +501,7 @@ export function Guess() {
     <div className="flex min-h-[26rem] flex-col gap-6 text-center">
       <div>
         <Eyebrow>Last chance</Eyebrow>
-        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-2 font-display text-[clamp(1.9rem,8vw,2.6rem)] font-semibold leading-tight tracking-[-0.04em]">
           {names.join(" & ")}, what was the word?
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-ink/65">
@@ -505,10 +510,10 @@ export function Guess() {
         </p>
       </div>
 
-      <div className="inset-well grid h-56 shrink-0 place-items-center overflow-hidden px-4 py-8">
+      <div className="inset-well grid h-[clamp(9rem,24svh,14rem)] shrink-0 place-items-center overflow-hidden px-4 py-8">
         {shown ? (
           <p
-            className={`font-display ${wordSize(s.round.word.word)} font-extrabold leading-[1.02] tracking-tight [overflow-wrap:anywhere]`}
+            className={`font-display ${wordSize(s.round.word.word)} font-semibold leading-[1.02] tracking-[-0.04em] [overflow-wrap:anywhere]`}
           >
             {s.round.word.word}
           </p>
@@ -590,7 +595,8 @@ export function RoundOver() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
-        <h2 className="font-display text-4xl font-extrabold tracking-tight">
+        <Winners kinds={(winners.length ? winners : round.imposterIds).map((id) => playerKind(s.players, id))} />
+        <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em]">
           {copy.title}
         </h2>
         <p className="mt-1 text-ink/65">{summary}</p>
@@ -598,25 +604,25 @@ export function RoundOver() {
 
       <dl className="inset-well grid gap-3 px-4 py-4 text-left">
         <div>
-          <dt className="text-sm font-semibold text-ink-soft">
+          <dt className="font-medium text-ink-soft">
             The word
           </dt>
-          <dd className="font-display text-2xl font-extrabold">
+          <dd className="font-display text-2xl font-semibold">
             {round.word.word}
-            <span className="block text-sm font-semibold text-ink/50">
+            <span className="block text-sm font-semibold text-ink/65">
               {category?.emoji} {category?.label}
             </span>
           </dd>
         </div>
         {!round.troll && (
           <div>
-            <dt className="text-sm font-semibold text-ink-soft">
+            <dt className="font-medium text-ink-soft">
               {imposterNames.length > 1 ? "The imposters" : "The imposter"}
             </dt>
-            <dd className="font-display text-xl font-extrabold">
+            <dd className="font-display text-xl font-semibold">
               {imposterNames.join(", ")}
               {s.settings.mode === "undercover" && (
-                <span className="block text-sm font-semibold text-ink/55">
+                <span className="block text-sm font-semibold text-ink/65">
                   {round.imposterIds
                     .map((id) => {
                       const c = round.cards[id];
@@ -630,7 +636,7 @@ export function RoundOver() {
         )}
         {winners.length > 0 && (
           <div>
-            <dt className="text-sm font-semibold text-ink-soft">
+            <dt className="font-medium text-ink-soft">
               Points
             </dt>
             <dd className="text-sm font-semibold">
@@ -647,7 +653,7 @@ export function RoundOver() {
             play("tap");
             s.nextRound();
           }}
-          className="btn tone-green min-h-14 w-full text-lg"
+          className="btn tone-game min-h-14 w-full text-lg"
         >
           Next round
         </button>

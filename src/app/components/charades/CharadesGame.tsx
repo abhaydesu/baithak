@@ -2,7 +2,7 @@
 
 import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { currentTeam, useCharades } from "@/store/charadesStore";
-import Studs from "../Studs";
+import Stage from "../play/Stage";
 import GameOver from "./GameOver";
 import Scoreboard from "./Scoreboard";
 import Setup from "./Setup";
@@ -18,28 +18,19 @@ export default function CharadesGame() {
   const { hydrated, inGame } = useGameLifecycle("charades", useCharades, phase);
 
   if (!hydrated) {
-    return (
-      <div className="brick tone-white mt-3 grid min-h-[28rem] place-items-center p-6">
-        <Studs count={3} />
-        <p className="font-display text-lg font-bold text-ink/40">Getting the props ready…</p>
-      </div>
-    );
+    return <Stage slug="charades" loading="Getting the props ready…" />;
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="play-game">
       {inGame && <Scoreboard />}
-      <div
-        className={`brick tone-${tone} mt-3 min-h-[28rem] p-5 transition-colors sm:p-7`}
-        aria-live="polite"
-      >
-        <Studs count={3} />
+      <Stage slug="charades" phase={phase} tone={tone}>
         {phase === "setup" && <Setup />}
         {phase === "handoff" && <Handoff />}
         {phase === "acting" && <Acting />}
         {phase === "result" && <Result />}
         {phase === "gameover" && <GameOver />}
-      </div>
+      </Stage>
     </div>
   );
 }

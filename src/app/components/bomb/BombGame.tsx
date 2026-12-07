@@ -2,7 +2,7 @@
 
 import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { useBomb } from "@/store/bombStore";
-import Studs from "../Studs";
+import Stage from "../play/Stage";
 import GameOver from "./GameOver";
 import { Boom, Live, Ready } from "./Screens";
 import Scoreboard from "./Scoreboard";
@@ -13,33 +13,22 @@ export default function BombGame() {
   const { hydrated, inGame } = useGameLifecycle("pass-the-bomb", useBomb, phase);
 
   if (!hydrated) {
-    return (
-      <div className="brick tone-white mt-3 grid min-h-[28rem] place-items-center p-6">
-        <Studs count={3} />
-        <p className="font-display text-lg font-bold text-ink/40">
-          Finding the bomb…
-        </p>
-      </div>
-    );
+    return <Stage slug="pass-the-bomb" loading="Finding the bomb…" />;
   }
 
   const tone =
-    phase === "live" ? "red" : phase === "ready" ? "yellow" : "white";
+    phase === "ready" ? "yellow" : "red";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="play-game">
       {inGame && <Scoreboard />}
-      <div
-        className={`brick tone-${tone} mt-3 min-h-[28rem] p-5 transition-colors sm:p-7`}
-        aria-live="polite"
-      >
-        <Studs count={3} />
+      <Stage slug="pass-the-bomb" phase={phase} tone={tone}>
         {phase === "setup" && <Setup />}
         {phase === "ready" && <Ready />}
         {phase === "live" && <Live />}
         {phase === "boom" && <Boom />}
         {phase === "gameover" && <GameOver />}
-      </div>
+      </Stage>
     </div>
   );
 }

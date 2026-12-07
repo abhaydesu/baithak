@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { fitPromptClass, fitWordClass } from "./fitText";
-import { BAYER, rng } from "./pixel";
 import { STORAGE_KEYS } from "./storageKeys";
 import { artFor, GAME_ART } from "./gameArt";
 import { allGames, onScreenGames } from "./games";
@@ -16,18 +15,6 @@ describe("fitText", () => {
     expect(new Set(sizes).size).toBe(5);
     const prompts = ["a", "a".repeat(40), "a".repeat(70), "a".repeat(120)].map(fitPromptClass);
     expect(new Set(prompts).size).toBe(4);
-  });
-});
-
-describe("pixel", () => {
-  it("has a normalised Bayer matrix", () => {
-    expect(BAYER.flat().every((v) => v > 0 && v < 1)).toBe(true);
-  });
-  it("rng is deterministic and in range", () => {
-    const a = rng(7), b = rng(7);
-    const xs = Array.from({ length: 20 }, a);
-    expect(xs).toEqual(Array.from({ length: 20 }, b));
-    expect(xs.every((v) => v >= 0 && v < 1)).toBe(true);
   });
 });
 

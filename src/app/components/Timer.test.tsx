@@ -45,7 +45,7 @@ describe("Timer", () => {
 
     expectRemainingTime("Time is up");
     expect(screen.getByRole("timer")).toHaveAttribute("aria-live", "assertive");
-    expect(container.querySelector<HTMLElement>(".mt-3 > div")?.style.width).toBe("0%");
+    expect(container.querySelector("[data-progress]")).toHaveAttribute("data-progress", "0");
   });
 
   it("selects a preset and resets the displayed duration", async () => {

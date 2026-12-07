@@ -9,6 +9,9 @@ import {
   useCategories,
 } from "@/store/categoriesStore";
 import EndGameButton from "../EndGameButton";
+import { Face } from "../play/Cast";
+import { seatKind } from "../play/kinds";
+import SoundIcon from "../play/SoundIcon";
 
 export default function Scoreboard() {
   const state = useCategories();
@@ -30,7 +33,7 @@ export default function Scoreboard() {
           aria-label={state.muted ? "Turn sound on" : "Mute sound"}
           className="keycap tone-white h-9 w-9 text-sm"
         >
-          {state.muted ? "🔇" : "🔊"}
+          <SoundIcon muted={state.muted} />
         </button>
         <button
           type="button"
@@ -44,16 +47,17 @@ export default function Scoreboard() {
       </div>
 
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {state.players.map((p) => {
+        {state.players.map((p, i) => {
           const active = p.id === speaker.id;
           return (
             <li
               key={p.id}
               aria-current={active ? "true" : undefined}
-              className={`brick brick-flat ${active ? "tone-green" : "tone-white"} flex items-center gap-2 px-2.5 py-2 ${
+              className={`brick brick-flat ${active ? "tone-pink" : "tone-white"} flex items-center gap-2 px-2.5 py-2 ${
                 active ? "" : "opacity-70"
               }`}
             >
+              {!editing && <Face kind={seatKind(i)} className="play-face-sm" />}
               <span className="min-w-0 flex-1 truncate text-sm font-bold">
                 {p.name}
               </span>
@@ -67,7 +71,7 @@ export default function Scoreboard() {
                   −
                 </button>
               )}
-              <span className="min-w-6 text-center font-display text-xl font-extrabold tabular-nums">
+              <span className="min-w-6 text-center font-display text-xl font-semibold tabular-nums">
                 {playerScore(state, p.id)}
                 {active && pending > 0 && (
                   <span className="ml-0.5 text-xs text-success">+{pending}</span>

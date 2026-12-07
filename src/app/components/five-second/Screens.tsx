@@ -13,7 +13,8 @@ import {
   otherTeam,
   useFiveSecond,
 } from "@/store/fiveSecondStore";
-import Character from "../Character";
+import { Star } from "../play/Cast";
+import { toneKind } from "../play/kinds";
 
 function useSound() {
   const muted = useFiveSecond((s) => s.muted);
@@ -24,7 +25,7 @@ function useSound() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold text-ink-soft">
+    <p className="font-medium text-ink-soft">
       {children}
     </p>
   );
@@ -42,8 +43,8 @@ export function Handoff() {
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
         <Eyebrow>Round {Math.floor(s.turn / 2) + 1}</Eyebrow>
-        <Character kind="jamun" tone={team.tone} className="mt-4 h-32 w-28 animate-bob" />
-        <h2 className="mt-4 line-clamp-2 break-words font-display text-[clamp(2rem,9vw,3rem)] font-extrabold leading-none tracking-tight">
+        <Star kind={toneKind(team.tone)} glyph="stopwatch" />
+        <h2 className="mt-4 line-clamp-2 break-words font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-none tracking-[-0.04em]">
           {team.name}
         </h2>
         <p className="mt-3 max-w-xs text-lg text-ink/75">
@@ -57,7 +58,7 @@ export function Handoff() {
           Name <strong className="text-ink">three</strong> in{" "}
           <strong className="text-ink">{s.settings.seconds} seconds</strong>.
         </p>
-        <p className="mt-2 max-w-xs text-sm text-ink/60">
+        <p className="mt-2 max-w-xs text-sm text-ink/65">
           {judge ? (
             <>
               <strong className="text-ink">{judge}</strong> ({other.name}) holds
@@ -76,7 +77,7 @@ export function Handoff() {
           play("tap");
           s.startTurn();
         }}
-        className={`btn tone-${team.tone} min-h-14 w-full text-lg`}
+        className="btn tone-game min-h-14 w-full text-lg"
       >
         Show the category
       </button>
@@ -123,7 +124,7 @@ export function Live() {
         </button>
       </div>
 
-      <div className="inset-well grid h-52 shrink-0 place-items-center overflow-hidden px-4 py-6 text-center">
+      <div className="inset-well grid h-[clamp(9rem,23svh,13rem)] shrink-0 place-items-center overflow-hidden px-4 py-6 text-center">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.p
             key={s.topic}
@@ -131,7 +132,7 @@ export function Live() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className={`font-display ${fitPromptClass(s.topic ?? "")} font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]`}
+            className={`font-display ${fitPromptClass(s.topic ?? "")} font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]`}
           >
             {s.topic}
           </motion.p>
@@ -141,13 +142,13 @@ export function Live() {
       <div className="text-center">
         <div
           role="timer"
-          className={`font-display text-[clamp(6rem,36vw,10rem)] font-extrabold leading-none tabular-nums ${
+          className={`font-display text-[clamp(6rem,36vw,10rem)] font-semibold leading-none tabular-nums ${
             seconds <= 2 ? "text-alert" : ""
           }`}
         >
           {seconds}
         </div>
-        <div className="mx-auto mt-3 h-3 max-w-xs overflow-hidden rounded-full bg-black/5">
+        <div className="mx-auto mt-3 h-3 max-w-xs overflow-hidden rounded-full bg-ink/10">
           <div
             className="h-full rounded-full bg-[var(--tone-solid)]"
             style={{ width: `${(ms / total) * 100}%` }}
@@ -168,15 +169,18 @@ export function Judge() {
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
         <Eyebrow>Time! Judge the answers</Eyebrow>
-        <h2 className="mt-3 line-clamp-3 font-display text-2xl font-extrabold leading-tight tracking-tight">
+        <h2 className="mt-3 line-clamp-3 font-display text-2xl font-semibold leading-tight tracking-[-0.04em]">
           {s.topic}
         </h2>
-        <p className="mt-2 max-w-sm text-sm text-ink/60">
+        <p className="mt-2 max-w-sm text-sm text-ink/65">
           Did {currentSpeaker(s) ?? team.name} give three valid, different
           answers in time? No repeats, no “umm”.
         </p>
       </div>
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="play-filler">
+        <Star kind={toneKind(team.tone)} pose="rest" small />
+      </div>
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={() => {
@@ -207,7 +211,7 @@ export function Judge() {
         >
           Missed, no points
         </button>
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-ink/65">
           To steal, the other team gets one go at three different answers.
         </p>
       </div>

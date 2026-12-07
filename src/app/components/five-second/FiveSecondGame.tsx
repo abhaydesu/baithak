@@ -2,7 +2,7 @@
 
 import { useGameLifecycle } from "@/lib/useGameLifecycle";
 import { currentTeam, useFiveSecond } from "@/store/fiveSecondStore";
-import Studs from "../Studs";
+import Stage from "../play/Stage";
 import GameOver from "./GameOver";
 import Scoreboard from "./Scoreboard";
 import { Handoff, Judge, Live } from "./Screens";
@@ -16,30 +16,19 @@ export default function FiveSecondGame() {
   const { hydrated, inGame } = useGameLifecycle("five-second-challenge", useFiveSecond, phase);
 
   if (!hydrated) {
-    return (
-      <div className="brick tone-white mt-3 grid min-h-[28rem] place-items-center p-6">
-        <Studs count={3} />
-        <p className="font-display text-lg font-bold text-ink/40">
-          Starting the clock…
-        </p>
-      </div>
-    );
+    return <Stage slug="five-second-challenge" loading="Starting the clock…" />;
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="play-game">
       {inGame && <Scoreboard />}
-      <div
-        className={`brick tone-${tone} mt-3 min-h-[28rem] p-5 transition-colors sm:p-7`}
-        aria-live="polite"
-      >
-        <Studs count={3} />
+      <Stage slug="five-second-challenge" phase={phase} tone={tone}>
         {phase === "setup" && <Setup />}
         {phase === "handoff" && <Handoff />}
         {phase === "live" && <Live />}
         {phase === "judge" && <Judge />}
         {phase === "gameover" && <GameOver />}
-      </div>
+      </Stage>
     </div>
   );
 }

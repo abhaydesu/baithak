@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Kalam, Poppins } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
 import { SITE } from "@/lib/site";
 import Analytics from "./components/Analytics";
@@ -7,24 +7,18 @@ import Footer from "./components/Footer";
 import NavDock from "./components/NavDock";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+/* Headings & wordmark: modern, warm geometric sans */
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
-const kalam = Kalam({
-  variable: "--font-kalam",
+/* Body & UI: razor-sharp neutral sans */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["700"],
-  display: "swap",
-});
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -68,8 +62,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#1d1814" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#100f0e" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -82,13 +76,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // Font variables go on <html> so the theme tokens on :root can see them.
-    <html lang={SITE.language} suppressHydrationWarning className={`${bricolage.variable} ${poppins.variable} ${kalam.variable}`}>
+    <html
+      lang={SITE.language}
+      suppressHydrationWarning
+      className={`${jakarta.variable} ${inter.variable}`}
+    >
       <head>
-        {/* Apply a saved theme before first paint, so dark mode never flashes light. */}
+        {/* Apply a saved theme before first paint, so dark mode never flashes light.
+            The theme-color tag is the one ThemeToggle.tsx updates. Its value is in
+            capitals so React doesn't take it for one of the viewport's own tags. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("baithak-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.remove()});var m=document.createElement("meta");m.name="theme-color";m.content=t==="dark"?"#1d1814":"#faf8f4";document.head.appendChild(m)})}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("baithak-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var m=document.createElement("meta");m.name="theme-color";m.dataset.themeChoice="";m.content=t==="dark"?"#100F0E":"#FBFAF8";document.head.prepend(m)}}catch(e){}`,
           }}
         />
       </head>
