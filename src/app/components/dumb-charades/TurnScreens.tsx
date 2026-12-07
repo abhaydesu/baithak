@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 import { categoryMeta, type CharadesCard } from "@/lib/charades/words";
 import { fitWordClass } from "@/lib/fitText";
@@ -125,7 +125,7 @@ function WordOption({ card, onPick }: { card: CharadesCard; onPick: () => void }
   const dots = { easy: 1, medium: 2, hard: 3, custom: 0 }[card.level];
 
   return (
-    <motion.button
+    <m.button
       variants={handCardVariants}
       type="button"
       onClick={onPick}
@@ -147,7 +147,7 @@ function WordOption({ card, onPick }: { card: CharadesCard; onPick: () => void }
         </span>
       </span>
       <span className={`btn btn-sm tone-${meta.tone} pointer-events-none shrink-0`}>Give this</span>
-    </motion.button>
+    </m.button>
   );
 }
 
@@ -312,14 +312,14 @@ export function Ready() {
       </div>
 
       <div className="inset-well grid min-h-60 flex-1 place-items-center overflow-hidden px-4 py-8 text-center">
-        <motion.p
+        <m.p
           initial={{ scale: 0.8, rotate: -4, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 16 }}
           className={`break-words font-display ${fitWordClass(s.word.word)} font-semibold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]`}
         >
           {s.word.word}
-        </motion.p>
+        </m.p>
       </div>
 
       <SignalsSheet />
@@ -403,13 +403,13 @@ export function Acting() {
       </div>
 
       {showNudge && (
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           className="inset-well px-3 py-2 text-center text-sm font-semibold"
         >
           It&apos;s been {s.settings.nudgeMinutes} minutes. Keep going, or give up?
-        </motion.p>
+        </m.p>
       )}
 
       <div className="play-filler">

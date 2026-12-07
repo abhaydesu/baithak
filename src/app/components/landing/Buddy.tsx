@@ -22,6 +22,62 @@ export function PhoneShape() {
   );
 }
 
+/* Shared pointer tracker for all visible `watch` buddies: one listener, one
+   IntersectionObserver, and batched DOM reads before writes per frame so we
+   never trigger layout thrashing or track off-screen buddies. */
+const watchers = new Set<HTMLElement>();
+const visibleWatchers = new Set<HTMLElement>();
+let sharedIo: IntersectionObserver | null = null;
+let sharedFrame = 0;
+let pointerX = 0;
+let pointerY = 0;
+
+function flushWatchers() {
+  sharedFrame = 0;
+  if (visibleWatchers.size === 0) return;
+  lookAllAt(visibleWatchers, pointerX, pointerY);
+}
+
+function onSharedPointerMove(e: PointerEvent) {
+  if (visibleWatchers.size === 0) return;
+  pointerX = e.clientX;
+  pointerY = e.clientY;
+  if (!sharedFrame) sharedFrame = requestAnimationFrame(flushWatchers);
+}
+
+function subscribeWatcher(el: HTMLElement) {
+  if (watchers.size === 0) {
+    window.addEventListener("pointermove", onSharedPointerMove, { passive: true });
+    if (typeof IntersectionObserver !== "undefined") {
+      sharedIo = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          const target = entry.target as HTMLElement;
+          if (entry.isIntersecting) visibleWatchers.add(target);
+          else visibleWatchers.delete(target);
+        }
+      });
+    }
+  }
+  watchers.add(el);
+  visibleWatchers.add(el);
+  sharedIo?.observe(el);
+
+  return () => {
+    watchers.delete(el);
+    visibleWatchers.delete(el);
+    sharedIo?.unobserve(el);
+    if (watchers.size === 0) {
+      window.removeEventListener("pointermove", onSharedPointerMove);
+      if (sharedFrame) {
+        cancelAnimationFrame(sharedFrame);
+        sharedFrame = 0;
+      }
+      sharedIo?.disconnect();
+      sharedIo = null;
+    }
+  };
+}
+
 /**
  * One of the regulars. Their eyes follow the pointer (`watch`), they blink,
  * and their arms go up with `pose`. With `phone`, that hand can hold the
@@ -56,23 +112,7 @@ export default function Buddy({
     const el = ref.current;
     if (!watch || !el || !window.matchMedia("(pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    let x = 0;
-    let y = 0;
-    const update = () => {
-      frame = 0;
-      lookAt(el, x, y);
-    };
-    const onMove = (e: PointerEvent) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(frame);
-    };
+    return subscribeWatcher(el);
   }, [watch]);
 
   const arm = (side: "left" | "right") => {
@@ -119,6 +159,17 @@ export default function Buddy({
 /** Turn a buddy's eyes toward a point on the screen. */
 export function lookAt(el: HTMLElement, x: number, y: number) {
   const r = el.getBoundingClientRect();
+  applyLook(el, r, x, y);
+}
+
+/** Batch layout reads before style writes when turning multiple buddies' eyes. */
+export function lookAllAt(els: Iterable<HTMLElement>, x: number, y: number) {
+  const reads: [HTMLElement, DOMRect][] = [];
+  for (const el of els) reads.push([el, el.getBoundingClientRect()]);
+  for (const [el, r] of reads) applyLook(el, r, x, y);
+}
+
+function applyLook(el: HTMLElement, r: DOMRect, x: number, y: number) {
   const dx = x - (r.left + r.width / 2);
   const dy = y - (r.top + r.height * 0.42);
   const d = Math.hypot(dx, dy) || 1;

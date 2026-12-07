@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 import { fitPromptClass } from "@/lib/fitText";
 import { sfx } from "@/lib/sfx";
@@ -126,7 +126,7 @@ export function Live() {
 
       <div className="inset-well grid h-[clamp(9rem,23svh,13rem)] shrink-0 place-items-center overflow-hidden px-4 py-6 text-center">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p
+          <m.p
             key={s.topic}
             initial={{ opacity: 0, y: 14, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -135,7 +135,7 @@ export function Live() {
             className={`font-display ${fitPromptClass(s.topic ?? "")} font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]`}
           >
             {s.topic}
-          </motion.p>
+          </m.p>
         </AnimatePresence>
       </div>
 

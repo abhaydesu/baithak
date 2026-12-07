@@ -64,6 +64,12 @@
     padding-bottom: clamp(7.5rem, 15vw, 13rem);
     scroll-margin-top: 7rem;
   }
+  /* Skip layout & paint for off-screen sections below the fold (keep #faq
+     excluded so its lg:sticky heading isn't trapped by layout containment). */
+  .lp-section:not(#faq) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
   .lp-page-head {
     padding-block: clamp(2.75rem, 7vw, 6.5rem) clamp(2.5rem, 5vw, 4.5rem);
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, m, type Variants } from "framer-motion";
 
 /**
  * Animates a whole hand of cards as one unit. When the hand changes, the old
@@ -35,7 +35,7 @@ export function HandTransition({
 }) {
   return (
     <AnimatePresence mode="wait">
-      <motion.div
+      <m.div
         key={handKey}
         className={className}
         variants={container}
@@ -44,7 +44,7 @@ export function HandTransition({
         exit="exit"
       >
         {children}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

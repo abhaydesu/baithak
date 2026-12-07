@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 import { useGameTimer } from "@/lib/useGameTimer";
 
@@ -135,14 +135,14 @@ export function Reveal() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-6">
       <Eyebrow>{holder.name} only</Eyebrow>
-      <motion.div
+      <m.div
         initial={{ rotateY: 90, opacity: 0 }}
         animate={{ rotateY: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 22 }}
         className="inset-well flex flex-1 flex-col items-center justify-center px-4 py-8 text-center"
       >
         <RoleCardFace role={role} holderId={holder.id} />
-      </motion.div>
+      </m.div>
       <button
         type="button"
         onClick={() => {
@@ -240,7 +240,7 @@ function NightActInner() {
         </div>
 
         {checkedId ? (
-          <motion.div
+          <m.div
             initial={{ scale: 0.92, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="inset-well flex flex-1 flex-col items-center justify-center px-4 py-8 text-center"
@@ -256,7 +256,7 @@ function NightActInner() {
             >
               {checkedIsMafia ? "Mafia" : "Innocent"}
             </p>
-          </motion.div>
+          </m.div>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {alive
@@ -720,7 +720,7 @@ export function Dawn() {
         ) : (
           <Winners kinds={alivePlayers(s).map((p) => playerKind(s.players, p.id))} />
         )}
-        <motion.h2
+        <m.h2
           initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 280, damping: 18 }}
@@ -729,7 +729,7 @@ export function Dawn() {
           {victimName
             ? `${victimName} was eliminated in the night.`
             : "Everyone woke up safe!"}
-        </motion.h2>
+        </m.h2>
         <p className="mt-3 max-w-xs text-lg text-ink/70">
           {victimName ? (
             s.settings.revealRole && victimRole ? (
@@ -1104,14 +1104,14 @@ export function Verdict() {
     <div className="flex min-h-[26rem] flex-col items-center justify-between gap-6 text-center">
       <div className="flex flex-col items-center">
         <Star kind={playerKind(s.players, votedId)} pose="rest" />
-        <motion.h2
+        <m.h2
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 16 }}
           className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]"
         >
           {headline}
-        </motion.h2>
+        </m.h2>
         <p className="mt-3 max-w-xs text-lg text-ink/70">{body}</p>
       </div>
       <button

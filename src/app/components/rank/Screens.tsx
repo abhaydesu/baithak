@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 import { fitPromptClass } from "@/lib/fitText";
 import { rankerOf, useRank } from "@/store/rankStore";
@@ -32,7 +32,7 @@ export function RankScreen() {
 
       <div className="inset-well relative grid h-[clamp(8rem,17svh,10rem)] shrink-0 place-items-center overflow-hidden px-4 py-6">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p
+          <m.p
             key={s.topic}
             initial={{ opacity: 0, y: 14, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -41,7 +41,7 @@ export function RankScreen() {
             className={`font-display ${fitPromptClass(s.topic ?? "")} font-semibold leading-tight tracking-[-0.04em]`}
           >
             {s.topic}
-          </motion.p>
+          </m.p>
         </AnimatePresence>
       </div>
 

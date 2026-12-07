@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 import { fitPromptClass } from "@/lib/fitText";
 import {
@@ -153,14 +153,14 @@ export function Intro() {
             </span>
           ))}
         </span>
-        <motion.p
+        <m.p
           key={question.id}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           className={`font-display ${fitPromptClass(question.prompt)} font-semibold leading-tight tracking-[-0.04em]`}
         >
           {question.prompt}
-        </motion.p>
+        </m.p>
         <span className="absolute bottom-3 right-3 text-xs font-semibold text-ink/65">
           {question.source === "survey"
             ? `Real survey · ${question.answers.length} answers`

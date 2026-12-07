@@ -96,11 +96,26 @@ interface Piece {
   small?: { text: [x: number, y: number, w: number, h: number]; icon: [x: number, y: number] };
 }
 
+const outlineCache = new WeakMap<string[], Map<string, string>>();
+function cachedOutline(map: string[], letter: string) {
+  let byLetter = outlineCache.get(map);
+  if (!byLetter) {
+    byLetter = new Map();
+    outlineCache.set(map, byLetter);
+  }
+  let d = byLetter.get(letter);
+  if (!d) {
+    d = outline(map, letter);
+    byLetter.set(letter, d);
+  }
+  return d;
+}
+
 function Shape({ piece, map, at }: { piece: Piece; map: string[]; at: NonNullable<Piece["small"]> | Piece["wide"] }) {
   const [state, hover] = useHoverState();
   const cols = map[0].length;
   const rows = map.length;
-  const d = outline(map, piece.id);
+  const d = cachedOutline(map, piece.id);
   const pc = (n: number, of: number) => `${(n / of) * 100}%`;
   return (
     <li className="piece" aria-hidden={piece.title ? undefined : true} style={{ color: piece.on }} {...hover}>

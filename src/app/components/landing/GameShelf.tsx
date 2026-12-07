@@ -62,17 +62,23 @@ export default function GameShelf({ games, groups }: { games: CatalogGame[]; gro
     const el = rail.current;
     if (!el) return;
     el.scrollLeft = 0;
+    let frame = 0;
     const check = () => {
+      frame = 0;
       const start = el.scrollLeft < 8;
       const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 8;
       setEdge((e) => (e.start === start && e.end === end ? e : { start, end }));
     };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
     check();
-    el.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
+    el.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      el.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
+      if (frame) cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [active]);
 

@@ -4,6 +4,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE } from "@/lib/site";
 import Analytics from "./components/Analytics";
 import Footer from "./components/Footer";
+import MotionProvider from "./components/MotionProvider";
 import NavDock from "./components/NavDock";
 import "./globals.css";
 
@@ -92,10 +93,12 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Analytics />
-        <NavDock />
-        {children}
-        <Footer />
+        <MotionProvider>
+          <Analytics />
+          <NavDock />
+          {children}
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import type { RegularKind } from "@/lib/regulars";
-import Buddy, { lookAt, PhoneShape } from "./Buddy";
+import Buddy, { lookAllAt, PhoneShape } from "./Buddy";
 import { PAINT } from "./palette";
 import Thing, { type ThingName } from "./Things";
 
@@ -90,7 +90,7 @@ export default function HeroStage() {
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     };
     const hand = (i: number) => centre(seats[i].querySelector(".buddy-phone")!);
-    const everyoneLooks = (x: number, y: number) => buddies.forEach((b) => lookAt(b, x, y));
+    const everyoneLooks = (x: number, y: number) => lookAllAt(buddies, x, y);
 
     const toss = () => {
       const to = wanted ?? (holder + 1) % seats.length;
@@ -151,7 +151,7 @@ export default function HeroStage() {
     // a little depth: nearer things drift further with the pointer
     let frame = 0;
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || frame) return;
+      if (!visible || e.pointerType !== "mouse" || frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         stage.style.setProperty("--mx", (e.clientX / window.innerWidth - 0.5).toFixed(3));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 import { sfx } from "@/lib/sfx";
 import { isAlreadyRevealed, matchGuess } from "@/lib/top9/match";
@@ -51,7 +51,7 @@ export function Board({ tappable }: BoardProps) {
         const isRevealed = revealed.includes(i);
         const canTap = tappable && !isRevealed;
         return (
-          <motion.li
+          <m.li
             key={`${question.id}-${i}`}
             style={{ transformPerspective: 600 }}
             initial={false}
@@ -101,7 +101,7 @@ export function Board({ tappable }: BoardProps) {
                 <span className="h-2 flex-1 rounded-full bg-ink/10" />
               )}
             </button>
-          </motion.li>
+          </m.li>
         );
       })}
     </ol>
@@ -143,7 +143,7 @@ export function StrikeFlash({
   return (
     <AnimatePresence>
       {flashKey > 0 && (
-        <motion.div
+        <m.div
           key={flashKey}
           initial={{ opacity: 0, scale: 1.4 }}
           animate={{ opacity: [0, 1, 1, 0], scale: [1.4, 1, 1, 0.95] }}
@@ -161,7 +161,7 @@ export function StrikeFlash({
               </span>
             ))}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

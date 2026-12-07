@@ -73,13 +73,34 @@ export default function Crowd() {
       walking: false,
     }));
 
-    // Everything is measured in body widths, so it holds at any screen size
+    // Everything is measured in body widths, so it holds at any screen size.
+    // Once measured, animate via compositor-only `translate` + `scale` (no
+    // per-frame `left`/`top` layout thrashing).
     const room = { w: 1, h: 1 };
+    let travelW = 0;
+    let travelH = 0;
+    const applyPos = (el: HTMLElement, x: number, y: number) => {
+      if (travelW > 0 || travelH > 0) {
+        el.style.translate = `${(x * travelW).toFixed(1)}px ${(y * travelH).toFixed(1)}px`;
+        el.style.scale = (0.78 + y * 0.22).toFixed(3);
+        const z = String(1 + Math.round(y * 90));
+        if (el.style.zIndex !== z) el.style.zIndex = z;
+      } else {
+        Object.assign(el.style, place(x, y));
+      }
+    };
     const ro = new ResizeObserver(() => {
       const { offsetWidth: w, offsetHeight: h } = members[0];
       if (!w) return;
-      room.w = (root.clientWidth - w) / w;
-      room.h = (root.clientHeight - h) / w;
+      travelW = Math.max(0, root.clientWidth - w);
+      travelH = Math.max(0, root.clientHeight - h);
+      room.w = travelW / w;
+      room.h = travelH / w;
+      members.forEach((el, i) => {
+        el.style.left = "0px";
+        el.style.top = "0px";
+        applyPos(el, walkers[i].x, walkers[i].y);
+      });
     });
     ro.observe(root);
 
@@ -93,10 +114,12 @@ export default function Crowd() {
       stroll(walkers, dt, room);
       walkers.forEach((w, i) => {
         const el = members[i];
-        el.dataset.walking = String(w.walking);
+        const walkingStr = String(w.walking);
+        if (el.dataset.walking !== walkingStr) el.dataset.walking = walkingStr;
         if (!w.walking) return;
-        el.style.setProperty("--face", w.tx < w.x ? "-1" : "1");
-        Object.assign(el.style, place(w.x, w.y));
+        const face = w.tx < w.x ? "-1" : "1";
+        if (el.style.getPropertyValue("--face") !== face) el.style.setProperty("--face", face);
+        applyPos(el, w.x, w.y);
       });
       frame = visible ? requestAnimationFrame(tick) : 0;
     };

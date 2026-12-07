@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 import { fitWordClass } from "@/lib/fitText";
 import { useGameTimer } from "@/lib/useGameTimer";
@@ -157,7 +157,7 @@ export function Acting() {
               <span className="chip absolute left-3 top-3 text-xs">{meta.label}</span>
             )}
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.p
+              <m.p
                 key={`${s.turnWords.length}-${s.current?.word}`}
                 initial={{ opacity: 0, y: 18, rotate: -3, scale: 0.92 }}
                 animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
@@ -166,7 +166,7 @@ export function Acting() {
                 className={`break-words font-display ${fitWordClass(s.current?.word ?? "")} font-semibold leading-tight tracking-[-0.04em] [overflow-wrap:anywhere]`}
               >
                 {s.current?.word}
-              </motion.p>
+              </m.p>
             </AnimatePresence>
           </>
         ) : (

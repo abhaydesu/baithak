@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 import { useGameTimer } from "@/lib/useGameTimer";
 
@@ -129,7 +129,7 @@ function WordOption({
   ];
 
   return (
-    <motion.button
+    <m.button
       variants={handCardVariants}
       type="button"
       onClick={onPick}
@@ -156,7 +156,7 @@ function WordOption({
       <span className={`btn btn-sm tone-${meta.tone} pointer-events-none shrink-0`}>
         {cta}
       </span>
-    </motion.button>
+    </m.button>
   );
 }
 
@@ -339,14 +339,14 @@ export function Ready() {
       </div>
 
       <div className="inset-well grid min-h-60 flex-1 place-items-center overflow-hidden px-4 py-8 text-center">
-        <motion.p
+        <m.p
           initial={{ scale: 0.8, rotate: -4, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 16 }}
           className={`break-words font-display ${fitWordClass(s.word.word)} font-semibold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]`}
         >
           {s.word.word}
-        </motion.p>
+        </m.p>
       </div>
 
       <div className="flex flex-col gap-3">

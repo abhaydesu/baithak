@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 import { WORDS_BY_DIFFICULTY, type Difficulty } from "@/lib/wordBank";
 import { ShuffleIcon } from "./Icons";
@@ -103,7 +103,7 @@ export default function RandomWordGenerator({
           aria-label={!current ? "Deal a word" : hidden ? "Reveal word" : "Hide word"}
         >
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
+            <m.span
               key={current ?? "empty"}
               initial={{ opacity: 0, y: 24, rotate: -4, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
@@ -112,7 +112,7 @@ export default function RandomWordGenerator({
               className="deck-word"
             >
               {current ?? "Deal a word to start"}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
           {current && (
             <span className="deck-hint">{hidden ? "Tap to peek" : "Tap to hide from the room"}</span>
