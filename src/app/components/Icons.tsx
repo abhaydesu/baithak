@@ -121,3 +121,12 @@ export function PhoneIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.2 4.2" />
+    </Base>
+  );
+}

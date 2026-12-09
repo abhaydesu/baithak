@@ -19,7 +19,7 @@ export default function GamesPage() {
       <header className="lp-page-head">
         <h1 className="lp-display lp-h1 lp-in">What are we playing?</h1>
         <p className="lp-in lp-lead" style={{ "--d": 1 } as React.CSSProperties}>
-          Every game lists what you need and how to play. Filter by what&apos;s lying around.
+          Every game lists what you need and how to play. Filter by format, props, or game type.
         </p>
       </header>
       <GameCatalogue games={allGames} />

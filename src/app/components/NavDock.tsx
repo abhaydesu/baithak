@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { GameSearchDialog, GameSearchTrigger, useGameSearch } from "./GameSearch";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { Bubbly, useHoverState, type BubblyName } from "./landing/Icons";
@@ -149,6 +150,8 @@ export default function NavDock() {
   const [menuOpenedAt, setMenuOpenedAt] = useState<string | null>(null);
   const menuOpen = menuOpenedAt === pathname;
   const headerRef = useRef<HTMLElement>(null);
+  const closeMenu = useCallback(() => setMenuOpenedAt(null), []);
+  const search = useGameSearch(pathname, closeMenu);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -181,49 +184,56 @@ export default function NavDock() {
   }, []);
 
   return (
-    <header
-      ref={headerRef}
-      data-raised={scrolled || menuOpen}
-      className="nav-header"
-    >
-      <div className="nav-bar">
-        <Logo size="sm" className="nav-brand" />
+    <>
+      <header
+        ref={headerRef}
+        data-raised={scrolled || menuOpen}
+        className="nav-header"
+      >
+        <div className="nav-bar">
+          <Logo size="sm" className="nav-brand" />
 
-        <Links current={current} onSelect={select} />
+          <Links current={current} onSelect={select} />
 
-        <div className="nav-actions">
-          <ThemeToggle />
-          <PlayLink />
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-menu"
-            onClick={() => setMenuOpenedAt((cur) => (cur === pathname ? null : pathname))}
-            className="icon-btn nav-burger md:hidden"
-          >
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      {menuOpen && (
-        <nav id="mobile-nav-menu" aria-label="Mobile" className="nav-drawer md:hidden">
-          {links.map((link, i) => (
-            <MenuRow
-              key={link.href}
-              link={link}
-              index={i}
-              current={link.page && current(link.href)}
-              onClick={(e) => {
-                setMenuOpenedAt(null);
-                if (link.page) select(e, link.href);
+          <div className="nav-actions">
+            <GameSearchTrigger open={search.open} onOpen={search.openSearch} />
+            <ThemeToggle />
+            <PlayLink />
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-menu"
+              onClick={() => {
+                if (search.open) search.closeSearch({ restoreFocus: false });
+                setMenuOpenedAt((cur) => (cur === pathname ? null : pathname));
               }}
-            />
-          ))}
-        </nav>
-      )}
-    </header>
+              className="icon-btn nav-burger md:hidden"
+            >
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {menuOpen && (
+          <nav id="mobile-nav-menu" aria-label="Mobile" className="nav-drawer md:hidden">
+            {links.map((link, i) => (
+              <MenuRow
+                key={link.href}
+                link={link}
+                index={i}
+                current={link.page && current(link.href)}
+                onClick={(e) => {
+                  setMenuOpenedAt(null);
+                  if (link.page) select(e, link.href);
+                }}
+              />
+            ))}
+          </nav>
+        )}
+      </header>
+      {search.open && <GameSearchDialog onClose={search.closeSearch} />}
+    </>
   );
 }

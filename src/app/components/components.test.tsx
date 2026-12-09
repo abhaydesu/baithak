@@ -2,9 +2,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 let mockedPathname = "/games";
+const routerPush = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => mockedPathname,
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: routerPush, replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock("next/font/google", () => ({
   Anek_Devanagari: () => ({ variable: "a", className: "a" }),
@@ -36,6 +37,7 @@ import RandomWordGenerator from "./RandomWordGenerator";
 
 beforeEach(() => {
   mockedPathname = "/games";
+  routerPush.mockReset();
   vi.useFakeTimers({ shouldAdvanceTime: true });
   localStorage.clear();
 });
@@ -71,8 +73,38 @@ describe("static components", () => {
   it("renders game cards", () => {
     for (const g of allGames) render(<GameCard game={g} className="x" />);
   });
-  it("filters the catalogue", () => {
+  it("filters the catalogue by format and game type", () => {
     render(<GameCatalogue games={allGames} />);
+    expect(screen.queryByRole("button", { name: /On screen/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /In person/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Nothing to grab/i })).toBeNull();
+
+    expect(screen.getByRole("button", { name: /Digital games/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Offline games/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /No props needed/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Game type" }), {
+      target: { value: "acting-drawing" },
+    });
+    expect(screen.getByText("Charades")).toBeInTheDocument();
+    expect(screen.getByText("Dumb Charades")).toBeInTheDocument();
+    expect(screen.getByText("Pictionary")).toBeInTheDocument();
+    expect(screen.queryByText("Top 9")).toBeNull();
+
+    // Composing format + type filters excludes Pictionary (which needs paper/markers)
+    fireEvent.click(screen.getByRole("button", { name: /No props needed/i }));
+    expect(screen.getByText("Charades")).toBeInTheDocument();
+    expect(screen.getByText("Dumb Charades")).toBeInTheDocument();
+    expect(screen.queryByText("Pictionary")).toBeNull();
+
+    // Empty combination shows reset button
+    fireEvent.click(screen.getByRole("button", { name: /Digital games/i }));
+    expect(screen.getByText("No games match those filters.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(screen.getByText("Top 9")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    expect(screen.getByText("Pictionary")).toBeInTheDocument();
+
     monkey(80, 7);
     expect(document.body.textContent).toBeTruthy();
   });
@@ -194,6 +226,54 @@ describe("interactive components", () => {
     mockedPathname = "/tools";
     rerender(<NavDock />);
     expect(screen.queryByRole("navigation", { name: "Mobile" })).toBeNull();
+  });
+  it("opens game search on Ctrl+K / Cmd+K, filters, navigates with keyboard, and closes on Escape", () => {
+    mockedPathname = "/";
+    const { rerender } = render(<NavDock />);
+    expect(screen.queryByRole("dialog", { name: "Search games" })).toBeNull();
+
+    // Ctrl+K opens and focuses search input
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByRole("dialog", { name: "Search games" })).toBeInTheDocument();
+    const input = screen.getByRole("combobox", { name: "Search games" });
+    expect(document.activeElement).toBe(input);
+
+    // Filtering by keyword narrows results
+    fireEvent.change(input, { target: { value: "family feud" } });
+    expect(screen.getByRole("option", { name: /Top 9/i })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("option", { name: /Pictionary/i })).toBeNull();
+
+    // Enter navigates to highlighted game and closes dialog
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(routerPush).toHaveBeenCalledWith("/games/top-9");
+    expect(screen.queryByRole("dialog", { name: "Search games" })).toBeNull();
+
+    // Meta+K (Cmd+K) opens, ArrowDown / ArrowUp moves selection, Escape closes
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+    const reopened = screen.getByRole("combobox", { name: "Search games" });
+    const options = screen.getAllByRole("option");
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(reopened, { key: "ArrowDown" });
+    expect(options[1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(reopened, { key: "ArrowUp" });
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+
+    // No match empty state + clear
+    fireEvent.change(reopened, { target: { value: "not-a-game" } });
+    expect(screen.getByText(/No games match/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getAllByRole("option")).toHaveLength(allGames.length);
+
+    // Escape closes
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Search games" })).toBeNull();
+
+    // Trigger button opens and route change closes
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    expect(screen.getByRole("dialog", { name: "Search games" })).toBeInTheDocument();
+    mockedPathname = "/games";
+    rerender(<NavDock />);
+    expect(screen.queryByRole("dialog", { name: "Search games" })).toBeNull();
   });
   it("random word generator", () => {
     for (const seed of [1, 2, 3]) {

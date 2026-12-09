@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fitPromptClass, fitWordClass } from "./fitText";
 import { STORAGE_KEYS } from "./storageKeys";
 import { artFor, GAME_ART } from "./gameArt";
-import { allGames, onScreenGames } from "./games";
+import { allGames, GAME_TYPE_LABELS, onScreenGames, searchGames } from "./games";
 import { offlineGames } from "./offlineGames";
 import { faqJsonLd, faqs } from "./faq";
 import { gameJsonLd, gameMetaDescription, pageMetadata } from "./seo";
@@ -30,6 +30,24 @@ describe("catalogue data", () => {
     expect(offlineGames.length).toBeGreaterThan(0);
     for (const s of Object.keys(GAME_ART)) expect(artFor(s)).toBe(GAME_ART[s]);
     expect(artFor("nope").glyph).toBe("tiles");
+  });
+  it("has a game type for every game and searches across titles, types, keywords and props", () => {
+    for (const g of allGames) {
+      expect(GAME_TYPE_LABELS[g.type]).toBeTruthy();
+    }
+    expect(searchGames(allGames, "")).toEqual(allGames);
+    expect(searchGames(allGames, "   ")).toEqual(allGames);
+    expect(searchGames(allGames, "charades")[0].slug).toBe("charades");
+    expect(searchGames(allGames, "family feud").map((g) => g.slug)).toContain("top-9");
+    expect(searchGames(allGames, "bollywood").map((g) => g.slug)).toContain("dumb-charades");
+    expect(searchGames(allGames, "social deduction").map((g) => g.slug)).toEqual([
+      "mafia-werewolf",
+      "imposter",
+    ]);
+    expect(searchGames(allGames, "whiteboard").map((g) => g.slug)).toEqual(["pictionary"]);
+    expect(searchGames(allGames, "no props quiz").map((g) => g.slug)).toContain("top-9");
+    expect(searchGames(allGames, "no props quiz").map((g) => g.slug)).not.toContain("weakest-link");
+    expect(searchGames(allGames, "zzzz-no-match")).toEqual([]);
   });
   it("builds FAQ structured data", () => {
     const ld = faqJsonLd();
