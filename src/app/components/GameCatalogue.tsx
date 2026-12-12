@@ -198,7 +198,7 @@ export default function GameCatalogue({ games }: { games: CatalogGame[] }) {
                 data-lonely={lonely || undefined}
                 style={{ "--span": widths[i], "--i": Math.min(i, 8) } as React.CSSProperties}
               >
-                <GameCard game={game} wide={lonely ? "always" : widths[i] > 2} />
+                <GameCard game={game} wide={lonely ? (widths[i] > 2 ? "always" : "small") : widths[i] > 2} />
               </li>
             );
           })}

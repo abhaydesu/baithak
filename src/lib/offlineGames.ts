@@ -228,4 +228,43 @@ export const offlineGames: OfflineGame[] = [
       "Tips: the host should be a bit dramatic. Use questions of all kinds, from films to cricket to maths. If you don't have a question list, search for a pub quiz set online and print or read from it.",
     extraComponents: [],
   }),
+  offlineGame({
+    slug: "spectrum",
+    details:
+      "A guessing game played in teams. The phone shows a line with two opposite words at each end, like Cold and Hot. One player knows a secret spot on that line and gives one clue. Their team tries to guess the spot.",
+    props: ["None"],
+    steps: [
+      "Make teams: split into two or more teams. Type in the team names. If you like, type each team's players too, so everyone gets a turn giving the clue.",
+      "Pick a clue-giver: one player from the first team takes the phone. Nobody else should look at it.",
+      "See the secret spot: the clue-giver taps “Show me the target”. The phone shows a half circle with a word at each end, for example Cold on the left and Hot on the right. A coloured patch shows the secret spot. The middle of the patch is pink.",
+      "Give one clue: think of one thing that belongs at that spot. If the spot is close to Hot, you might say “chai”. If it's right in the middle, you might say “room temperature water”. Tap the button to hide the screen, then say your clue out loud. Just the clue: no numbers, no pointing, no extra hints.",
+      "The team guesses: the clue-giver hands the phone to their team. The team talks it over and drags the needle to where they think the secret spot is. When they agree, they tap “Lock it in”.",
+      "The other team calls left or right: the next team guesses whether the secret spot is to the left or the right of the needle. If they're right, they get 1 point. (You can switch this off when you set up.)",
+      "See the score: the secret spot appears. Needle on the pink middle: 4 points. Close to it: 3 points. A bit further: 2 points. Missed the patch: 0 points.",
+      "Take turns: the next team plays, with a new clue-giver each time. When every team has had all its turns, the team with the most points wins.",
+    ],
+    note:
+      "Example: the two ends are “Cold” and “Hot”, and the secret spot is about three quarters of the way to Hot. A good clue is “a cup of tea that's been sitting for five minutes”. Tips: don't like the card? You can swap it once before you hide the screen. Clues that people might argue about make the game more fun.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "forbidden-words",
+    details:
+      "A team game where you describe a word so your team can guess it. The catch: each card also lists five words you're not allowed to say, and they're the easiest clues.",
+    props: ["None"],
+    steps: [
+      "Make teams: split into two or more teams. Choose how long each turn is and how many turns each team gets. If you like, type each team's players too, so everyone gets a turn describing.",
+      "Get ready: one player, the describer, holds the phone so their own team can't see it. One player from the other team sits next to them and watches the screen. That player is the judge.",
+      "Start: tap “Start the clock”. A card appears with a big word at the top, like “Samosa”. Under it are five words in pink, like Triangle, Potato, Fried, Chutney and Snack.",
+      "Describe: help your team guess the big word by talking about it. You can't say the big word, and you can't say any of the five pink words. No acting it out, no pointing, and no “it sounds like…”.",
+      "Your team guesses: your teammates shout out guesses. When someone says the right word, tap “Got it!”. You get 1 point and the next card appears straight away.",
+      "Buzz: if you say one of the pink words, the judge taps “Buzz!”. That card is thrown away and your team loses 1 point. (You can turn off the lost point when you set up.)",
+      "Skip: if a card is too hard, tap Pass to skip it. You only get a few passes each turn.",
+      "Time's up: the phone shows every card from your turn. If anything was marked wrong, tap the card to fix it. Then the next team plays.",
+      "Winning: when every team has had all its turns, the team with the most points wins.",
+    ],
+    note:
+      "Example: the word is “Samosa” and you can't say Triangle, Potato, Fried, Chutney or Snack. You could say: “You eat it with tea when it rains. It's crunchy outside and spicy inside.” Tips: talk about where you'd find it or what it's used for. Saying part of a pink word, or a pink word in another language, still counts as a buzz.",
+    extraComponents: [],
+  }),
 ];

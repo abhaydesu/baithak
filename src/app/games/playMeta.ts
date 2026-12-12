@@ -60,6 +60,14 @@ const META = {
     storageKey: STORAGE_KEYS.weakest,
     detailsHref: "/games/offline/weakest-link",
   },
+  spectrum: {
+    storageKey: STORAGE_KEYS.spectrum,
+    detailsHref: "/games/offline/spectrum",
+  },
+  "forbidden-words": {
+    storageKey: STORAGE_KEYS.forbidden,
+    detailsHref: "/games/offline/forbidden-words",
+  },
 } satisfies Record<string, PlayableGameMeta>;
 
 export type PlayableSlug = keyof typeof META;

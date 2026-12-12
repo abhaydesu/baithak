@@ -4,12 +4,14 @@ import BombGame from "@/app/components/bomb/BombGame";
 import CategoriesGame from "@/app/components/categories/CategoriesGame";
 import CharadesGame from "@/app/components/charades/CharadesGame";
 import DumbCharadesGame from "@/app/components/dumb-charades/DumbCharadesGame";
+import ForbiddenGame from "@/app/components/forbidden/ForbiddenGame";
 import FiveSecondGame from "@/app/components/five-second/FiveSecondGame";
 import HotSeatGame from "@/app/components/hot-seat/HotSeatGame";
 import ImposterGame from "@/app/components/imposter/ImposterGame";
 import MafiaGame from "@/app/components/mafia/MafiaGame";
 import PictionaryGame from "@/app/components/pictionary/PictionaryGame";
 import RankGame from "@/app/components/rank/RankGame";
+import SpectrumGame from "@/app/components/spectrum/SpectrumGame";
 import Top9Game from "@/app/components/top9/Top9Game";
 import WeakestGame from "@/app/components/weakest/WeakestGame";
 import {
@@ -37,6 +39,8 @@ const GAME_COMPONENTS: Record<PlayableSlug, ComponentType> = {
   "five-second-challenge": FiveSecondGame,
   "rank-your-friends": RankGame,
   "weakest-link": WeakestGame,
+  spectrum: SpectrumGame,
+  "forbidden-words": ForbiddenGame,
 };
 
 /**

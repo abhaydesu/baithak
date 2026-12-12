@@ -12,4 +12,6 @@ export const STORAGE_KEYS = {
   rank: "vybrid-rank",
   weakest: "vybrid-weakest",
   bomb: "vybrid-bomb",
+  spectrum: "baithak-spectrum",
+  forbidden: "baithak-forbidden",
 } as const;

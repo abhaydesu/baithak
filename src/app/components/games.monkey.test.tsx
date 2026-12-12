@@ -9,11 +9,13 @@ import CategoriesGame from "./categories/CategoriesGame";
 import CharadesGame from "./charades/CharadesGame";
 import DumbCharadesGame from "./dumb-charades/DumbCharadesGame";
 import FiveSecondGame from "./five-second/FiveSecondGame";
+import ForbiddenGame from "./forbidden/ForbiddenGame";
 import HotSeatGame from "./hot-seat/HotSeatGame";
 import ImposterGame from "./imposter/ImposterGame";
 import MafiaGame from "./mafia/MafiaGame";
 import PictionaryGame from "./pictionary/PictionaryGame";
 import RankGame from "./rank/RankGame";
+import SpectrumGame from "./spectrum/SpectrumGame";
 import Top9Game from "./top9/Top9Game";
 import WeakestGame from "./weakest/WeakestGame";
 import { useBomb } from "@/store/bombStore";
@@ -21,11 +23,13 @@ import { useCategories } from "@/store/categoriesStore";
 import { useCharades } from "@/store/charadesStore";
 import { useDumbCharades } from "@/store/dumbCharadesStore";
 import { useFiveSecond } from "@/store/fiveSecondStore";
+import { useForbidden } from "@/store/forbiddenStore";
 import { useHotSeat } from "@/store/hotSeatStore";
 import { useImposter } from "@/store/imposterStore";
 import { useMafia } from "@/store/mafiaStore";
 import { usePictionary } from "@/store/pictionaryStore";
 import { useRank } from "@/store/rankStore";
+import { useSpectrum } from "@/store/spectrumStore";
 import { useTop9 } from "@/store/top9Store";
 import { useWeakest } from "@/store/weakestStore";
 
@@ -48,6 +52,8 @@ const games: [string, ComponentType, { getState: () => Record<string, unknown>; 
   ["rank", RankGame, useRank as never],
   ["top9", Top9Game, useTop9 as never],
   ["weakest", WeakestGame, useWeakest as never],
+  ["spectrum", SpectrumGame, useSpectrum as never],
+  ["forbidden", ForbiddenGame, useForbidden as never],
 ];
 
 describe.each(games)("%s UI", (_name, Game, store) => {

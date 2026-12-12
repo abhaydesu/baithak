@@ -202,7 +202,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     players: "4+",
     duration: "15–30 min",
     needs: [],
-    keywords: ["taboo", "heads up", "describe", "guessing", "teams", "verbal"],
+    keywords: ["heads up", "describe", "guessing", "teams", "verbal"],
   },
   {
     slug: "categories-quickfire",
@@ -263,6 +263,36 @@ export const offlineCatalogGames: CatalogGame[] = [
     duration: "20–30 min",
     needs: ["One non-playing quizmaster"],
     keywords: ["quiz", "trivia", "quizmaster", "bank", "elimination", "chain"],
+  },
+  {
+    slug: "spectrum",
+    title: "Spectrum",
+    tagline:
+      "One player sees a secret spot between two words, like Cold and Hot, and gives one clue. Their team guesses where the spot is.",
+    href: "/games/offline/spectrum",
+    kind: "offline",
+    type: "icebreaker-debate",
+    tone: "pink",
+    character: "bhutta",
+    players: "4–12",
+    duration: "20–40 min",
+    needs: [],
+    keywords: ["wavelength", "dial", "scale", "clue", "teams", "opinions", "psychic"],
+  },
+  {
+    slug: "forbidden-words",
+    title: "Forbidden Words",
+    tagline:
+      "Get your team to guess a word, without saying the five easy clue words listed on the card.",
+    href: "/games/offline/forbidden-words",
+    kind: "offline",
+    type: "word-speed",
+    tone: "orange",
+    character: "pakora",
+    players: "4+",
+    duration: "15–30 min",
+    needs: [],
+    keywords: ["taboo", "banned words", "describe", "buzzer", "guessing", "teams", "articulate"],
   },
 ];
 

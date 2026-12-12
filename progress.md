@@ -89,6 +89,18 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
 - **Pages:** home, a `/games` catalogue with filters, `/tools` (loose word deck + timer), and shared details/play layouts.
 - `tailwind.config.ts` was removed because Tailwind v4 never read it. Tokens now live in `@theme`.
 
+### Spectrum: done (`/games/offline/spectrum` → `/play`)
+- **Play:** teams take turns. The clue-giver privately sees a hidden target on a half-circle dial between two ends (e.g. Sanskaari ↔ Rebel), can swap the card once, hides the screen and gives one spoken clue. The team drags the needle (pointer, keyboard arrows, or Nudge buttons) and locks it in. Bands score 4 / 3 / 2 (within 3 / 8 / 13 of the target on a 0–100 dial).
+- **Left or right call (on by default):** after the lock-in, the next team guesses which side of the needle the target is on, for 1 point. It's skipped on a bullseye.
+- **Content:** three packs (Classic, Desi, Hot takes), about 95 scales in `src/lib/spectrum/prompts.ts`. Used scales aren't repeated across games until the packs run out.
+- **Pieces:** `Dial.tsx` (SVG, role="slider"), glyph `dial`, rani in `GAME_ART`.
+
+### Forbidden Words: done (`/games/offline/forbidden-words` → `/play`)
+- **Play:** like Hot Seat, but each card has five banned words. Someone from the next team watches the screen and taps **Buzz!** if the describer says one. Got it / Buzz / Pass (limited) / Pause; results let you tap a card to cycle got → buzzed → passed.
+- **Settings:** time, turns, passes, buzz penalty (−1 or none), categories.
+- **Content:** 180 cards in 7 categories (`src/lib/forbidden/cards.ts`); a test checks every card has five distinct banned words.
+- **Shared pieces:** both new games use `play/TeamsSetup.tsx` (team list, labels, choice rows) and `play/TeamScores.tsx` (scoreboard, final standings, turn history) instead of copying them. Older team games still have their own copies.
+
 ### Pictionary: done (`/games/offline/pictionary` → `/play`)
 - **Setup:** 2–4 teams with optional player names so drawers rotate; drawing time; turns per team; difficulty; 9 word categories (about 580 hand-picked words, including "Desi life").
 - **Custom theme deck (beta):** pulls related words from Datamuse via `src/app/api/words/theme/route.ts`.

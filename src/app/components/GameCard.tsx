@@ -17,8 +17,12 @@ export default function GameCard({
 }: {
   game: CatalogGame;
   className?: string;
-  /** Sideways from the lg breakpoint, or at every width with "always". */
-  wide?: boolean | "always";
+  /**
+   * Sideways from the lg breakpoint, at every width with "always", or only
+   * below lg with "small" (a lone last card that fills its own row on
+   * phones, but sits in a narrow slot on the desktop grid).
+   */
+  wide?: boolean | "always" | "small";
   style?: React.CSSProperties;
 }) {
   const field = fieldFor(game.slug);

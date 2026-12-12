@@ -61,6 +61,15 @@
     width: 48%;
     margin: auto 0.5rem 0 0;
   }
+  @media (max-width: 1023.98px) {
+    .gcard[data-wide="small"] {
+      flex-direction: row;
+    }
+    .gcard[data-wide="small"] .gcard-scene {
+      width: 48%;
+      margin: auto 0.5rem 0 0;
+    }
+  }
 
   @media (min-width: 640px) {
     .gcard-text {
@@ -84,25 +93,25 @@
     }
   }
   @media (min-width: 1024px) {
-    .gcard[data-wide] {
+    .gcard[data-wide]:not([data-wide="small"]) {
       flex-direction: row;
     }
-    .gcard[data-wide] .gcard-text {
+    .gcard[data-wide]:not([data-wide="small"]) .gcard-text {
       padding: clamp(2rem, 3vw, 2.75rem);
       padding-right: 0;
     }
-    .gcard[data-wide] .gcard-title {
+    .gcard[data-wide]:not([data-wide="small"]) .gcard-title {
       font-size: clamp(2.5rem, 4vw, 3.5rem);
     }
-    .gcard[data-wide] .gcard-line {
+    .gcard[data-wide]:not([data-wide="small"]) .gcard-line {
       max-width: 22rem;
       margin-top: 1.1rem;
       font-size: 1.125rem;
     }
-    .gcard[data-wide] .gcard-meta {
+    .gcard[data-wide]:not([data-wide="small"]) .gcard-meta {
       margin-top: auto;
     }
-    .gcard[data-wide] .gcard-scene {
+    .gcard[data-wide]:not([data-wide="small"]) .gcard-scene {
       align-self: flex-end;
       width: auto;
       height: 90%;

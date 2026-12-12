@@ -256,6 +256,35 @@ function Chain() {
   );
 }
 
+function Dial() {
+  // A gauge: the scoring wedge near the top right, the needle off to the left.
+  return (
+    <g transform="translate(0 6)">
+      <rect x="8" y="80" width="104" height="12" rx="5" fill={SHADE} />
+      <path d="M14 84a46 46 0 0 1 92 0z" fill={SHADE} transform="translate(0 3)" />
+      <path d="M14 84a46 46 0 0 1 92 0z" fill={C} />
+      <path d="M60 84L71.4 39.4A46 46 0 0 1 93.5 52.5z" fill={GOLD} />
+      <path d="M60 84L79.6 42.4A46 46 0 0 1 87 46.8z" fill={RANI} />
+      <path d="M60 84L41.8 48.4" stroke={K} strokeWidth="5" strokeLinecap="round" />
+      <circle cx="60" cy="84" r="7" fill={K} />
+    </g>
+  );
+}
+
+function NoSay() {
+  // A speech bubble with the word struck out.
+  return (
+    <g>
+      <path d="M30 86l-6 16 20-12z" fill={SHADE} />
+      <rect x="16" y="24" width="88" height="64" rx="18" fill={SHADE} transform="translate(0 3)" />
+      <rect x="16" y="24" width="88" height="64" rx="18" fill={C} />
+      <path d="M33 47h42M33 59h54M33 71h30" stroke={K} strokeWidth="5" strokeLinecap="round" opacity=".85" />
+      <circle cx="60" cy="58" r="25" stroke={RANI} strokeWidth="7" fill="none" />
+      <path d="M42.3 40.3l35.4 35.4" stroke={RANI} strokeWidth="7" strokeLinecap="round" />
+    </g>
+  );
+}
+
 const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   tiles: Tiles,
   bomb: Bomb,
@@ -270,6 +299,8 @@ const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   stopwatch: Stopwatch,
   podium: Podium,
   chain: Chain,
+  dial: Dial,
+  nosay: NoSay,
 };
 
 export default function GameGlyph({ kind, className }: { kind: GlyphKind; className?: string }) {
