@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import { monkey } from "@/test/monkey";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import BlindGame from "./blind/BlindGame";
 import BombGame from "./bomb/BombGame";
 import CategoriesGame from "./categories/CategoriesGame";
 import CharadesGame from "./charades/CharadesGame";
@@ -16,8 +17,10 @@ import MafiaGame from "./mafia/MafiaGame";
 import PictionaryGame from "./pictionary/PictionaryGame";
 import RankGame from "./rank/RankGame";
 import SpectrumGame from "./spectrum/SpectrumGame";
+import SpymasterGame from "./spymaster/SpymasterGame";
 import Top9Game from "./top9/Top9Game";
 import WeakestGame from "./weakest/WeakestGame";
+import { useBlind } from "@/store/blindStore";
 import { useBomb } from "@/store/bombStore";
 import { useCategories } from "@/store/categoriesStore";
 import { useCharades } from "@/store/charadesStore";
@@ -30,6 +33,7 @@ import { useMafia } from "@/store/mafiaStore";
 import { usePictionary } from "@/store/pictionaryStore";
 import { useRank } from "@/store/rankStore";
 import { useSpectrum } from "@/store/spectrumStore";
+import { useSpymaster } from "@/store/spymasterStore";
 import { useTop9 } from "@/store/top9Store";
 import { useWeakest } from "@/store/weakestStore";
 
@@ -54,6 +58,8 @@ const games: [string, ComponentType, { getState: () => Record<string, unknown>; 
   ["weakest", WeakestGame, useWeakest as never],
   ["spectrum", SpectrumGame, useSpectrum as never],
   ["forbidden", ForbiddenGame, useForbidden as never],
+  ["blind ranking", BlindGame, useBlind as never],
+  ["spymaster", SpymasterGame, useSpymaster as never],
 ];
 
 describe.each(games)("%s UI", (_name, Game, store) => {

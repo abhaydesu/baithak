@@ -89,6 +89,14 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
 - **Pages:** home, a `/games` catalogue with filters, `/tools` (loose word deck + timer), and shared details/play layouts.
 - `tailwind.config.ts` was removed because Tailwind v4 never read it. Tokens now live in `@theme`.
 
+### Blind Ranking: done (`/games/offline/blind-ranking` → `/play`)
+- **Play:** the phone picks a topic and shows its things one at a time; each one goes straight into an empty slot (1 = best) and can't move. Lists of 10 (classic) or 5 (quick). "Everyone together" or "Take turns" (players rotate per placement). One-step Undo for wrong taps; "Different topic" before the first placement. No points; game over shows every finished list.
+- **Content:** 32 topics of 10 in three packs (Desi, Everyday, Pop culture), `src/lib/blind/topics.ts`.
+
+### Spymaster: done (`/games/offline/spymaster` → `/play`), a Codenames-style game under our own name
+- **Play:** two teams, 25 words (9 for the team going first, 8, 7 bystanders, 1 black trap word). On one phone: guessers look away while the spymaster holds "Hold to see the secret colours" (shown only while held). The spymaster says a clue and taps its number (1–4 or Any); the team taps a word, then Reveal. Own word: keep going up to number + 1. Bystander or other team's word: turn passes (a note tells the next team what happened). Trap: instant loss. The team going first alternates on "Next game"; games won are tallied.
+- **Content:** about 280 short words (Everyday + Desi), `src/lib/spymaster/words.ts`.
+
 ### Spectrum: done (`/games/offline/spectrum` → `/play`)
 - **Play:** teams take turns. The clue-giver privately sees a hidden target on a half-circle dial between two ends (e.g. Sanskaari ↔ Rebel), can swap the card once, hides the screen and gives one spoken clue. The team drags the needle (pointer, keyboard arrows, or Nudge buttons) and locks it in. Bands score 4 / 3 / 2 (within 3 / 8 / 13 of the target on a 0–100 dial).
 - **Left or right call (on by default):** after the lock-in, the next team guesses which side of the needle the target is on, for 1 point. It's skipped on a bullseye.

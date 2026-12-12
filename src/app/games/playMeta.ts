@@ -68,6 +68,14 @@ const META = {
     storageKey: STORAGE_KEYS.forbidden,
     detailsHref: "/games/offline/forbidden-words",
   },
+  "blind-ranking": {
+    storageKey: STORAGE_KEYS.blind,
+    detailsHref: "/games/offline/blind-ranking",
+  },
+  spymaster: {
+    storageKey: STORAGE_KEYS.spymaster,
+    detailsHref: "/games/offline/spymaster",
+  },
 } satisfies Record<string, PlayableGameMeta>;
 
 export type PlayableSlug = keyof typeof META;

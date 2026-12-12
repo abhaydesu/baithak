@@ -267,4 +267,40 @@ export const offlineGames: OfflineGame[] = [
       "Example: the word is “Samosa” and you can't say Triangle, Potato, Fried, Chutney or Snack. You could say: “You eat it with tea when it rains. It's crunchy outside and spicy inside.” Tips: talk about where you'd find it or what it's used for. Saying part of a pink word, or a pink word in another language, still counts as a buzz.",
     extraComponents: [],
   }),
+  offlineGame({
+    slug: "blind-ranking",
+    details:
+      "A ranking game where you can't see what's coming. The phone picks a topic and shows you ten things, one at a time. Put each one in a spot from best to worst straight away. You can't move it later, even when something better turns up.",
+    props: ["None"],
+    steps: [
+      "Set up: choose 10 things per list (or 5 for a quick game). Choose “Everyone together” to agree on every spot as a group, or “Take turns” to let each player decide alone, one thing each.",
+      "Get a topic: the phone picks a topic, like “Street foods”. Don't like it? Tap “Different topic” before you start.",
+      "See one thing: the phone shows the first thing, like “Samosa”. You don't know what the other nine are yet.",
+      "Place it: decide where it goes, from 1 (best) to 10 (worst), and tap that spot. Once it's placed, it stays there.",
+      "Keep going: the next thing appears. Keep placing them, one at a time, into the empty spots. If “Samosa” went at number 1 and “Pani puri” shows up next, too bad: number 1 is taken.",
+      "See the list: when every spot is filled, the phone shows your final list. Argue about what you got wrong, then tap “Next topic”.",
+      "Finish: play as many topics as you like. Tap “End game” to see every list from the night.",
+    ],
+    note:
+      "There are no points: the fun is in the arguing and the regret. Tips: tapped the wrong spot by mistake? Use Undo, but only for mistakes, not second thoughts. In “Take turns” mode, the person deciding gets the final say, however loud everyone else is.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "spymaster",
+    details:
+      "A team word game. The phone shows 25 words. Some belong to your team, some to the other team, some to nobody, and one is a trap. Only your spymaster knows which is which, and they can only help you with one-word clues.",
+    props: ["None"],
+    steps: [
+      "Make two teams: each team picks one player to be its spymaster. Everyone else is a guesser. Put the phone where everyone can see it.",
+      "The secret colours: when it's your team's turn, the guessers look away. Your spymaster holds the button to see the colours. Their team's words are coloured, the other team's words are in the other colour, the plain ones belong to nobody, and the black one is the trap.",
+      "Give a clue: the spymaster says one word and one number out loud, like “Fruit, 2”. That means: “two of our words have something to do with fruit.” The spymaster also taps that number on the phone. The clue can't be one of the words on the board.",
+      "Guess: the team talks it over, taps a word they think is theirs, then taps Reveal. The spymaster must stay quiet and keep a straight face.",
+      "What happens next: if it's your word, you can keep guessing (up to the number, plus one extra). If it belongs to nobody or the other team, your turn ends. You can also stop any time with “End our turn”.",
+      "The trap: if your team reveals the black word, your team loses straight away.",
+      "Winning: the first team to reveal all of its words wins. The team that goes first has 9 words to find; the other team has 8.",
+    ],
+    note:
+      "Example: your words include Mango and Apple. The spymaster says “Fruit, 2”. The team taps Mango (yours!), then Apple (yours!), then can try one more or stop. Tips: spymasters, check the black word before you give a clue, so your clue doesn't point at it. Guessers, say your thinking out loud; it helps your team.",
+    extraComponents: [],
+  }),
 ];

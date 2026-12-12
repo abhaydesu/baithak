@@ -23,6 +23,8 @@ export type CharacterKind =
   | "paan"
   | "bhutta"
   | "pakora"
+  | "ranker"
+  | "spy"
   | "host";
 
 export type GameKind = "on-screen" | "offline";
@@ -293,6 +295,36 @@ export const offlineCatalogGames: CatalogGame[] = [
     duration: "15–30 min",
     needs: [],
     keywords: ["taboo", "banned words", "describe", "buzzer", "guessing", "teams", "articulate"],
+  },
+  {
+    slug: "blind-ranking",
+    title: "Blind Ranking",
+    tagline:
+      "Rank ten things from best to worst, but you only see them one at a time, and you can't move anything once it's placed.",
+    href: "/games/offline/blind-ranking",
+    kind: "offline",
+    type: "icebreaker-debate",
+    tone: "purple",
+    character: "ranker",
+    players: "2+",
+    duration: "10–30 min",
+    needs: [],
+    keywords: ["blind rank", "ranking", "top 10", "list", "debate", "opinions", "sidemen"],
+  },
+  {
+    slug: "spymaster",
+    title: "Spymaster",
+    tagline:
+      "Two teams, 25 words. Your spymaster gives one-word clues so you can find your team's secret words before the other team finds theirs.",
+    href: "/games/offline/spymaster",
+    kind: "offline",
+    type: "word-speed",
+    tone: "blue",
+    character: "spy",
+    players: "4–12",
+    duration: "15–30 min",
+    needs: [],
+    keywords: ["codenames", "code names", "spy", "clue", "word grid", "teams", "secret agents"],
   },
 ];
 

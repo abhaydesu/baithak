@@ -41,6 +41,8 @@ export const SCENES: Record<string, Scene> = {
   "weakest-link": { field: "sky", who: [{ kind: "rangu", pose: "right", at: [40, 59, 60] }], glyph: [76, 32, 44] },
   spectrum: { field: "mint", who: [{ kind: "mukhiya", pose: "left", at: [60, 59, 58] }], glyph: [23, 33, 46, -6] },
   "forbidden-words": { field: "blush", who: [{ kind: "dhoom", pose: "right", at: [40, 59, 60] }], glyph: [77, 32, 42, 8] },
+  "blind-ranking": { field: "lemon", who: [{ kind: "chhotu", pose: "left", at: [60, 59, 58] }], glyph: [24, 33, 44, -6] },
+  spymaster: { field: "plum", who: [{ kind: "chupa", pose: "right", at: [40, 59, 60] }], glyph: [77, 32, 40, 8] },
 };
 
 export const sceneFor = (slug: string): Scene => SCENES[slug] ?? SCENES["top-9"];

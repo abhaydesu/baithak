@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoreApi, UseBoundStore } from "zustand";
 
 import { STORAGE_KEYS } from "@/lib/storageKeys";
+import { useBlind } from "./blindStore";
 import { useBomb } from "./bombStore";
 import { useCategories } from "./categoriesStore";
 import { useCharades } from "./charadesStore";
@@ -14,6 +15,7 @@ import { useMafia } from "./mafiaStore";
 import { usePictionary } from "./pictionaryStore";
 import { useRank } from "./rankStore";
 import { useSpectrum } from "./spectrumStore";
+import { useSpymaster } from "./spymasterStore";
 import { useTop9 } from "./top9Store";
 import { useWeakest } from "./weakestStore";
 
@@ -28,6 +30,7 @@ const stores: [string, Store][] = [
   ["mafia", useMafia], ["pictionary", usePictionary], ["rank", useRank],
   ["top9", useTop9], ["weakest", useWeakest],
   ["spectrum", useSpectrum], ["forbidden", useForbidden],
+  ["blind", useBlind], ["spymaster", useSpymaster],
 ] as unknown as [string, Store][];
 
 /** Seeded PRNG so failures reproduce. */

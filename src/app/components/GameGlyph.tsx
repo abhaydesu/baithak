@@ -285,6 +285,60 @@ function NoSay() {
   );
 }
 
+function RankList() {
+  // A ranked list with one spot still empty, and the next card on its way in.
+  const rows = [0, 1, 2, 3];
+  return (
+    <g>
+      {rows.map((r) => (
+        <g key={r}>
+          <rect x="14" y={22 + r * 20} width="62" height="15" rx="5" fill={r === 2 ? "none" : C} stroke={r === 2 ? C : "none"} strokeWidth="2.5" strokeDasharray={r === 2 ? "5 4" : undefined} />
+          <text x="22" y={33.5 + r * 20} fontSize="11" fontWeight="700" fill={r === 2 ? C : K} style={{ fontFamily: "var(--font-display)" }}>
+            {r + 1}
+          </text>
+          {r !== 2 && <rect x="34" y={28 + r * 20} width={30 - r * 4} height="4" rx="2" fill={SHADE} />}
+        </g>
+      ))}
+      <g transform="rotate(10 92 52)">
+        <rect x="74" y="34" width="36" height="46" rx="7" fill={SHADE} transform="translate(0 3)" />
+        <rect x="74" y="34" width="36" height="46" rx="7" fill={C} />
+        <text x="92" y="66" textAnchor="middle" fontSize="26" fontWeight="700" fill={RANI} style={{ fontFamily: "var(--font-display)" }}>
+          ?
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function KeyGrid() {
+  // The spymaster's key card: a grid of coloured squares, one of them black.
+  const colours = [
+    [GOLD, C, RANI, C],
+    [C, RANI, GOLD, K],
+    [RANI, C, GOLD, C],
+    [GOLD, RANI, C, GOLD],
+  ];
+  return (
+    <g transform="rotate(-8 60 60)">
+      <rect x="20" y="20" width="80" height="80" rx="12" fill={SHADE} transform="translate(0 4)" />
+      <rect x="20" y="20" width="80" height="80" rx="12" fill={C} />
+      {colours.map((row, r) =>
+        row.map((fill, c) => (
+          <rect
+            key={`${r}-${c}`}
+            x={28 + c * 17}
+            y={28 + r * 17}
+            width="13"
+            height="13"
+            rx="3"
+            fill={fill === C ? SHADE : fill}
+          />
+        )),
+      )}
+    </g>
+  );
+}
+
 const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   tiles: Tiles,
   bomb: Bomb,
@@ -301,6 +355,8 @@ const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   chain: Chain,
   dial: Dial,
   nosay: NoSay,
+  ranklist: RankList,
+  keygrid: KeyGrid,
 };
 
 export default function GameGlyph({ kind, className }: { kind: GlyphKind; className?: string }) {

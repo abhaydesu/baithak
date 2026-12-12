@@ -59,7 +59,7 @@ export const GAME_GROUPS: GameGroup[] = [
     title: "Bluff and accuse",
     blurb: "Secret roles, poker faces and a vote at the end.",
     host: "chupa",
-    slugs: ["imposter", "mafia-werewolf", "two-truths-one-lie", "rank-your-friends", "weakest-link", "spectrum"],
+    slugs: ["imposter", "mafia-werewolf", "two-truths-one-lie", "rank-your-friends", "weakest-link", "spectrum", "blind-ranking", "spymaster"],
   },
   {
     id: "act",

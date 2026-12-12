@@ -14,4 +14,6 @@ export const STORAGE_KEYS = {
   bomb: "vybrid-bomb",
   spectrum: "baithak-spectrum",
   forbidden: "baithak-forbidden",
+  blind: "baithak-blind-ranking",
+  spymaster: "baithak-spymaster",
 } as const;

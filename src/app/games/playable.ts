@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import BlindGame from "@/app/components/blind/BlindGame";
 import BombGame from "@/app/components/bomb/BombGame";
 import CategoriesGame from "@/app/components/categories/CategoriesGame";
 import CharadesGame from "@/app/components/charades/CharadesGame";
@@ -11,6 +12,7 @@ import ImposterGame from "@/app/components/imposter/ImposterGame";
 import MafiaGame from "@/app/components/mafia/MafiaGame";
 import PictionaryGame from "@/app/components/pictionary/PictionaryGame";
 import RankGame from "@/app/components/rank/RankGame";
+import SpymasterGame from "@/app/components/spymaster/SpymasterGame";
 import SpectrumGame from "@/app/components/spectrum/SpectrumGame";
 import Top9Game from "@/app/components/top9/Top9Game";
 import WeakestGame from "@/app/components/weakest/WeakestGame";
@@ -41,6 +43,8 @@ const GAME_COMPONENTS: Record<PlayableSlug, ComponentType> = {
   "weakest-link": WeakestGame,
   spectrum: SpectrumGame,
   "forbidden-words": ForbiddenGame,
+  "blind-ranking": BlindGame,
+  spymaster: SpymasterGame,
 };
 
 /**

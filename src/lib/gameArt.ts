@@ -20,7 +20,9 @@ export type GlyphKind =
   | "podium"
   | "chain"
   | "dial"
-  | "nosay";
+  | "nosay"
+  | "ranklist"
+  | "keygrid";
 
 export interface GameArt {
   /** The colour field behind the object. */
@@ -76,6 +78,8 @@ const GAMES: Array<[slug: string, glyph: GlyphKind, colour: keyof typeof BRAND]>
   ["weakest-link", "chain", "marigold"],
   ["spectrum", "dial", "rani"],
   ["forbidden-words", "nosay", "saffron"],
+  ["blind-ranking", "ranklist", "violet"],
+  ["spymaster", "keygrid", "night"],
 ];
 
 export const GAME_ART: Record<string, GameArt> = Object.fromEntries(
