@@ -24,7 +24,6 @@
     flex-shrink: 0;
   }
 
-  .cat-seg-btn,
   .cat-toggle,
   .cat-select {
     display: inline-flex;
@@ -51,31 +50,8 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
-  [data-empty]:not([aria-pressed="true"]) {
-    opacity: 0.45;
-  }
 
-  /* Format: a segmented switch, the picked one lifts out of the track */
-  .cat-seg {
-    display: inline-flex;
-    padding: 0.25rem;
-    border-radius: 999px;
-    background: var(--lp-quiet);
-  }
-  .cat-seg-btn {
-    height: 2.25rem;
-    padding: 0 0.85rem;
-  }
-  .cat-seg-btn:hover {
-    color: var(--lp-ink);
-  }
-  .cat-seg-btn[aria-pressed="true"] {
-    background: light-dark(#fff, #2c2824);
-    color: var(--lp-ink);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px -2px rgb(0 0 0 / 0.08);
-  }
-
-  /* Props and game type: outlined pills the same height as the switch */
+  /* Outlined pills, one height for all of them */
   .cat-toggle,
   .cat-select {
     height: 2.75rem;
@@ -116,37 +92,52 @@
 
   .cat-select {
     position: relative;
-    padding: 0 0.85rem 0 1rem;
+    padding: 0 2.25rem 0 0.5rem;
   }
-  .cat-select select {
-    appearance: none;
-    field-sizing: content;
-    height: 100%;
-    padding-right: 1.4rem;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    outline: none;
-  }
-  .cat-select:has(select:focus-visible) {
+  .cat-select:focus-visible {
     outline: 2px solid var(--lp-ink);
     outline-offset: 2px;
   }
-  .cat-select option {
+  .cat-select[aria-expanded="true"] {
+    border-color: var(--lp-ink);
     color: var(--lp-ink);
-    background: light-dark(#fff, #1b1916);
+  }
+  /* The round badge at the start of a pill, like the props toggle's tick */
+  .cat-select-mark {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: var(--lp-quiet);
+    transition: background-color 0.2s ease;
+  }
+  .cat-select-mark svg {
+    width: 100%;
+    height: 100%;
+  }
+  .cat-select[data-active] .cat-select-mark {
+    background: var(--dot, var(--lp-ink));
+    color: light-dark(#fff, #14120f);
+  }
+  /* A face brings its own paint, so it sits on the plain badge */
+  .cat-select[data-active] .cat-select-mark:has(.buddy) {
+    padding: 0.05rem;
+    background: var(--lp-quiet);
   }
   .cat-dot {
-    display: none;
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 999px;
-    background: var(--dot);
+    background: currentColor;
   }
-  .cat-select[data-active] .cat-dot {
-    display: block;
+  /* "All types": the five paints in a little cluster */
+  .cat-dots {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    background: conic-gradient(#5a8bff 0 20%, #ff8abf 0 40%, #ffbf2f 0 60%, #ff5a36 0 80%, #1fb57a 0);
   }
   .cat-caret {
     position: absolute;
@@ -159,6 +150,112 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     pointer-events: none;
+    transition: rotate 0.25s var(--lp-spring);
+  }
+  .cat-caret[data-open] {
+    rotate: 180deg;
+  }
+
+  /* The sheet of choices: paper, like the search panel, no lines inside */
+  .cat-menu {
+    position: fixed;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    max-height: min(26rem, calc(100dvh - 8rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+    border-radius: 1.5rem;
+    background: light-dark(#fff, #1d1b18);
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 24px 60px -20px rgb(0 0 0 / 0.35);
+    outline: none;
+    transform-origin: top left;
+    animation: cat-menu 0.24s var(--lp-spring) both;
+    scrollbar-width: none;
+  }
+  .cat-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0.6rem 0.45rem 0.45rem;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  /* The row under the pointer (or the keys) picks up its own paint, faintly */
+  .cat-option[data-active] {
+    background: var(--row-soft, light-dark(#f3f0ea, #2a2723));
+  }
+  .cat-option[style*="--row"] {
+    --row-soft: color-mix(in srgb, var(--row) 18%, transparent);
+  }
+  .cat-option[aria-disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .cat-option-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.4rem;
+    border-radius: 0.75rem;
+    background: var(--row-soft, light-dark(#f3f0ea, #2a2723));
+    color: var(--lp-ink);
+    transition: scale 0.35s var(--lp-spring);
+  }
+  .cat-option-mark:has(.buddy) {
+    padding: 0.15rem;
+  }
+  .cat-option-mark svg {
+    width: 100%;
+    height: 100%;
+  }
+  .cat-option[data-active] .cat-option-mark {
+    scale: 1.08;
+  }
+  .cat-option-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .cat-option-label {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .cat-option-hint {
+    color: var(--lp-ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .cat-option .cat-count {
+    flex-shrink: 0;
+  }
+  .cat-option-check {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: transparent;
+  }
+  .cat-option-check svg {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 3;
+  }
+  .cat-option[aria-selected="true"] .cat-option-check {
+    color: var(--lp-ink);
   }
 
   .cat-clear {
@@ -184,7 +281,9 @@
     padding-right: 4%;
     height: calc(var(--head) * 0.84);
     --head: clamp(3.6rem, 16vw, 5.5rem);
-    overflow: hidden;
+    /* Hide their bodies below the line, but leave room above for tips,
+       leaves and hops */
+    clip-path: inset(calc(var(--head) * -1) -1rem 0 -1rem);
   }
   .cat-peek > span {
     width: var(--head);
@@ -269,6 +368,9 @@
 @keyframes cat-peek {
   from { translate: 0 100%; }
 }
+@keyframes cat-menu {
+  from { opacity: 0; scale: 0.94; translate: 0 -6px; }
+}
 @keyframes cat-hop {
   40% { transform: translateY(-14%) rotate(-4deg); }
   70% { transform: translateY(2%) rotate(1deg); }
@@ -277,7 +379,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cat-grid > li,
   .cat-peek > span,
-  .cat-buddy[data-hop] {
+  .cat-buddy[data-hop],
+  .cat-menu {
     animation: none;
   }
 }

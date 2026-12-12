@@ -2,32 +2,67 @@
 
 import { useState } from "react";
 
-import { GAME_TYPES, type CatalogGame, type GameType } from "@/lib/games";
+import { GAME_TYPES, PHONE_USES, type CatalogGame, type GameType, type PhoneUse } from "@/lib/games";
+import FilterMenu from "./FilterMenu";
 import GameCard from "./GameCard";
 import Buddy from "./landing/Buddy";
 import { CheckIcon } from "./Icons";
 import { KINDS, TYPE_KIND, TYPE_PAINT } from "./landing/palette";
 import "./catalogue.css";
 
-const formatFilters = [
-  { id: "all", label: "All", test: () => true },
-  {
-    id: "on-screen",
-    label: "Digital games",
-    test: (g: CatalogGame) => g.kind === "on-screen",
-  },
-  {
-    id: "offline",
-    label: "Offline games",
-    test: (g: CatalogGame) => g.kind === "offline",
-  },
-] as const;
-
-type FormatFilterId = (typeof formatFilters)[number]["id"];
+type PhoneFilterId = "all" | PhoneUse;
 type TypeFilterId = "all" | GameType;
 
+/* Little line drawings of the phone at the table, one per way of playing */
+function PhoneMark({ use }: { use: PhoneFilterId }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      {use === "all" && (
+        <>
+          <rect x="7" y="3" width="10" height="18" rx="2.5" />
+          <path d="M11 17.5h2" />
+        </>
+      )}
+      {use === "pass" && (
+        <>
+          <rect x="4" y="5" width="8" height="14" rx="2" />
+          <path d="M15 8.5c2.5 0 5 1.5 5 4.5s-2.5 4.5-5 4.5" />
+          <path d="m17 15.5-2 2 2 2" />
+        </>
+      )}
+      {use === "middle" && (
+        <>
+          <rect x="7.5" y="7.5" width="9" height="9" rx="2" />
+          <circle cx="12" cy="3" r="1.2" />
+          <circle cx="12" cy="21" r="1.2" />
+          <circle cx="3" cy="12" r="1.2" />
+          <circle cx="21" cy="12" r="1.2" />
+        </>
+      )}
+      {use === "host" && (
+        <>
+          <circle cx="8" cy="7" r="3" />
+          <path d="M2.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6" />
+          <rect x="15" y="9" width="6" height="11" rx="1.5" />
+        </>
+      )}
+      {use === "none" && (
+        <>
+          <rect x="7" y="3" width="10" height="18" rx="2.5" />
+          <path d="m4 4 16 16" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+const phoneFilters: readonly { id: PhoneFilterId; label: string; hint?: string }[] = [
+  { id: "all", label: "Any way to play" },
+  ...PHONE_USES,
+];
+
 const typeFilters: readonly { id: TypeFilterId; label: string }[] = [
-  { id: "all", label: "All types" },
+  { id: "all", label: "All game types" },
   ...GAME_TYPES,
 ];
 
@@ -51,37 +86,38 @@ export function spans(n: number) {
 }
 
 export default function GameCatalogue({ games }: { games: CatalogGame[] }) {
-  const [format, setFormat] = useState<FormatFilterId>("all");
+  const [phone, setPhone] = useState<PhoneFilterId>("all");
   const [noProps, setNoProps] = useState(false);
   const [gameType, setGameType] = useState<TypeFilterId>("all");
   /* Which buddy hops next, and a count so the same one can hop again */
   const [hop, setHop] = useState({ who: -1, n: 0 });
 
-  const formatTest = (formatFilters.find((f) => f.id === format) ?? formatFilters[0]).test;
+  const phoneTest = (g: CatalogGame, id: PhoneFilterId) => id === "all" || g.phone.includes(id);
   const propsTest = (g: CatalogGame, on: boolean) => !on || g.needs.length === 0;
   const typeTest = (g: CatalogGame, id: TypeFilterId) => id === "all" || g.type === id;
   const count = (test: (g: CatalogGame) => boolean) => games.filter(test).length;
 
-  const visible = games.filter((g) => formatTest(g) && propsTest(g, noProps) && typeTest(g, gameType));
+  const visible = games.filter((g) => phoneTest(g, phone) && propsTest(g, noProps) && typeTest(g, gameType));
   const widths = spans(visible.length);
-  const filtered = format !== "all" || noProps || gameType !== "all";
+  const filtered = phone !== "all" || noProps || gameType !== "all";
   const picked = gameType === "all" ? -1 : KINDS.indexOf(TYPE_KIND[gameType]);
 
   /* One buddy reacts per change, never the same one twice running; picking a
      game type wakes the buddy it belongs to */
   const nudge = (who?: number) =>
     setHop((h) => ({ n: h.n + 1, who: who ?? (h.who + 1 + (h.n % 3)) % KINDS.length }));
-  const pickFormat = (id: FormatFilterId) => {
-    if (id === format) return;
-    setFormat(id);
+  const pickPhone = (id: PhoneFilterId) => {
+    if (id === phone) return;
+    setPhone(id);
     nudge();
   };
   const pickType = (id: TypeFilterId) => {
+    if (id === gameType) return;
     setGameType(id);
     nudge(id === "all" ? undefined : KINDS.indexOf(TYPE_KIND[id]));
   };
   const reset = () => {
-    setFormat("all");
+    setPhone("all");
     setNoProps(false);
     setGameType("all");
     nudge();
@@ -91,24 +127,18 @@ export default function GameCatalogue({ games }: { games: CatalogGame[] }) {
     <>
       <div className="cat-bar">
         <div className="cat-controls">
-          <div role="toolbar" aria-label="Format" className="cat-seg">
-            {formatFilters.map((f) => {
-              const n = count((g) => f.test(g) && propsTest(g, noProps) && typeTest(g, gameType));
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={format === f.id}
-                  data-empty={n === 0 || undefined}
-                  onClick={() => pickFormat(f.id)}
-                  className="cat-seg-btn"
-                >
-                  {f.label}
-                  <span className="cat-count">{n}</span>
-                </button>
-              );
-            })}
-          </div>
+          <FilterMenu
+            label="How you play"
+            value={phone}
+            idle="all"
+            icon={<PhoneMark use="all" />}
+            onChange={pickPhone}
+            options={phoneFilters.map((p) => ({
+              ...p,
+              mark: <PhoneMark use={p.id} />,
+              count: count((g) => phoneTest(g, p.id) && propsTest(g, noProps) && typeTest(g, gameType)),
+            }))}
+          />
 
           <button
             type="button"
@@ -125,32 +155,24 @@ export default function GameCatalogue({ games }: { games: CatalogGame[] }) {
             No props needed
           </button>
 
-          <label
-            className="cat-select"
-            data-active={gameType !== "all" || undefined}
-            style={
-              gameType === "all" ? undefined : ({ "--dot": TYPE_PAINT[gameType] } as React.CSSProperties)
-            }
-          >
-            <i aria-hidden="true" className="cat-dot" />
-            <select
-              aria-label="Game type"
-              value={gameType}
-              onChange={(e) => pickType(e.target.value as TypeFilterId)}
-            >
-              {typeFilters.map((t) => {
-                const n = count((g) => formatTest(g) && propsTest(g, noProps) && typeTest(g, t.id));
-                return (
-                  <option key={t.id} value={t.id} disabled={n === 0 && t.id !== gameType}>
-                    {t.id === "all" ? "All game types" : t.label} ({n})
-                  </option>
-                );
-              })}
-            </select>
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="cat-caret">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </label>
+          <FilterMenu
+            label="Game type"
+            value={gameType}
+            idle="all"
+            icon={<i className="cat-dots" />}
+            onChange={pickType}
+            options={typeFilters.map((t) => ({
+              ...t,
+              paint: t.id === "all" ? undefined : TYPE_PAINT[t.id],
+              mark:
+                t.id === "all" ? (
+                  <i className="cat-dots" />
+                ) : (
+                  <Buddy kind={TYPE_KIND[t.id]} bare watch={false} className="w-full" />
+                ),
+              count: count((g) => phoneTest(g, phone) && propsTest(g, noProps) && typeTest(g, t.id)),
+            }))}
+          />
 
           {filtered && (
             <button type="button" onClick={reset} className="cat-clear">

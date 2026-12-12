@@ -84,17 +84,7 @@ export function GameSearchTrigger({ open, onOpen }: { open: boolean; onOpen: () 
         Search
       </span>
       <kbd aria-hidden="true" className="nav-search-kbd">
-        {mac ? (
-          <>
-            <span>⌘</span>
-            <span>K</span>
-          </>
-        ) : (
-          <>
-            <span>Ctrl</span>
-            <span>K</span>
-          </>
-        )}
+        {mac ? "⌘K" : "Ctrl K"}
       </kbd>
     </button>
   );

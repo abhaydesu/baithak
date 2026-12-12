@@ -27,7 +27,8 @@ export type CharacterKind =
   | "spy"
   | "host";
 
-export type GameKind = "on-screen" | "offline";
+/** How the phone gets used at the table. Some games can be played more than one way. */
+export type PhoneUse = "pass" | "middle" | "host" | "none";
 
 export type GameType =
   | "deduction"
@@ -39,7 +40,7 @@ export type GameType =
 export const GAME_TYPES: readonly { id: GameType; label: string }[] = [
   { id: "deduction", label: "Social deduction" },
   { id: "acting-drawing", label: "Acting & drawing" },
-  { id: "word-speed", label: "Word & speed" },
+  { id: "word-speed", label: "Word games" },
   { id: "quiz-trivia", label: "Quiz & trivia" },
   { id: "icebreaker-debate", label: "Icebreaker & debate" },
 ] as const;
@@ -48,17 +49,24 @@ export const GAME_TYPE_LABELS: Record<GameType, string> = Object.fromEntries(
   GAME_TYPES.map((t) => [t.id, t.label]),
 ) as Record<GameType, string>;
 
-export const GAME_KIND_LABELS: Record<GameKind, string> = {
-  "on-screen": "Digital games",
-  offline: "Offline games",
-};
+export const PHONE_USES: readonly { id: PhoneUse; label: string; hint: string }[] = [
+  { id: "pass", label: "Pass the phone", hint: "It goes round, one person at a time" },
+  { id: "middle", label: "Phone in the middle", hint: "Everyone watches the same screen" },
+  { id: "host", label: "One person hosts", hint: "A host holds it and runs the game" },
+  { id: "none", label: "No phone", hint: "Just talk" },
+] as const;
+
+export const PHONE_USE_LABELS: Record<PhoneUse, string> = Object.fromEntries(
+  PHONE_USES.map((p) => [p.id, p.label]),
+) as Record<PhoneUse, string>;
 
 export interface CatalogGame {
   slug: string;
   title: string;
   tagline: string;
   href: string;
-  kind: GameKind;
+  /** How the phone is used; the first is the usual way. */
+  phone: PhoneUse[];
   type: GameType;
   tone: Tone;
   character: CharacterKind;
@@ -76,7 +84,7 @@ export const onScreenGames: CatalogGame[] = [
     title: "Top 9",
     tagline: "Family Feud-style rounds with hidden answers and hype reveals.",
     href: "/games/top-9",
-    kind: "on-screen",
+    phone: ["middle", "host"],
     type: "quiz-trivia",
     tone: "yellow",
     character: "host",
@@ -90,7 +98,7 @@ export const onScreenGames: CatalogGame[] = [
     title: "Pass the Bomb",
     tagline: "Rapid-fire word guessing with a ticking timer and chaos.",
     href: "/games/pass-the-bomb",
-    kind: "on-screen",
+    phone: ["pass"],
     type: "word-speed",
     tone: "red",
     character: "bomber",
@@ -108,7 +116,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Secret roles, quiet night moves and loud day debates. Find the Mafia before they take over the village.",
     href: "/games/offline/mafia-werewolf",
-    kind: "offline",
+    phone: ["pass", "host"],
     type: "deduction",
     tone: "purple",
     character: "detective",
@@ -123,7 +131,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Rapid-fire: act out as many words as you can before the clock runs out.",
     href: "/games/offline/charades",
-    kind: "offline",
+    phone: ["pass"],
     type: "acting-drawing",
     tone: "orange",
     character: "actor",
@@ -138,7 +146,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "The classic: one team picks a movie, the other team's actor mimes it. No clock, just patience.",
     href: "/games/offline/dumb-charades",
-    kind: "offline",
+    phone: ["pass"],
     type: "acting-drawing",
     tone: "purple",
     character: "mimer",
@@ -152,7 +160,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     title: "Pictionary",
     tagline: "Draw the prompt while your team races to guess it.",
     href: "/games/offline/pictionary",
-    kind: "offline",
+    phone: ["pass"],
     type: "acting-drawing",
     tone: "blue",
     character: "artist",
@@ -167,7 +175,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Everyone gets the secret word except one. Give clues, then find the faker.",
     href: "/games/offline/imposter",
-    kind: "offline",
+    phone: ["pass"],
     type: "deduction",
     tone: "green",
     character: "fibber",
@@ -182,7 +190,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Share three statements about yourself and let the group spot the lie.",
     href: "/games/offline/two-truths-one-lie",
-    kind: "offline",
+    phone: ["none"],
     type: "icebreaker-debate",
     tone: "pink",
     character: "teller",
@@ -197,7 +205,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "One player sits with their back to the phone while their team describes words to them. Guess as many as you can before the clock runs out.",
     href: "/games/offline/hot-seat",
-    kind: "offline",
+    phone: ["pass"],
     type: "word-speed",
     tone: "red",
     character: "hotseat",
@@ -212,7 +220,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Shout out as many answers to a category as you can before the clock runs out. No pens, no paper, just your voice.",
     href: "/games/offline/categories-quickfire",
-    kind: "offline",
+    phone: ["pass"],
     type: "word-speed",
     tone: "green",
     character: "writer",
@@ -227,7 +235,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Name three things in a category in five seconds. Sounds easy until the clock is ticking and everyone is staring at you.",
     href: "/games/offline/five-second-challenge",
-    kind: "offline",
+    phone: ["pass"],
     type: "word-speed",
     tone: "orange",
     character: "jamun",
@@ -242,7 +250,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Rank everyone in the room from best to worst on a topic, then argue about who is wrong.",
     href: "/games/offline/rank-your-friends",
-    kind: "offline",
+    phone: ["pass"],
     type: "icebreaker-debate",
     tone: "pink",
     character: "vadapav",
@@ -257,7 +265,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "A quiz where the group votes someone out after every round, until one player is left.",
     href: "/games/offline/weakest-link",
-    kind: "offline",
+    phone: ["host"],
     type: "quiz-trivia",
     tone: "blue",
     character: "paan",
@@ -272,14 +280,14 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "One player sees a secret spot between two words, like Cold and Hot, and gives one clue. Their team guesses where the spot is.",
     href: "/games/offline/spectrum",
-    kind: "offline",
+    phone: ["pass"],
     type: "icebreaker-debate",
     tone: "pink",
     character: "bhutta",
     players: "4–12",
     duration: "20–40 min",
     needs: [],
-    keywords: ["wavelength", "dial", "scale", "clue", "teams", "opinions", "psychic"],
+    keywords: ["wavelength", "dial", "scale", "clue", "guessing", "teams", "opinions", "psychic", "debate"],
   },
   {
     slug: "forbidden-words",
@@ -287,7 +295,7 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Get your team to guess a word, without saying the five easy clue words listed on the card.",
     href: "/games/offline/forbidden-words",
-    kind: "offline",
+    phone: ["pass"],
     type: "word-speed",
     tone: "orange",
     character: "pakora",
@@ -302,14 +310,14 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Rank ten things from best to worst, but you only see them one at a time, and you can't move anything once it's placed.",
     href: "/games/offline/blind-ranking",
-    kind: "offline",
+    phone: ["middle"],
     type: "icebreaker-debate",
     tone: "purple",
     character: "ranker",
     players: "2+",
     duration: "10–30 min",
     needs: [],
-    keywords: ["blind rank", "ranking", "top 10", "list", "debate", "opinions", "sidemen"],
+    keywords: ["blind rank", "ranking", "top 10", "tier list", "list", "debate", "opinions", "spicy", "sidemen"],
   },
   {
     slug: "spymaster",
@@ -317,14 +325,14 @@ export const offlineCatalogGames: CatalogGame[] = [
     tagline:
       "Two teams, 25 words. Your spymaster gives one-word clues so you can find your team's secret words before the other team finds theirs.",
     href: "/games/offline/spymaster",
-    kind: "offline",
+    phone: ["middle"],
     type: "word-speed",
     tone: "blue",
     character: "spy",
     players: "4–12",
     duration: "15–30 min",
     needs: [],
-    keywords: ["codenames", "code names", "spy", "clue", "word grid", "teams", "secret agents"],
+    keywords: ["codenames", "code names", "spy", "clue", "word grid", "word association", "teams", "secret agents", "strategy", "no timer"],
   },
 ];
 
@@ -343,14 +351,14 @@ export function searchGames(games: CatalogGame[], query: string): CatalogGame[] 
     const title = game.title.toLowerCase();
     const titleWords = title.split(/[\s/()&-]+/).filter(Boolean);
     const typeLabel = GAME_TYPE_LABELS[game.type].toLowerCase();
-    const kindLabel = GAME_KIND_LABELS[game.kind].toLowerCase();
+    const phoneLabel = game.phone.map((p) => PHONE_USE_LABELS[p]).join(" ").toLowerCase();
     const propsLabel = game.needs.length === 0 ? "no props needed" : game.needs.join(" ").toLowerCase();
     const keywords = game.keywords.join(" ").toLowerCase();
     const haystack = [
       title,
       game.slug.replaceAll("-", " "),
       typeLabel,
-      kindLabel,
+      phoneLabel,
       propsLabel,
       keywords,
       game.tagline.toLowerCase(),

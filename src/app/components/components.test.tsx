@@ -73,35 +73,70 @@ describe("static components", () => {
   it("renders game cards", () => {
     for (const g of allGames) render(<GameCard game={g} className="x" />);
   });
-  it("filters the catalogue by format and game type", () => {
+  it("filters the catalogue by how the phone is used and game type", () => {
     render(<GameCatalogue games={allGames} />);
-    expect(screen.queryByRole("button", { name: /On screen/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /In person/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Nothing to grab/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Digital games/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Offline games/i })).toBeNull();
 
-    expect(screen.getByRole("button", { name: /Digital games/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Offline games/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /No props needed/i })).toBeInTheDocument();
+    const pick = (menu: RegExp, option: RegExp) => {
+      fireEvent.click(screen.getByRole("button", { name: menu }));
+      fireEvent.click(screen.getByRole("option", { name: option }));
+    };
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Game type" }), {
-      target: { value: "acting-drawing" },
-    });
+    pick(/^Game type/, /Acting & drawing/);
+    expect(screen.getByRole("button", { name: "Game type: Acting & drawing" })).toBeInTheDocument();
     expect(screen.getByText("Charades")).toBeInTheDocument();
     expect(screen.getByText("Dumb Charades")).toBeInTheDocument();
     expect(screen.getByText("Pictionary")).toBeInTheDocument();
     expect(screen.queryByText("Top 9")).toBeNull();
 
-    // Composing format + type filters excludes Pictionary (which needs paper/markers)
+    // The newer games sit under the right types
+    pick(/^Game type/, /Word games/);
+    expect(screen.getByText("Spymaster")).toBeInTheDocument();
+    expect(screen.getByText("Forbidden Words")).toBeInTheDocument();
+    expect(screen.queryByText("Spectrum")).toBeNull();
+    pick(/^Game type/, /Icebreaker & debate/);
+    expect(screen.getByText("Spectrum")).toBeInTheDocument();
+    expect(screen.getByText("Blind Ranking")).toBeInTheDocument();
+    expect(screen.queryByText("Spymaster")).toBeNull();
+    pick(/^Game type/, /All game types/);
+
+    // How the phone is used
+    pick(/^How you play/, /Phone in the middle/);
+    expect(screen.getByText("Spymaster")).toBeInTheDocument();
+    expect(screen.getByText("Top 9")).toBeInTheDocument();
+    expect(screen.queryByText("Imposter")).toBeNull();
+    pick(/^How you play/, /One person hosts/);
+    expect(screen.getByText("The Weakest Link")).toBeInTheDocument();
+    expect(screen.getByText("Mafia / Werewolf")).toBeInTheDocument();
+    pick(/^How you play/, /No phone/);
+    expect(screen.getByText("Two Truths & a Lie")).toBeInTheDocument();
+    expect(screen.queryByText("Charades")).toBeNull();
+
+    // Escape closes the menu without changing anything
+    fireEvent.click(screen.getByRole("button", { name: /^How you play/ }));
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+
+    // Composing filters: acting games with no props leaves out Pictionary
+    pick(/^How you play/, /Any way to play/);
+    pick(/^Game type/, /Acting & drawing/);
     fireEvent.click(screen.getByRole("button", { name: /No props needed/i }));
     expect(screen.getByText("Charades")).toBeInTheDocument();
-    expect(screen.getByText("Dumb Charades")).toBeInTheDocument();
     expect(screen.queryByText("Pictionary")).toBeNull();
 
-    // Empty combination shows reset button
-    fireEvent.click(screen.getByRole("button", { name: /Digital games/i }));
-    expect(screen.getByText("No games match those filters.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    // An option with nothing left in it can't be picked
+    pick(/^How you play/, /No phone/);
+    expect(screen.getByRole("button", { name: /^How you play: Any way to play/ })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+
+    // Options that would empty the page are greyed out; Clear resets everything
+    fireEvent.click(screen.getByRole("button", { name: /No props needed/i }));
+    pick(/^Game type/, /Quiz & trivia/);
+    pick(/^How you play/, /Pass the phone/);
     expect(screen.getByText("Top 9")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
     expect(screen.getByText("Pictionary")).toBeInTheDocument();
 

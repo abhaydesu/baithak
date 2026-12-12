@@ -13,6 +13,11 @@ import { Bubbly, useHoverState } from "./Icons";
 const MIN = 3;
 const MAX = 15;
 
+/* Who sits in each seat, as indexes into KINDS: shuffled so the room doesn't
+   repeat the same five in a row, nobody sits within two seats of their own
+   double, and a seat keeps its regular as the room fills. One per seat up to MAX. */
+const SEATS = [2, 1, 3, 4, 0, 2, 4, 3, 0, 1, 2, 0, 4, 1, 3].map((k) => KINDS[k]);
+
 /** "4–12" → [4, 12]; "4+" → [4, ∞] */
 export function playerRange(players: string): [number, number] {
   const [lo, hi] = players.split(/[–-]/).map((n) => parseInt(n, 10));
@@ -69,7 +74,7 @@ export default function PlayerPicker({ games }: { games: CatalogGame[] }) {
         <div aria-hidden="true" className="fit-room">
           {Array.from({ length: count }, (_, i) => (
             <span key={i} className="fit-seat" style={{ "--blink": `${(i * -1.7) % 5}s` } as React.CSSProperties}>
-              <Buddy kind={KINDS[i % KINDS.length]} bare watch={false} className="w-full" />
+              <Buddy kind={SEATS[i]} bare watch={false} className="w-full" />
             </span>
           ))}
         </div>
