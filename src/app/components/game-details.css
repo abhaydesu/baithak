@@ -303,22 +303,22 @@
     height: 9.5rem;
     scroll-snap-align: start;
   }
-  .gd-more .gd-more-card .gcard-text {
+  .gd-more > li > .gd-more-card[data-wide] .gcard-text {
     padding: 1.25rem 0 1.25rem 1.25rem;
   }
-  .gd-more .gd-more-card .gcard-title {
+  .gd-more > li > .gd-more-card[data-wide] .gcard-title {
     font-size: 1.375rem;
   }
-  .gd-more .gd-more-card .gcard-line {
+  .gd-more > li > .gd-more-card[data-wide] .gcard-line {
     display: none;
   }
-  .gd-more .gd-more-card .gcard-meta {
+  .gd-more > li > .gd-more-card[data-wide] .gcard-meta {
     flex-direction: column;
     gap: 0;
     margin-top: auto;
     font-size: 0.875rem;
   }
-  .gd-more .gd-more-card .gcard-scene {
+  .gd-more > li > .gd-more-card[data-wide] .gcard-scene {
     align-self: flex-end;
     width: 52%;
     height: auto;
@@ -326,7 +326,7 @@
   }
   @media (min-width: 1024px) {
     .gd-more {
-      grid-auto-columns: 1fr;
+      grid-auto-columns: minmax(0, 1fr);
       gap: 1.25rem;
       margin-inline: 0;
       padding-inline: 0;
@@ -334,6 +334,12 @@
     }
     .gd-more > li {
       height: 11.5rem;
+    }
+    .gd-more > li > .gd-more-card[data-wide] .gcard-text {
+      padding: 1.5rem 0 1.5rem 1.75rem;
+    }
+    .gd-more > li > .gd-more-card[data-wide] .gcard-title {
+      font-size: clamp(1.5rem, 2vw, 1.875rem);
     }
   }
 }
