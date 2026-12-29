@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { moveById } from "@/lib/moveById";
 import { DEFAULT_PACK_IDS, LETTERS, topicPool } from "@/lib/categories/topics";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { shuffle } from "@/lib/words/deck";
@@ -56,6 +57,7 @@ interface CategoriesState {
   addPlayer: () => void;
   removePlayer: (id: string) => void;
   renamePlayer: (id: string, name: string) => void;
+  movePlayer: (id: string, overId: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   togglePack: (id: string) => void;
   setPacks: (ids: string[]) => void;
@@ -163,6 +165,8 @@ export const useCategories = create<CategoriesState>()(
             ? s
             : { players: s.players.filter((p) => p.id !== id) },
         ),
+      movePlayer: (id, overId) =>
+        set((s) => ({ players: moveById(s.players, id, overId) })),
       renamePlayer: (id, name) =>
         set((s) => ({
           players: s.players.map((p) => (p.id === id ? { ...p, name } : p)),

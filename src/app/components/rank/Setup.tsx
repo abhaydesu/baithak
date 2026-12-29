@@ -10,8 +10,7 @@ import {
   rankPool,
 } from "@/lib/rank/topics";
 import { MAX_PLAYERS, MIN_PLAYERS, totalTurns, useRank } from "@/store/rankStore";
-import { seatKind } from "../play/kinds";
-import { Face } from "../play/Cast";
+import PlayersSetup from "../play/PlayersSetup";
 
 const ROUNDS = [1, 2, 3];
 
@@ -41,47 +40,19 @@ export default function Setup() {
         <h2 className="play-h">New game</h2>
         <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Each turn, one player ranks everyone else on a topic and defends it.
-          The group votes on whether it&apos;s fair. Add players in any order.
+          The group votes on whether it&apos;s fair. Turns go in the order below.
         </p>
       </div>
 
-      <section>
-        <Label hint={`${players.length} of ${MAX_PLAYERS}`}>Players</Label>
-        <ol className="grid gap-2 sm:grid-cols-2">
-          {players.map((player, i) => (
-            <li key={player.id} className="flex items-center gap-2">
-              <Face kind={seatKind(i)} />
-              <input
-                aria-label={`Player ${i + 1} name`}
-                value={player.name}
-                maxLength={18}
-                onChange={(e) => s.renamePlayer(player.id, e.target.value)}
-                onFocus={(e) => e.target.select()}
-                className="field min-w-0 flex-1 font-display font-semibold"
-              />
-              {players.length > MIN_PLAYERS && (
-                <button
-                  type="button"
-                  aria-label={`Remove ${player.name}`}
-                  onClick={() => s.removePlayer(player.id)}
-                  className="keycap tone-white h-10 w-10 shrink-0 text-lg"
-                >
-                  ×
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
-        {players.length < MAX_PLAYERS && (
-          <button
-            type="button"
-            onClick={s.addPlayer}
-            className="keycap tone-white mt-3 h-11 w-full text-sm"
-          >
-            + Add a player
-          </button>
-        )}
-      </section>
+      <PlayersSetup
+        players={players}
+        min={MIN_PLAYERS}
+        max={MAX_PLAYERS}
+        onRename={s.renamePlayer}
+        onRemove={s.removePlayer}
+        onAdd={s.addPlayer}
+        onMove={s.movePlayer}
+      />
 
       <section>
         <Label hint={`${totalTurns(s)} turns total`}>Turns each</Label>

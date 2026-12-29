@@ -130,3 +130,20 @@ export function SearchIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function GripIcon(props: IconProps) {
+  return (
+    <Base strokeWidth={3} {...props}>
+      <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+    </Base>
+  );
+}
+
+export function UndoIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M8 5 4 9l4 4" />
+      <path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3" />
+    </Base>
+  );
+}

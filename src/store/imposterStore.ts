@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { moveById } from "@/lib/moveById";
 import {
   DEFAULT_CATEGORY_IDS,
   imposterCategories,
@@ -109,6 +110,7 @@ interface ImposterState {
   addPlayer: () => void;
   removePlayer: (id: string) => void;
   renamePlayer: (id: string, name: string) => void;
+  movePlayer: (id: string, overId: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   toggleCategory: (id: string) => void;
   setCategories: (ids: string[]) => void;
@@ -346,6 +348,8 @@ export const useImposter = create<ImposterState>()(
             },
           };
         }),
+      movePlayer: (id, overId) =>
+        set((s) => ({ players: moveById(s.players, id, overId) })),
       renamePlayer: (id, name) =>
         set((s) => ({
           players: s.players.map((p) => (p.id === id ? { ...p, name } : p)),
