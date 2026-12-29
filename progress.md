@@ -16,6 +16,22 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
   - Details pages use `src/app/components/GameDetails.tsx`, play pages use `src/app/components/GamePlayShell.tsx`, and each game is registered in `src/app/games/playable.ts`.
 - **Game state** is kept in a zustand store saved to the browser (`skipHydration` + `rehydrate()` after mount). Games survive a refresh and keep the phone screen awake while playing.
 
+## Later: niche games to come back to
+
+Suggested 2026-12-29. The user wants these kept, and picked up after the games they already chose are built. First three are the favourites.
+
+- **Odd Question Out:** everyone secretly gets the same question, except one person whose question is slightly different. All answer, then find the odd one. Closest in feel to Paranoia.
+- **Fake Artist:** everyone adds one line to the same drawing, but one person doesn't know what it is ([rules](https://rulespal.com/a-fake-artist-goes-to-new-york/rulebook)). Reuses `SketchPad`; good on an iPad.
+- **Ito:** everyone gets a secret number from 1 to 100 and hints at it through a theme ("scary animals"); the group puts itself in order ([rules](https://geekdad.com/2025/03/get-your-thoughts-in-order-in-ito/)).
+- **Insider:** the group asks yes/no questions to find a word, but one player secretly knows it and is steering ([about](https://shop.asmodee.ca/en/oink-games/onk0001ins)).
+- **Herd Mentality:** score by giving the same answer as most of the group ([rules](https://bigpotato.com/blogs/how-to-play/herd-mentality)).
+- **Psychiatrist:** one person leaves, the rest agree on a shared quirk, and they work it out by asking questions ([about](https://en.wikipedia.org/wiki/Psychiatrist_(game))).
+- **How Many of Us?:** a secret yes/no vote on a spicy question, then everyone guesses how many said yes.
+- **Medusa:** heads down, look up at someone; lock eyes and you both drink.
+- Explained but not picked yet: **Kings Cup** (a virtual deck with a rule per card) and a **Party Roulette** (Picolo-style mixed prompts using everyone's names).
+
+Use our own names for the branded ones.
+
 ## Done
 
 ### UI foundation
@@ -108,6 +124,24 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
 - **Play:** phone in the middle. Three modes: Fingers (5 or 10; the game ends when someone runs out, most left wins), Sips (no limit, counts only) and Cards only (no names). Tap who has done it, then the phone picks one of them to tell the story, sharing stories out. Skip doesn't count; Fix goes back to the taps.
 - **Content:** 180 statements in six packs, 40 in After dark (off by default, never in the default exports), and your own. `src/lib/never/statements.ts`.
 - **Next in line (picked by the user):** Most Likely To, Paranoia, Higher or Lower, Who Am I?, Would You Rather, Guess the Movie by Emoji, Drawing Telephone. Two or three at a time.
+
+### Most Likely To, Paranoia, Higher or Lower: done (2026-12-29)
+- **Most Likely To** (`likelyStore.ts`, `components/likely`): count in and point, secret votes (the save never holds who voted for whom), or cards only. Ends with a yearbook of what each person was picked for. 160 cards + 40 After dark.
+- **Paranoia** (`paranoiaStore.ts`, `components/paranoia`): private question → say a name → they call a coin → the question comes out or stays secret. A secret question isn't in the page, the history or the end screen. "Pay to know" can be turned off. 106 questions + 32 After dark.
+- **Higher or Lower** (`hiloStore.ts`, `components/hilo`, `lib/hilo/cards.ts`): the pot grows with each right guess and travels with the phone; same number costs double; fewest taken wins. Cards are drawn in `play/PlayingCard.tsx`, not emoji.
+- **Shared pieces for prompt games:** `lib/prompts.ts` (packs, After dark, own lines, no repeats), `lib/players.ts`, `play/PromptSetup.tsx`, `play/PromptPieces.tsx`. Never Have I Ever uses them too.
+- **Catalogue:** new "Spill and tease" shelf on the home page; "Icebreaker & debate" is now "Party & icebreakers".
+- **Checked** in Chrome at 320, 360, 375, 390 (dark), 820 and 1180 px with up to 12 players. Not on a real iPhone or iPad.
+
+### Would You Rather, Guess the Movie by Emoji: done (2026-12-29)
+- **Would You Rather** (`ratherStore.ts`, `components/rather`): Quick (smaller side sips; level = everyone), Debate (one speaker a side, 30 seconds each, a point per mind changed) or cards only. Ends with who thinks alike. Cards are stored as "a | b"; your own lines can use "or". 132 cards + 30 After dark.
+- **Guess the Movie by Emoji** (`emojiStore.ts`, `components/emoji`, `lib/emoji/movies.ts`): 188 movies in six packs. 3 points, minus one per hint (cast and year, then first letters). A test blocks emoji newer than 2020, which older phones show as empty boxes.
+
+### Who Am I, Drawing Telephone: done (2026-12-29)
+- **Who Am I** (`whoamiStore.ts`, `components/whoami`): phone on the forehead, nod down for right, look up to pass. `lib/whoami/tilt.ts` turns the browser's angles into "which way is up", so it works upright, sideways, and with the screen locked to portrait (the words turn themselves). iPhones ask for permission on the first tap; the two buttons always work.
+- **Drawing Telephone** (`telephoneStore.ts`, `components/telephone`): one device goes round; draw, guess, draw. Even number of players: the starter draws; odd: they only pick, so every chain ends on a guess. Finished drawings are thinned out (`shrinkSketch`), and a full browser store doesn't stop the game.
+- `SketchPad` moved to `components/play`, shared with Pictionary.
+- [ ] **Try on real devices:** nodding in Who Am I on an iPhone and an Android phone (it needs the live https site), and drawing on an iPad. So far only checked in Chrome with simulated tilt and a mouse.
 
 ### Spectrum: done (`/games/offline/spectrum` → `/play`)
 - **Play:** teams take turns. The clue-giver privately sees a hidden target on a half-circle dial between two ends (e.g. Sanskaari ↔ Rebel), can swap the card once, hides the screen and gives one spoken clue. The team drags the needle (pointer, keyboard arrows, or the arrow buttons) and locks it in. Bands score 4 / 3 / 2 (within 3 / 8 / 13 of the target on a 0–100 dial).
