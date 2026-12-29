@@ -340,21 +340,165 @@ function KeyGrid() {
 }
 
 function Fingers() {
-  // An open hand with the ring finger already down.
+  // An open hand with the pinky already folded down.
   const hand = (fill: string) => (
     <>
-      <rect x="33" y="30" width="13" height="46" rx="6.5" fill={fill} transform="rotate(-9 39 76)" />
-      <rect x="48.5" y="18" width="13" height="56" rx="6.5" fill={fill} transform="rotate(-2 55 74)" />
-      <rect x="81" y="38" width="12" height="42" rx="6" fill={fill} transform="rotate(14 87 80)" />
-      <rect x="12" y="55" width="13.5" height="38" rx="6.75" fill={fill} transform="rotate(-42 30 88)" />
-      <rect x="33" y="58" width="55" height="46" rx="19" fill={fill} />
+      <rect x="35" y="23" width="12" height="44" rx="6" fill={fill} transform="rotate(-9 41 64)" />
+      <rect x="50" y="15" width="12" height="50" rx="6" fill={fill} transform="rotate(-1 56 64)" />
+      <rect x="65" y="20" width="12" height="46" rx="6" fill={fill} transform="rotate(6 71 64)" />
+      <path
+        d="M21 56a6 6 0 0 1 10.6-3.2l7.4 9.2 1-8h40a7 7 0 0 1 7 7v8c0 15-11 26-26 26h-7c-11.5 0-20.5-6.5-25.5-16.5l-7.5-14a6 6 0 0 1 0-8.5z"
+        fill={fill}
+      />
     </>
   );
   return (
     <g>
-      {hand(RANI)}
-      <rect x="64" y="50" width="14" height="27" rx="7" fill={RANI} stroke={C} strokeWidth="3" />
-      <path d="M48 88q11 8 24-1" stroke={C} strokeWidth="3.5" strokeLinecap="round" fill="none" opacity=".7" />
+      <g transform="translate(0 3.5)">{hand(SHADE)}</g>
+      {hand(C)}
+      <path d="M45 73q10-4 20 0" stroke={SHADE} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <rect x="72" y="52" width="13" height="22" rx="6.5" fill={SHADE} transform="rotate(6 78 63)" />
+      <path d="M88 37l5-4M92 46l6-1" stroke={RANI} strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="44" y="88" width="32" height="12" rx="4" fill={RANI} />
+      <rect x="44" y="88" width="32" height="5" rx="2" fill={K} />
+    </g>
+  );
+}
+
+function Point() {
+  // A hand pointing straight at someone, with their name about to come up.
+  const hand = (fill: string) => (
+    <>
+      <rect x="46" y="38" width="62" height="15" rx="7.5" fill={fill} />
+      <path d="M30 47c0-6 4-10 10-11l14-12a7 7 0 0 1 9 10.5l-6 6.5v49H44c-8 0-14-6-14-14z" fill={fill} />
+      <rect x="48" y="54" width="29" height="13.5" rx="6.75" fill={fill} />
+      <rect x="48" y="67" width="27" height="12.5" rx="6.25" fill={fill} />
+      <rect x="48" y="79" width="23" height="11.5" rx="5.75" fill={fill} />
+    </>
+  );
+  return (
+    <g transform="matrix(-1 0 0 1 120 0) rotate(-8 60 60)">
+      <g transform="translate(0 3.5)">{hand(SHADE)}</g>
+      {hand(C)}
+      <path d="M57 54.5h15M57 67h14M57 79h10" stroke={SHADE} strokeWidth="3" strokeLinecap="round" />
+      <rect x="13" y="40" width="20" height="51" rx="5" fill={RANI} />
+      <rect x="28" y="40" width="5" height="51" rx="2.5" fill={K} />
+      <path d="M96 24l3-7M107 29l6-5" stroke={GOLD} strokeWidth="4" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Coin() {
+  // Mid-flip, with the one thing you want to know on it.
+  return (
+    <g transform="rotate(-12 60 58)">
+      <ellipse cx="64" cy="61" rx="37" ry="40" fill="#b97a10" />
+      <ellipse cx="58" cy="58" rx="37" ry="40" fill={GOLD} />
+      <ellipse cx="58" cy="58" rx="29" ry="32" fill="none" stroke={C} strokeWidth="3" strokeDasharray="1 7" strokeLinecap="round" />
+      <text x="58" y="75" textAnchor="middle" fontSize="48" fontWeight="700" fill={K} style={{ fontFamily: "var(--font-display)" }}>
+        ?
+      </text>
+      <path d="M100 25l6-6M106 38l8-2M12 88l-6 5" stroke={C} strokeWidth="4" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function HiLo() {
+  // One card face down, and the next one asking which way.
+  return (
+    <g>
+      <g transform="rotate(-13 44 62)">
+        <rect x="18" y="29" width="48" height="66" rx="8" fill={C} />
+        <rect x="23" y="34" width="38" height="56" rx="5" fill={RANI} />
+        <path d="M42 45l11 17-11 17-11-17z" fill={C} />
+      </g>
+      <g transform="rotate(9 78 58)">
+        <rect x="54" y="25" width="50" height="69" rx="8" fill={SHADE} transform="translate(0 3.5)" />
+        <rect x="54" y="25" width="50" height="69" rx="8" fill={C} />
+        <path d="M79 33l14 18H65z" fill={K} />
+        <path d="M79 86l14-18H65z" fill={RANI} />
+        <rect x="65" y="57.5" width="28" height="4" rx="2" fill={SHADE} />
+      </g>
+    </g>
+  );
+}
+
+function Signpost() {
+  // Two boards on one post, sending you opposite ways.
+  return (
+    <g>
+      <rect x="55" y="18" width="10" height="88" rx="4" fill={K} />
+      <path d="M38 27h50l16 14.5L88 56H38a5 5 0 0 1-5-5V32a5 5 0 0 1 5-5z" fill="#a82c59" transform="translate(0 3.5)" />
+      <path d="M38 27h50l16 14.5L88 56H38a5 5 0 0 1-5-5V32a5 5 0 0 1 5-5z" fill={RANI} />
+      <path d="M82 62H32L16 76.5 32 91h50a5 5 0 0 0 5-5V67a5 5 0 0 0-5-5z" fill={SHADE} transform="translate(0 3.5)" />
+      <path d="M82 62H32L16 76.5 32 91h50a5 5 0 0 0 5-5V67a5 5 0 0 0-5-5z" fill={C} />
+      <path d="M46 41.5h34M74 35l7 6.5-7 6.5" stroke={C} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M74 76.5H40M46 70l-7 6.5 7 6.5" stroke={K} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </g>
+  );
+}
+
+function Popcorn() {
+  // A full tub, with one of the pieces grinning.
+  return (
+    <g>
+      {[
+        [36, 42, 13],
+        [84, 42, 13],
+        [47, 28, 13],
+        [73, 28, 13],
+      ].map(([cx, cy, r]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={cx > 60 ? SHADE : C} />
+      ))}
+      <circle cx="60" cy="37" r="18" fill={GOLD} />
+      <circle cx="53.5" cy="33" r="2.6" fill={K} />
+      <circle cx="66.5" cy="33" r="2.6" fill={K} />
+      <path d="M51 39q9 9 18 0" stroke={K} strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M25 50h70l-9 52a5 5 0 0 1-5 4H39a5 5 0 0 1-5-4z" fill={C} />
+      <path d="M25 50h14l4.5 56H39a5 5 0 0 1-5-4zM53 50h14l-1.5 56h-11zM81 50h14l-9 52a5 5 0 0 1-5 4h-4.5z" fill={RANI} />
+      <rect x="22" y="46" width="76" height="9" rx="4.5" fill={SHADE} />
+    </g>
+  );
+}
+
+function Forehead() {
+  // A phone held sideways, asking the question for you.
+  return (
+    <g transform="rotate(-6 60 60)">
+      <rect x="14" y="32" width="92" height="56" rx="12" fill="#000" opacity=".25" transform="translate(0 4)" />
+      <rect x="14" y="32" width="92" height="56" rx="12" fill={K} />
+      <rect x="20" y="38" width="80" height="44" rx="7" fill={C} />
+      <rect x="23" y="54" width="3" height="12" rx="1.5" fill={K} />
+      <text x="61" y="74" textAnchor="middle" fontSize="38" fontWeight="700" fill={RANI} style={{ fontFamily: "var(--font-display)" }}>
+        ?
+      </text>
+      <path d="M33 60h10M79 60h12" stroke={SHADE} strokeWidth="5" strokeLinecap="round" />
+      <path d="M30 22l-4-8M60 20v-9M90 22l4-8" stroke={GOLD} strokeWidth="4.5" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Cans() {
+  // Two tins and a string, which got into a tangle on the way.
+  const can = (x: number, y: number, turn: number, band: string) => (
+    <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+      <path d="M-17-19h34v38a17 6 0 0 1-34 0z" fill={C} />
+      <path d="M-17-8h34v18a17 6 0 0 1-34 0z" fill={band} />
+      <ellipse cx="0" cy="-19" rx="17" ry="6" fill={SHADE} />
+      <ellipse cx="0" cy="-19" rx="11.5" ry="3.5" fill={K} />
+    </g>
+  );
+  return (
+    <g>
+      <path
+        d="M34 88c4 16 26 14 24-2-2-14-20-8-12 4 10 14 30-6 26-24-3-14-20-8-12 2 8 9 20 2 26-6"
+        stroke={K}
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {can(32, 66, -16, RANI)}
+      {can(88, 40, 18, GOLD)}
     </g>
   );
 }
@@ -378,6 +522,13 @@ const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   ranklist: RankList,
   keygrid: KeyGrid,
   fingers: Fingers,
+  point: Point,
+  coin: Coin,
+  hilo: HiLo,
+  signpost: Signpost,
+  popcorn: Popcorn,
+  forehead: Forehead,
+  cans: Cans,
 };
 
 export default function GameGlyph({ kind, className }: { kind: GlyphKind; className?: string }) {

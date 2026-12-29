@@ -23,7 +23,14 @@ export type GlyphKind =
   | "nosay"
   | "ranklist"
   | "keygrid"
-  | "fingers";
+  | "fingers"
+  | "point"
+  | "coin"
+  | "hilo"
+  | "signpost"
+  | "popcorn"
+  | "forehead"
+  | "cans";
 
 export interface GameArt {
   /** The colour field behind the object. */
@@ -82,6 +89,13 @@ const GAMES: Array<[slug: string, glyph: GlyphKind, colour: keyof typeof BRAND]>
   ["blind-ranking", "ranklist", "violet"],
   ["spymaster", "keygrid", "night"],
   ["never-have-i-ever", "fingers", "saffron"],
+  ["most-likely-to", "point", "marigold"],
+  ["paranoia", "coin", "indigo"],
+  ["higher-or-lower", "hilo", "rani"],
+  ["would-you-rather", "signpost", "violet"],
+  ["guess-the-movie-by-emoji", "popcorn", "saffron"],
+  ["who-am-i", "forehead", "night"],
+  ["drawing-telephone", "cans", "marigold"],
 ];
 
 export const GAME_ART: Record<string, GameArt> = Object.fromEntries(

@@ -299,6 +299,202 @@ body:has(> .play) > :is(.nav-header, .lp-foot) {
     box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--color-ink);
   }
 
+  /* ---- Playing cards and the coin ------------------------------------- */
+  /* Always light, in the dark too: a card is a card */
+  .playing-card {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    aspect-ratio: 5 / 7;
+    border-radius: 9% / 6.5%;
+    background: #fffefb;
+    box-shadow: 0 0.375rem 1.25rem rgb(28 25 23 / 0.16);
+    color: #1c1917;
+  }
+  .playing-card[data-red] {
+    color: #d92f45;
+  }
+  .playing-card-corner {
+    position: absolute;
+    left: 7cqw;
+    top: 6cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 18cqw;
+    font-family: var(--font-display);
+    font-size: 24cqw;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+  .playing-card-flip {
+    inset: auto 7cqw 6cqw auto;
+    rotate: 180deg;
+  }
+  .playing-card-small {
+    width: 14cqw;
+    margin-top: 2cqw;
+  }
+  .playing-card-big {
+    width: 44cqw;
+  }
+  /* ---- Who Am I: the phone on a forehead ------------------------------ */
+  .forehead {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    background: #2f5bd8;
+    color: #fff;
+    transition: background-color 0.15s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .forehead[data-flash="right"] {
+    background: #14794f;
+  }
+  .forehead[data-flash="pass"] {
+    background: #b4430f;
+  }
+  .forehead-turn {
+    container-type: size;
+    /* Centred like this because, turned, it's wider than the screen */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    width: 100dvw;
+    height: 100dvh;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+  /* On its side while the phone is locked to portrait: swap the edges */
+  .forehead-turn[data-turned] {
+    width: 100dvh;
+    height: 100dvw;
+    padding: 1rem max(1.25rem, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  }
+  .forehead-word {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    place-items: center;
+    text-align: center;
+  }
+  /* As big as the longest word and the whole name allow */
+  .forehead-name {
+    max-width: 100%;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, min(150cqw / var(--longest), 46cqh, 16cqw + 6cqh, 420cqw / var(--length)), 11rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .forehead-key {
+    min-height: 3.5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.18);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ---- Drawing Telephone ----------------------------------------------- */
+  .telephone-look svg {
+    height: clamp(12rem, 42svh, 30rem);
+    max-height: none;
+  }
+  .telephone-gallery .telephone-step svg {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .telephone-gallery .inset-well {
+    background: var(--key);
+  }
+
+  /* ---- Would You Rather: the two sides, and emoji movies -------------- */
+  .rather-side {
+    border-radius: 1.75rem;
+    background: var(--tone);
+    box-shadow: inset 0 0 0 2px var(--tone-solid);
+  }
+  .rather-or {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .rather-or-sm {
+    width: 2rem;
+    font-size: 0.8rem;
+  }
+  .rather-name {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 3rem;
+    border-radius: 999px;
+    background: var(--tone);
+    box-shadow: inset 0 0 0 2px var(--tone-solid);
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .rather-name:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .emoji-line {
+    max-width: 100%;
+    font-size: clamp(2.75rem, 14vw, 5rem);
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .emoji-line-sm {
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
+  }
+  .play-count {
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 40vw, 12rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    animation: play-count 0.85s var(--lp-ease) both;
+  }
+  .coin {
+    display: grid;
+    place-items: center;
+    width: clamp(5.5rem, 17svh, 10rem);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border: 0.5rem solid #e09a17;
+    border-radius: 999px;
+    background: #ffc53d;
+    color: #1c1917;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
   .play-holder {
     flex-shrink: 0;
     width: clamp(9rem, min(58vw, 25svh), 17rem);
@@ -307,6 +503,10 @@ body:has(> .play) > :is(.nav-header, .lp-foot) {
   }
 }
 
+@keyframes play-count {
+  from { opacity: 0; scale: 1.5; }
+  35%, 100% { opacity: 1; scale: 1; }
+}
 @keyframes play-hop {
   0%, 62%, 100% { translate: 0 0; scale: 1 1; }
   68% { scale: 1.05 0.94; }
@@ -332,7 +532,7 @@ body:has(> .play) > :is(.nav-header, .lp-foot) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .play :is(.stage-live > *, .play-star-buddy, .play-star-glyph, .play-holder, .play-boom) {
+  .play :is(.stage-live > *, .play-star-buddy, .play-star-glyph, .play-holder, .play-boom, .play-count) {
     animation: none;
   }
 }

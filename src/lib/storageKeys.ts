@@ -17,4 +17,11 @@ export const STORAGE_KEYS = {
   blind: "baithak-blind-ranking",
   spymaster: "baithak-spymaster",
   never: "baithak-never-have-i-ever",
+  likely: "baithak-most-likely-to",
+  paranoia: "baithak-paranoia",
+  hilo: "baithak-higher-or-lower",
+  rather: "baithak-would-you-rather",
+  emoji: "baithak-emoji-movies",
+  whoami: "baithak-who-am-i",
+  telephone: "baithak-drawing-telephone",
 } as const;
