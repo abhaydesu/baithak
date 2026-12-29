@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildScalePool, pointsFor, randomTarget, spectrumPacks } from "@/lib/spectrum/prompts";
-import { callerScores, callingTeam, currentTeam, targetSide, teamScore, useSpectrum } from "./spectrumStore";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
+import {
+  callerScores,
+  callingTeam,
+  currentTeam,
+  type Settings,
+  soloGiver,
+  targetSide,
+  teamScore,
+  useSpectrum,
+} from "./spectrumStore";
 
 const initial = useSpectrum.getState();
 beforeEach(() => {
@@ -120,5 +130,80 @@ describe("spectrum game flow", () => {
     expect(s().phase).toBe("gameover");
     expect(s().history).toHaveLength(1);
     expect(s().history[0].points).toBe(4);
+  });
+});
+
+describe("spectrum without teams", () => {
+  const scores = () => s().players.map((p) => teamScore(p, s().history));
+
+  beforeEach(() => {
+    s().updateSettings({ mode: "solo", turnsPerTeam: 1 });
+    s().removePlayer(s().players[3].id);
+    s().startGame();
+  });
+
+  it("scores one shared needle, for the clue-giver only", () => {
+    expect(soloGiver(s())?.id).toBe(s().players[0].id);
+    playTurn(60, 60);
+    expect(scores()).toEqual([4, 0, 0]);
+    expect(soloGiver(s())?.id).toBe(s().players[1].id);
+    playTurn(30, 38);
+    playTurn(80, 0);
+    expect(scores()).toEqual([4, 3, 0]);
+    expect(s().phase).toBe("gameover");
+  });
+
+  it("never asks for a left or right call, even with it switched on", () => {
+    expect(s().settings.leftRight).toBe(true);
+    s().revealSecret();
+    useSpectrum.setState({ target: 90 });
+    s().hideSecret();
+    s().lockIn();
+    expect(s().phase).toBe("reveal");
+  });
+
+  it("counts a revealed turn when the game is ended early, but not an open one", () => {
+    s().revealSecret();
+    useSpectrum.setState({ target: 50 });
+    s().hideSecret();
+    s().lockIn();
+    s().endGame();
+    expect(scores()).toEqual([4, 0, 0]);
+
+    s().rematch();
+    s().revealSecret();
+    s().hideSecret();
+    s().endGame();
+    expect(s().history).toHaveLength(0);
+  });
+
+  it("sends a half-played game from the one-needle-each version back to setup", async () => {
+    const { settings, players } = s();
+    localStorage.setItem(
+      STORAGE_KEYS.spectrum,
+      JSON.stringify({ version: 2, state: { phase: "guess", settings, players, guesses: [], soloHistory: [] } }),
+    );
+    await useSpectrum.persist.rehydrate();
+    expect(s().phase).toBe("setup");
+    expect(s().players).toEqual(players);
+  });
+
+  it("applies score corrections and clears them for a rematch", () => {
+    s().adjustScore(s().players[1].id, 2);
+    expect(scores()).toEqual([0, 2, 0]);
+    s().rematch();
+    expect(scores()).toEqual([0, 0, 0]);
+  });
+
+  it("opens saves from before this mode existed as a team game", async () => {
+    const old: Partial<Settings> = { ...s().settings };
+    delete old.mode;
+    localStorage.setItem(
+      STORAGE_KEYS.spectrum,
+      JSON.stringify({ version: 1, state: { phase: "setup", settings: old } }),
+    );
+    await useSpectrum.persist.rehydrate();
+    expect(s().settings.mode).toBe("teams");
+    expect(s().players.length).toBeGreaterThan(2);
   });
 });

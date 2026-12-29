@@ -9,13 +9,15 @@ import {
   callingTeam,
   currentGiver,
   currentTeam,
+  isSolo,
+  soloGiver,
   SWAPS_PER_TURN,
   targetSide,
   totalTurns,
   useSpectrum,
 } from "@/store/spectrumStore";
 import { Star } from "../play/Cast";
-import { toneKind } from "../play/kinds";
+import { playerKind, toneKind } from "../play/kinds";
 import Dial from "./Dial";
 
 function useSound() {
@@ -35,6 +37,7 @@ export function Handoff() {
   const s = useSpectrum();
   const team = currentTeam(s);
   const giver = currentGiver(s);
+  const solo = isSolo(s);
   const play = useSound();
 
   return (
@@ -51,12 +54,14 @@ export function Handoff() {
             </button>
           </p>
         )}
-        <Star kind={toneKind(team.tone)} glyph="dial" />
+        <Star kind={solo ? playerKind(s.players, soloGiver(s)?.id) : toneKind(team.tone)} glyph="dial" />
         <h2 className="mt-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-none tracking-[-0.04em]">
-          {team.name}
+          {solo ? giver : team.name}
         </h2>
         <p className="mt-3 max-w-xs text-lg text-ink/75">
-          {giver ? (
+          {solo ? (
+            "You're giving the clue. Everyone else guesses together."
+          ) : giver ? (
             <>
               <strong className="text-ink">{giver}</strong>, you&apos;re giving the clue.
             </>
@@ -138,6 +143,7 @@ export function Guess() {
   const s = useSpectrum();
   const team = currentTeam(s);
   const giver = currentGiver(s);
+  const solo = isSolo(s);
   const play = useSound();
   if (!s.scale) return null;
 
@@ -146,11 +152,10 @@ export function Guess() {
   return (
     <div className="flex min-h-[28rem] flex-col gap-5">
       <div>
-        <Eyebrow>{team.name}, turn the dial</Eyebrow>
+        <Eyebrow>{solo ? "Everyone" : team.name}, turn the dial</Eyebrow>
         <p className="mt-1 text-sm text-ink/65">
-          Talk about {giver ? `${giver}'s` : "the"} clue, then drag the needle
-          to where you think the secret spot is. {giver ?? "The clue-giver"} can&apos;t
-          help you.
+          {solo ? "Talk it over and agree on one spot" : "Talk it over and pick a spot"}: drag the
+          needle, or tap the arrows. {giver ?? "The clue-giver"} can&apos;t help.
         </p>
       </div>
       <div className="inset-well px-3 pb-4 pt-5">
@@ -162,24 +167,24 @@ export function Guess() {
           label={`Guess between ${s.scale.left} and ${s.scale.right}`}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => nudge(-1)} className="btn tone-white" aria-label="Nudge left">
-          ← Nudge
+      <div className="sticky bottom-3 z-[5] mt-auto grid grid-cols-[3.5rem_1fr_3.5rem] gap-2">
+        <button type="button" onClick={() => nudge(-1)} className="btn tone-white min-h-14 px-0 text-lg" aria-label="Nudge left">
+          ←
         </button>
-        <button type="button" onClick={() => nudge(1)} className="btn tone-white" aria-label="Nudge right">
-          Nudge →
+        <button
+          type="button"
+          onClick={() => {
+            play("ding");
+            s.lockIn();
+          }}
+          className="btn tone-game min-h-14 text-lg"
+        >
+          Lock it in
+        </button>
+        <button type="button" onClick={() => nudge(1)} className="btn tone-white min-h-14 px-0 text-lg" aria-label="Nudge right">
+          →
         </button>
       </div>
-      <button
-        type="button"
-        onClick={() => {
-          play("ding");
-          s.lockIn();
-        }}
-        className="btn tone-game mt-auto min-h-14 w-full text-lg"
-      >
-        Lock it in
-      </button>
     </div>
   );
 }
@@ -243,6 +248,7 @@ export function Reveal() {
   const s = useSpectrum();
   const team = currentTeam(s);
   const caller = callingTeam(s);
+  const scorer = isSolo(s) ? currentGiver(s) : team.name;
   const play = useSound();
   const points = pointsFor(s.target, s.needle);
   const callerPoint = callerScores(s.target, s.needle, s.call);
@@ -261,8 +267,8 @@ export function Reveal() {
     <div className="flex min-h-[28rem] flex-col gap-5">
       <div className="flex flex-col items-center text-center">
         <h2 className="font-display text-4xl font-semibold tracking-[-0.04em]">{HEADLINE[points]}</h2>
-        <p className={`tone-${team.tone} chip mt-3 px-4 py-1.5 text-base`}>
-          +{points} for {team.name}
+        <p className={`tone-${isSolo(s) ? "pink" : team.tone} chip mt-3 px-4 py-1.5 text-base`}>
+          +{points} for {scorer}
         </p>
         {s.call && (
           <p className="mt-2 text-sm text-ink/75">
