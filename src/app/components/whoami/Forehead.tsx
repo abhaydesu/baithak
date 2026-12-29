@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { sfx } from "@/lib/sfx";
 import { useGameTimer } from "@/lib/useGameTimer";
+import { useComputer, useHold } from "@/lib/whoami/hold";
 import { nodReader, wordTurn } from "@/lib/whoami/tilt";
 import { useWhoAmI } from "@/store/whoamiStore";
 import { useCountIn } from "../play/CountIn";
@@ -11,13 +12,15 @@ import { useCountIn } from "../play/CountIn";
 const FLASH_MS = 650;
 
 /**
- * The screen everyone else sees: one huge name, readable across a room. It
- * covers the whole phone, and turns itself if the phone is on its side but
- * locked to portrait.
+ * The screen everyone else sees: one huge name, readable across a room. On
+ * a forehead it answers to nods, and turns itself if the phone is on its side
+ * but locked to portrait. Behind the guesser, a friend uses the keys.
  */
 export default function Forehead() {
   const s = useWhoAmI();
   const { muted, answer, finishTurn, go, settings } = s;
+  const behind = useHold(settings.hold) === "behind";
+  const keys = useComputer();
   const started = s.endsAt !== null;
   const count = useCountIn(!started, muted);
   const { ms, running } = useGameTimer({ endsAt: s.endsAt, remainingMs: settings.seconds * 1000 });
@@ -62,6 +65,8 @@ export default function Forehead() {
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   useEffect(() => {
+    // A laptop's hinge or a tablet on a stand isn't nodding.
+    if (behind) return;
     const read = nodReader();
     const onTilt = (e: DeviceOrientationEvent) => {
       // A screen that turned by itself is already the right way up.
@@ -73,6 +78,18 @@ export default function Forehead() {
     };
     window.addEventListener("deviceorientation", onTilt);
     return () => window.removeEventListener("deviceorientation", onTilt);
+  }, [behind]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // Holding it down is one answer, and Alt + ← is the browser's own Back.
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      settle.current(e.key === "ArrowRight");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   // Nothing behind it should scroll when friends tap.
@@ -85,7 +102,8 @@ export default function Forehead() {
   }, []);
 
   const name = s.name ?? "";
-  const longest = Math.max(...name.split(" ").map((w) => w.length), 4);
+  const words = name.split(" ");
+  const longest = Math.max(...words.map((w) => w.length), 4);
 
   return (
     <div className="forehead" data-flash={flash ?? undefined}>
@@ -114,7 +132,13 @@ export default function Forehead() {
               ) : (
                 <h2
                   className="forehead-name"
-                  style={{ "--longest": longest, "--length": Math.max(name.length, 6) } as React.CSSProperties}
+                  style={
+                    {
+                      "--longest": longest,
+                      "--length": Math.max(name.length, 6),
+                      "--lines": Math.min(words.length, 3),
+                    } as React.CSSProperties
+                  }
                 >
                   {name}
                 </h2>
@@ -122,10 +146,10 @@ export default function Forehead() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => settle.current(false)} className="forehead-key">
-                Pass
+                {keys && <span aria-hidden="true">← </span>}Pass
               </button>
               <button type="button" onClick={() => settle.current(true)} className="forehead-key">
-                Got it
+                Got it{keys && <span aria-hidden="true"> →</span>}
               </button>
             </div>
           </>

@@ -415,11 +415,12 @@ export const offlineGames: OfflineGame[] = [
   offlineGame({
     slug: "who-am-i",
     details:
-      "You hold the phone to your forehead with the screen facing out. Everyone can see who you are, except you. They give clues, you guess, and you nod to bring up the next name. Get as many as you can before the time runs out.",
+      "You hold the phone to your forehead with the screen facing out. Everyone can see who you are, except you. They give clues, you guess, and you nod to bring up the next name. Get as many as you can before the time runs out. On a laptop, you sit with your back to the screen instead.",
     props: ["None"],
     steps: [
       "Set up: add your names, choose the time and how many turns each person gets, and pick the packs. You can also add your own names, like friends and teachers.",
       "Forehead: take the phone, tap “It's on my forehead” and hold it there sideways, with the screen facing everyone. It counts down from 3. An iPhone may ask to use motion. Say yes, or the nodding won't work.",
+      "On a laptop or TV: nobody has to lift it. The guesser sits facing everyone with their back to the screen, and a friend presses → for got it or ← for pass. A computer picks this by itself, and you can change it when you set up.",
       "Clues: everyone else describes the name on the screen, acts it out or hums a tune. They can't say any part of the name, spell it or say what it rhymes with.",
       "Got it: when you guess right, nod down so the screen faces the floor, then look straight ahead again. The next name comes up.",
       "Pass: no idea? Look up at the ceiling, and it moves on. Friends can also tap “Got it” or “Pass” for you.",
@@ -427,7 +428,7 @@ export const offlineGames: OfflineGame[] = [
       "Finish: each right answer is a point. After everyone's turns, the most points wins.",
     ],
     note:
-      "Tips: nod with your whole head and come back up before the next one. If your phone doesn't sense the tilt, the two big buttons do the same job. With grandparents, use Bollywood stars or History books. With kids, use Cartoons.",
+      "Tips: nod with your whole head and come back up before the next one. If your phone doesn't sense the tilt, the two big buttons do the same job. With the screen behind you, check there's no mirror or dark window in front. With grandparents, use Bollywood stars or History books. With kids, use Cartoons.",
     extraComponents: [],
   }),
   offlineGame({

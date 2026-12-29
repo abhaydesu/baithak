@@ -4,13 +4,14 @@ import { persist } from "zustand/middleware";
 import { makePlayers, namedPlayers, playerActions, type Player, type PlayerActions } from "@/lib/players";
 import { defaultPrompts, drawPrompt, togglePack, withCustom, type PromptSettings } from "@/lib/prompts";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
+import type { Hold } from "@/lib/whoami/hold";
 import { nameBank } from "@/lib/whoami/names";
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 12;
 
 /**
- * ready    → pass the phone on, and up to the forehead
+ * ready    → the next player gets in place
  * play     → 3, 2, 1, then name after name until the clock runs out
  * review   → what they got, with a chance to fix it
  */
@@ -20,6 +21,8 @@ export interface Settings extends PromptSettings {
   seconds: 60 | 90 | 120;
   /** Turns each. */
   rounds: 1 | 2 | 3;
+  /** Null until someone picks: a computer goes behind you, a phone on your forehead. */
+  hold: Hold | null;
 }
 
 export interface Answer {
@@ -52,7 +55,7 @@ interface WhoState extends PlayerActions {
   resetPlayed: () => void;
   startGame: () => void;
 
-  /** The phone is on the forehead: count down. */
+  /** They're in place: count down. */
   begin: () => void;
   /** The countdown is over: start the clock. */
   go: () => void;
@@ -67,7 +70,7 @@ interface WhoState extends PlayerActions {
   toggleMuted: () => void;
 }
 
-const defaultSettings: Settings = { seconds: 60, rounds: 2, ...defaultPrompts(nameBank) };
+const defaultSettings: Settings = { seconds: 60, rounds: 2, hold: null, ...defaultPrompts(nameBank) };
 
 // ------------------------------------------------------------------ helpers
 

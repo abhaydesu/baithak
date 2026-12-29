@@ -391,7 +391,7 @@ body:has(> .play) > :is(.nav-header, .lp-foot) {
   .forehead-name {
     max-width: 100%;
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, min(150cqw / var(--longest), 46cqh, 16cqw + 6cqh, 420cqw / var(--length)), 11rem);
+    font-size: clamp(1.75rem, min(150cqw / var(--longest), 46cqh, 72cqh / var(--lines), 16cqw + 6cqh, 420cqw / var(--length)), 18rem);
     font-weight: 700;
     letter-spacing: -0.045em;
     line-height: 1.02;

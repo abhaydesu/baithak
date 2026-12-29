@@ -1,5 +1,6 @@
 "use client";
 
+import { useHold } from "@/lib/whoami/hold";
 import { nameBank } from "@/lib/whoami/names";
 import { MAX_PLAYERS, MIN_PLAYERS, useWhoAmI } from "@/store/whoamiStore";
 import PlayersSetup from "../play/PlayersSetup";
@@ -10,14 +11,16 @@ import { Choices, Label } from "../play/TeamsSetup";
 export default function Setup() {
   const s = useWhoAmI();
   const { settings } = s;
+  const hold = useHold(settings.hold);
 
   return (
     <div className="play-setup">
       <div>
         <h2 className="play-h">New game</h2>
         <p className="mt-3 text-lg leading-relaxed text-ink-soft">
-          Hold the phone to your forehead. Everyone can see who you are except
-          you. They give clues, you guess, and you nod to get the next one.
+          {hold === "behind"
+            ? "Sit with your back to the screen. Everyone can see who you are except you. They give clues, you guess, and one of them brings up the next one."
+            : "Hold the phone to your forehead. Everyone can see who you are except you. They give clues, you guess, and you nod to get the next one."}
         </p>
       </div>
 
@@ -30,6 +33,21 @@ export default function Setup() {
         onAdd={s.addPlayer}
         onMove={s.movePlayer}
       />
+
+      <section>
+        <Label>Where the screen goes</Label>
+        <Choices
+          options={[
+            { value: "forehead" as const, label: "On forehead" },
+            { value: "behind" as const, label: "Behind you" },
+          ]}
+          value={hold}
+          onChange={(next) => s.updateSettings({ hold: next })}
+        />
+        <p className="mt-2 text-sm text-ink-soft">
+          {hold === "behind" ? "Best for a laptop, a TV or a tablet on a stand." : "Best for a phone."}
+        </p>
+      </section>
 
       <section>
         <Label>Time for each turn</Label>

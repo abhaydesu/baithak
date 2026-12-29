@@ -1,6 +1,7 @@
 "use client";
 
 import { sfx } from "@/lib/sfx";
+import { useComputer, useHold } from "@/lib/whoami/hold";
 import { askForTilt } from "@/lib/whoami/tilt";
 import { guesser, rightIn, scoreOf, totalTurns, useWhoAmI } from "@/store/whoamiStore";
 import { Holder } from "../play/Cast";
@@ -10,6 +11,8 @@ import { ActionBar } from "../play/PromptPieces";
 export function Ready() {
   const s = useWhoAmI();
   const player = guesser(s);
+  const behind = useHold(s.settings.hold) === "behind";
+  const keys = useComputer();
   if (!player) return null;
   const best = Math.max(0, ...s.players.map((p) => scoreOf(s.history, p.id)));
   const leaders = s.players.filter((p) => scoreOf(s.history, p.id) === best);
@@ -20,7 +23,7 @@ export function Ready() {
         <Holder kind={playerKind(s.players, player.id)} />
       </div>
       <div className="w-full">
-        <p className="font-medium text-ink-soft">Pass the phone to</p>
+        <p className="font-medium text-ink-soft">{behind ? "In the guessing seat" : "Pass the phone to"}</p>
         <h2 className="break-words font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-[-0.04em]">
           {player.name}
         </h2>
@@ -31,23 +34,44 @@ export function Ready() {
         )}
       </div>
       <ul className="inset-well mx-auto w-full max-w-sm space-y-1.5 px-5 py-4 text-left text-sm">
-        <li>Hold it sideways on your forehead, screen out.</li>
-        <li>
-          <strong>Got it?</strong> Nod down at the floor.
-        </li>
-        <li>
-          <strong>No idea?</strong> Look up at the ceiling.
-        </li>
-        <li>Then look straight ahead again.</li>
+        {behind ? (
+          <>
+            <li>Sit facing everyone, with your back to the screen.</li>
+            <li>Everyone else: sit where you can see it, and give clues.</li>
+            <li>
+              {keys ? (
+                <>
+                  One of you works the keys: <strong>→ for got it</strong>, <strong>← for pass</strong>.
+                </>
+              ) : (
+                <>
+                  One of you taps <strong>Got it</strong> or <strong>Pass</strong>.
+                </>
+              )}
+            </li>
+          </>
+        ) : (
+          <>
+            <li>Hold it sideways on your forehead, screen out.</li>
+            <li>
+              <strong>Got it?</strong> Nod down at the floor.
+            </li>
+            <li>
+              <strong>No idea?</strong> Look up at the ceiling.
+            </li>
+            <li>Then look straight ahead again.</li>
+          </>
+        )}
       </ul>
       <ActionBar
         onMain={() => {
           if (!s.muted) sfx.tap();
+          if (behind) return s.begin();
           // Has to start inside the tap, or an iPhone won't ask.
           void askForTilt().then(s.begin);
         }}
       >
-        It&apos;s on my forehead
+        {behind ? "No peeking, start" : "It's on my forehead"}
       </ActionBar>
     </div>
   );
