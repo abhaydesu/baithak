@@ -322,4 +322,130 @@ export const offlineGames: OfflineGame[] = [
       "Tips: don't like a statement? Skip it, and it won't count. Tapped the wrong name? Go back and fix it before the next card. The After dark pack is for adults and stays off until you switch it on. Sips can be chai or nimbu paani, and anyone can keep a story to themselves.",
     extraComponents: [],
   }),
+  offlineGame({
+    slug: "most-likely-to",
+    details:
+      "The phone asks something like “Who's most likely to fall asleep at their own wedding?”. Everyone picks a person in the room at the same moment, and whoever gets the most has to live with it. At the end there's a yearbook with everything each of you was picked for.",
+    props: ["None"],
+    steps: [
+      "Choose how to vote: “Point” counts down and everyone points at once. “In secret” passes the phone round for private votes. “Cards only” shows one card after another with no names, which suits a big group.",
+      "Set up: add your names (not needed for “Cards only”), pick the packs you want, and choose how many cards to play. You can also write your own cards.",
+      "Read the card: one person reads it out. Everyone quietly picks someone. You can pick yourself.",
+      "Point: tap “Count us in”. On “Point!” everyone points at the same time, so nobody can copy. Then tap whoever has the most fingers on them. For a tie, tap everyone who's level.",
+      "Or vote in secret: each person taps a name and passes the phone on. Earlier votes are never shown. You'll see how many votes each person got, but not who gave them.",
+      "Pay up: whoever wins the card takes a sip, takes a bow, or argues their case.",
+      "Finish: after the last card you get the yearbook, with how often each person was picked and what for.",
+    ],
+    note:
+      "Tips: don't like a card? Skip it, and it won't count. With 4 or 5 players, secret votes are more fun because nobody can follow the crowd. The After dark pack is for adults and stays off until you switch it on. Keep it to things people can laugh about.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "paranoia",
+    details:
+      "One person reads a question nobody else can see, like “Who here gives the worst gifts?”, and answers it out loud with a name. Everyone hears the name. Only a coin toss decides whether they ever hear the question.",
+    props: ["None"],
+    steps: [
+      "Set up: add everyone's names in the order you're sitting, choose how many questions each person answers, and pick your packs. You can also write your own questions.",
+      "Take the phone: when it's your turn, make sure nobody can see the screen, then open your question.",
+      "Say a name: answer with the name of someone in the room, out loud. Say only the name, never the question. Then tap that name on the phone.",
+      "Call the coin: the person you named calls heads or tails.",
+      "Called it: the question is shown to everyone. You may have to explain yourself.",
+      "Wrong call: it stays secret. With “Pay to know” on, they can take a sip or a dare to see it anyway. Otherwise the phone moves on and they're left wondering.",
+      "Finish: when everyone has answered, you'll see who was named the most and every question that came out. The ones that stayed secret stay secret here too.",
+    ],
+    note:
+      "Tips: a straight face is half the game, so don't laugh at the question. Don't like it? Skip it before you say a name. Some questions are compliments, which is why it's so hard to tell. The After dark pack is for adults and stays off until you switch it on.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "higher-or-lower",
+    details:
+      "A card is face up. Will the next one be higher or lower? Every right guess adds one to the pot, and a wrong guess gives you all of it. Once you've had enough right guesses you can pass the phone on, and the pot goes with it.",
+    props: ["None (the cards are on the phone)"],
+    steps: [
+      "Set up: add your names in the order you're sitting. Choose whether the pot is sips or penalty points, and how many right guesses you need before you can pass (2 is a good start).",
+      "Guess: look at the card and tap “Higher” or “Lower”. 2 is the lowest card and the ace is the highest.",
+      "Right: the pot grows by one. Once you have enough right guesses, choose: pass it on, or push your luck.",
+      "Pass: the next person starts with your card and your pot. A big pot is a lovely thing to give a friend.",
+      "Wrong: you take everything in the pot. It goes back to one, and the phone moves on.",
+      "Same number: that counts as wrong, and you take double.",
+      "Finish: the game ends when the cards run out. Whoever has taken the fewest wins.",
+    ],
+    note:
+      "Tips: on a 7, 8 or 9 it's close to a coin toss, so pass if you can. The number of cards left is at the top. With 6 or more players, use two decks so everyone gets a few turns. Sips can be chai, juice or water.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "would-you-rather",
+    details:
+      "The phone shows two choices, like “give up chai forever” or “give up rice forever”. Everyone has to pick one. Then either the smaller side pays, or one person from each side tries to win the others over.",
+    props: ["None"],
+    steps: [
+      "Choose how to play: “Quick” makes the smaller side take a sip. “Debate” gives one person from each side 30 seconds to change minds. “Cards only” shows one card after another with no names.",
+      "Set up: add your names (not needed for “Cards only”), pick the packs you want, and choose how many cards to play. You can also write your own.",
+      "Read the card: one person reads out both choices. Everyone decides without saying anything. “Neither” isn't allowed.",
+      "Hands up: tap “We've decided”. After 3, 2, 1, everyone shows their side at once: one hand for pink, two for blue. Tap everyone who's pink, and the rest stay blue.",
+      "Quick: the smaller side takes a sip and explains itself. If it's level, everyone sips. If you all agree, nobody does.",
+      "Debate: the phone picks a speaker from each side, and each gets 30 seconds. Then tap whoever changed sides. Every mind changed is a point for the speaker who did it.",
+      "Finish: you'll see who sipped or won the most, which two of you think alike, and which two never agree.",
+    ],
+    note:
+      "Tips: don't like a card? Skip it, and it won't count. If someone says “it depends”, make them pick before they ask anything. Sips can be chai, juice or water. The After dark pack is for adults and stays off until you switch it on.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "guess-the-movie-by-emoji",
+    details:
+      "A handful of emoji stand for a movie. Everyone looks at the same phone, and the first to shout the right title gets the points. There are Bollywood classics, new Hindi films, South Indian hits, Hollywood, animation and superheroes.",
+    props: ["None"],
+    steps: [
+      "Set up: add your names, or type team names if you're playing in teams. Pick the packs your group would know, and choose the clock and how many movies to play.",
+      "Put the phone where everyone can see it. A laptop or TV works even better.",
+      "Guess: read the emoji and shout the title. Some tell the story, others spell out the name. The number of words is at the top.",
+      "Stuck: tap “Hint” to see who's in it and when it came out. Tap “Letters” for the first letter of each word. Each one takes a point off, for everybody.",
+      "Answer: tap “Show answer” as soon as someone is sure, or when the time is up.",
+      "Give the points: tap whoever said it first. That's 3 points without hints, 2 after one and 1 after two. If nobody got it, just go on.",
+      "Finish: after the last movie you'll see the scores and the full list.",
+    ],
+    note:
+      "Tips: agree on how strict you are before you start. “Munna Bhai” for “Munna Bhai M.B.B.S.” should count. If two people shout together, give it to whoever has fewer points. With grandparents or kids in the room, the Animated and Bollywood classics packs are the safest.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "who-am-i",
+    details:
+      "You hold the phone to your forehead with the screen facing out. Everyone can see who you are, except you. They give clues, you guess, and you nod to bring up the next name. Get as many as you can before the time runs out.",
+    props: ["None"],
+    steps: [
+      "Set up: add your names, choose the time and how many turns each person gets, and pick the packs. You can also add your own names, like friends and teachers.",
+      "Forehead: take the phone, tap “It's on my forehead” and hold it there sideways, with the screen facing everyone. It counts down from 3. An iPhone may ask to use motion. Say yes, or the nodding won't work.",
+      "Clues: everyone else describes the name on the screen, acts it out or hums a tune. They can't say any part of the name, spell it or say what it rhymes with.",
+      "Got it: when you guess right, nod down so the screen faces the floor, then look straight ahead again. The next name comes up.",
+      "Pass: no idea? Look up at the ceiling, and it moves on. Friends can also tap “Got it” or “Pass” for you.",
+      "Time's up: you'll see every name you had. If one was wrong or unfair, tap it to change it.",
+      "Finish: each right answer is a point. After everyone's turns, the most points wins.",
+    ],
+    note:
+      "Tips: nod with your whole head and come back up before the next one. If your phone doesn't sense the tilt, the two big buttons do the same job. With grandparents, use Bollywood stars or History books. With kids, use Cartoons.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "drawing-telephone",
+    details:
+      "The first person gets a silly idea, like “a goat eating homework”. One person draws it, the next guesses what the drawing is, the next draws that guess, and so on round the circle. Each person only sees what the last one did. Then you look at the whole chain together.",
+    props: ["None (you draw on the screen, and a tablet is best)"],
+    steps: [
+      "Set up: add your names in the order you're sitting. Choose how many times to go round and how long each drawing can take.",
+      "Start: the first person picks one of three ideas, or writes their own. With an even number of players they draw it too. With an odd number, the next person does, so that every chain ends with a guess.",
+      "Draw: draw the words at the top of the screen. No letters or numbers. Tap “Done, hide it” and pass it on.",
+      "Guess: the next person sees only the drawing and writes what they think it is. A few words are enough.",
+      "Pass it on: the next person draws that guess, and it goes on until everyone has had a turn.",
+      "Gather round: go through the chain together, one step at a time. Then decide if the idea survived.",
+      "Finish: someone else starts the next chain. At the end you can look at all of them again.",
+    ],
+    note:
+      "Tips: don't explain your drawing until the end. 4 to 8 players is best, because with more people the wait gets long. Give the ones who are waiting something else to do, like choosing the next game. Nothing you draw leaves your device.",
+    extraComponents: [],
+  }),
 ];

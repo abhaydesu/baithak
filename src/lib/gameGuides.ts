@@ -9,9 +9,15 @@ import { imposterCategories } from "./imposter/words";
 import { rankPacks } from "./rank/topics";
 import { spectrumPacks } from "./spectrum/prompts";
 import { spyPacks } from "./spymaster/words";
+import { movieCount } from "./emoji/movies";
+import { likelyCount } from "./likely/prompts";
 import { neverCount } from "./never/statements";
+import { paranoiaCount } from "./paranoia/questions";
+import { ratherCount } from "./rather/prompts";
+import { phraseCount } from "./telephone/phrases";
 import { originalQuestions } from "./top9/originals";
 import { quizPacks } from "./weakest/questions";
+import { nameCount } from "./whoami/names";
 import { pictionaryCategories } from "./words/pictionary";
 
 /**
@@ -51,6 +57,12 @@ export const COUNTS = {
   spymaster: count(spyPacks.map((p) => p.words)),
   quiz: count(quizPacks.map((p) => p.questions)),
   never: neverCount,
+  likely: likelyCount,
+  paranoia: paranoiaCount,
+  rather: ratherCount,
+  movies: movieCount,
+  names: nameCount,
+  phrases: phraseCount,
   blind: blindTopics.length,
   top9: surveyMeta.total + originalQuestions.length,
   top9Desi: originalQuestions.filter((q) => q.categories.includes("desi")).length,
@@ -554,6 +566,224 @@ export const gameGuides: Record<string, GameGuide> = {
         question: "How many people can play?",
         answer:
           "2 to 12 with names and scores. For a bigger group choose “Cards only”, where people keep count on their own hands.",
+      },
+    ],
+  },
+
+  "most-likely-to": {
+    metaTitle: "Most Likely To: play free on one phone, with questions",
+    metaDescription: `Play Most Likely To with friends on one phone. ${down(COUNTS.likely)}+ questions, a countdown to point, secret votes, and a yearbook at the end. No app, no sign-up.`,
+    otherNames: ["Who's Most Likely To", "Who Is Most Likely To"],
+    faqs: [
+      {
+        question: "How do you play Most Likely To?",
+        answer:
+          "Someone reads a card, like “Who's most likely to miss their own flight?”. On the count of three everyone points at the person they think it is. Whoever gets the most fingers takes a sip, or defends themselves.",
+      },
+      {
+        question: "Can we vote without everyone seeing?",
+        answer:
+          "Yes. Choose “In secret” and the phone goes round for private votes. You see how many votes each person got, never who voted for whom.",
+      },
+      {
+        question: "What happens if it's a tie?",
+        answer: "Everyone who's level gets the card. If it's too close to call, you can say so and move on.",
+      },
+      {
+        question: "How many people do you need?",
+        answer:
+          "At least 3, and 5 or more is better. It takes up to 12 names. For a bigger group choose “Cards only”, which needs no names.",
+      },
+      {
+        question: "Are the questions fine for family?",
+        answer:
+          "The usual packs are about habits, food, travel and everyday chaos. The After dark pack is for adults, and it's off until someone switches it on.",
+      },
+    ],
+  },
+
+  paranoia: {
+    metaTitle: "Paranoia game: play free on one phone, with questions",
+    metaDescription: `Play the Paranoia party game on one phone. ${down(COUNTS.paranoia)}+ secret questions and a built-in coin toss, for 3 to 12 friends. With or without drinks, no sign-up.`,
+    otherNames: ["The Paranoia game", "Whisper game"],
+    faqs: [
+      {
+        question: "How do you play Paranoia?",
+        answer:
+          "One person reads a secret question and answers it out loud with the name of someone in the room. That person calls a coin toss. If they get it right, everyone hears the question. If not, it stays a secret.",
+      },
+      {
+        question: "What are good Paranoia questions?",
+        answer:
+          "Ones where the answer is always a person in the room, and where not knowing hurts: “Who here gives the worst gifts?” or “Who has the best secret?”. Mixing in a few compliments makes it much harder to guess.",
+      },
+      {
+        question: "Can you play Paranoia without drinking?",
+        answer:
+          "Yes. The coin decides everything. If you leave “Pay to know” on, the price can be a dare instead of a sip.",
+      },
+      {
+        question: "Do we need to whisper the questions?",
+        answer:
+          "No. In the usual version you whisper a question to the person next to you. Here the phone shows it to you privately, so nobody has to think one up or overhear it.",
+      },
+      {
+        question: "How many players is best?",
+        answer: "5 to 8. It works with 3, but with so few names people guess quickly. The most is 12.",
+      },
+    ],
+  },
+
+  "higher-or-lower": {
+    metaTitle: "Higher or Lower card game: play free on one phone",
+    metaDescription:
+      "Play the Higher or Lower card game with friends on one phone, no deck needed. Guess the next card, grow the pot, and pass it on in time. 2 to 12 players.",
+    otherNames: ["Hi-Lo", "High Low", "High or Low"],
+    faqs: [
+      {
+        question: "How do you play Higher or Lower?",
+        answer:
+          "Look at the card and say if the next one will be higher or lower. Each right guess adds one to the pot. A wrong guess means you take the whole pot, and the next person starts again from one.",
+      },
+      {
+        question: "What if the next card is the same?",
+        answer: "It counts as wrong, and you take double.",
+      },
+      {
+        question: "Is the ace high or low?",
+        answer: "High. The order is 2 to 10, then jack, queen, king and ace.",
+      },
+      {
+        question: "When should you pass?",
+        answer:
+          "When the card is a 7, 8 or 9, because the next one could go either way. On a 2, a 3, a king or an ace the odds are with you, so keep going and hand on a bigger pot.",
+      },
+      {
+        question: "Can you play it without drinks?",
+        answer: "Yes. Switch the pot to penalty points. Whoever has the fewest when the cards run out wins.",
+      },
+    ],
+  },
+
+  "would-you-rather": {
+    metaTitle: "Would You Rather: play free on one phone, with questions",
+    metaDescription: `Play Would You Rather with friends on one phone. ${down(COUNTS.rather)}+ questions, from funny to actually hard, with Indian ones. Add a 30-second debate, or just read them out.`,
+    otherNames: ["WYR", "This or That"],
+    faqs: [
+      {
+        question: "How do you play Would You Rather?",
+        answer:
+          "Someone reads out two choices and everyone has to pick one at the same moment. Then you compare. Here the smaller side takes a sip, or a speaker from each side gets 30 seconds to change people's minds.",
+      },
+      {
+        question: "What makes a good Would You Rather question?",
+        answer:
+          "It splits the room. If everyone picks the same side, one of the choices was too easy. “Eat only pani puri for a week, or only khichdi?” works because both are fine for a day.",
+      },
+      {
+        question: "Can you say neither?",
+        answer: "No, that's the whole game. If a card really doesn't suit your group, skip it and it won't count.",
+      },
+      {
+        question: "Can you play it on a road trip or with two people?",
+        answer:
+          "Yes. Choose “Cards only”. It needs no names and no tapping apart from “Next card”. The other two ways to play need at least 3 people.",
+      },
+      {
+        question: "Are the questions clean?",
+        answer:
+          "The usual packs are fine for a mixed group. There's a separate After dark pack for adults, and it's off until someone switches it on.",
+      },
+    ],
+  },
+
+  "guess-the-movie-by-emoji": {
+    metaTitle: "Guess the Movie by Emoji: Bollywood and Hollywood quiz",
+    metaDescription: `Guess the movie by emoji with friends on one phone. ${down(COUNTS.movies)}+ films: Bollywood, South Indian, Hollywood and animated, with hints, answers and scores. Free.`,
+    otherNames: ["Emoji movie quiz", "Emoji movie game"],
+    faqs: [
+      {
+        question: "How do you play Guess the Movie by Emoji?",
+        answer:
+          "The phone shows a few emoji that stand for a movie. The first person to shout the title gets 3 points. Hints show the actors, then the first letters, and each one takes a point off.",
+      },
+      {
+        question: "Are there Bollywood movies?",
+        answer:
+          "Yes, two packs of them: classics like Sholay and Lagaan, and newer ones like 3 Idiots and Stree. There's also a pack of South Indian films, with RRR, Kantara and Premam.",
+      },
+      {
+        question: "Can we play in teams?",
+        answer: "Yes. Type team names where it asks for players, and give the points to the team that said it first.",
+      },
+      {
+        question: "Do we get the answers?",
+        answer: "Yes. Tap “Show answer” any time. At the end there's a list of every movie you played.",
+      },
+      {
+        question: "Is it fine for kids?",
+        answer: "Choose only the Animated pack. It's all Disney, Pixar and similar films. You can turn the clock off too.",
+      },
+    ],
+  },
+
+  "who-am-i": {
+    metaTitle: "Who Am I game: phone on your forehead, free, no app",
+    metaDescription: `Play Who Am I with a phone on your forehead. ${down(COUNTS.names)}+ names: Bollywood stars, cricketers, cartoons and more. Nod for right, look up to pass. No app, no sign-up.`,
+    otherNames: ["Forehead game", "Guess the name", "Celebrity heads"],
+    faqs: [
+      {
+        question: "How do you play Who Am I on a phone?",
+        answer:
+          "Hold the phone to your forehead with the screen facing your friends. They describe the name on it without saying it. Nod down when you get it right, or look up at the ceiling to pass. You have 60 seconds.",
+      },
+      {
+        question: "Do I have to download an app?",
+        answer: "No. It runs in your phone's browser, and there's nothing to install or sign up for.",
+      },
+      {
+        question: "Why isn't tilting working?",
+        answer:
+          "On an iPhone, the browser asks for permission to use motion when you start your first turn. If you said no, close the page, open it again and say yes. You can always use the two buttons instead.",
+      },
+      {
+        question: "Can we add our own names?",
+        answer:
+          "Yes. Open “Write your own” and type one name per line. Friends, cousins and teachers are usually funnier than film stars.",
+      },
+      {
+        question: "Which pack is best for kids?",
+        answer: "Cartoons, from Doraemon and Chhota Bheem to Elsa. Turn the other packs off.",
+      },
+    ],
+  },
+
+  "drawing-telephone": {
+    metaTitle: "Drawing Telephone game: play on one phone or tablet",
+    metaDescription: `Play Drawing Telephone in person on one phone or iPad. Draw, pass, guess, pass, then see how it went wrong. ${down(COUNTS.phrases)}+ ideas, 3 to 12 players, free, no sign-up.`,
+    otherNames: ["Broken Picture Telephone", "Telephone Pictionary", "Draw and guess chain"],
+    faqs: [
+      {
+        question: "How do you play Drawing Telephone?",
+        answer:
+          "One person draws an idea. The next sees only the drawing and writes a guess. The next sees only the guess and draws it. It goes round everyone, and then you compare the start with the end.",
+      },
+      {
+        question: "Can you play it on one device?",
+        answer:
+          "Yes, this version is made for that. The phone or tablet goes round the circle, and it hides everything between turns.",
+      },
+      {
+        question: "How many players do you need?",
+        answer: "At least 3. It's best with 4 to 8, and works with up to 12, though people wait longer for their turn.",
+      },
+      {
+        question: "Do you have to be good at drawing?",
+        answer: "No, it's better if you aren't. The bad drawings are what make the chain go wrong.",
+      },
+      {
+        question: "Are the drawings saved online?",
+        answer: "No. They stay in your browser and are replaced when you start a new game.",
       },
     ],
   },

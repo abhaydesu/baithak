@@ -43,7 +43,14 @@ export const SCENES: Record<string, Scene> = {
   "forbidden-words": { field: "blush", who: [{ kind: "dhoom", pose: "right", at: [40, 59, 60] }], glyph: [77, 32, 42, 8] },
   "blind-ranking": { field: "lemon", who: [{ kind: "chhotu", pose: "left", at: [60, 59, 58] }], glyph: [24, 33, 44, -6] },
   spymaster: { field: "plum", who: [{ kind: "chupa", pose: "right", at: [40, 59, 60] }], glyph: [77, 32, 40, 8] },
-  "never-have-i-ever": { field: "mint", who: [{ kind: "rangu", pose: "left", at: [60, 59, 60] }], glyph: [23, 33, 44, -8] },
+  "never-have-i-ever": { field: "mint", who: [{ kind: "rangu", pose: "left", at: [60, 59, 60] }], glyph: [22, 31, 42, -8] },
+  "most-likely-to": { field: "lemon", who: [{ kind: "dhoom", pose: "right", at: [40, 60, 58] }], glyph: [77, 33, 44, -6] },
+  paranoia: { field: "plum", who: [{ kind: "chupa", pose: "left", at: [60, 59, 60] }], glyph: [23, 32, 42, -6] },
+  "higher-or-lower": { field: "sky", who: [{ kind: "mukhiya", pose: "right", at: [40, 59, 60] }], glyph: [77, 33, 46, 6] },
+  "would-you-rather": { field: "blush", who: [{ kind: "chhotu", pose: "right", at: [38, 60, 58] }], glyph: [75, 40, 52] },
+  "guess-the-movie-by-emoji": { field: "pine", who: [{ kind: "dhoom", pose: "left", at: [61, 59, 58] }], glyph: [24, 35, 46, -8] },
+  "who-am-i": { field: "lilac", who: [{ kind: "chupa", at: [50, 62, 62] }], glyph: [50, 31, 46] },
+  "drawing-telephone": { field: "sand", who: [{ kind: "rangu", pose: "left", at: [62, 59, 58] }], glyph: [25, 36, 48, -4] },
 };
 
 export const sceneFor = (slug: string): Scene => SCENES[slug] ?? SCENES["top-9"];

@@ -95,7 +95,7 @@ describe("static components", () => {
     expect(screen.getByText("Spymaster")).toBeInTheDocument();
     expect(screen.getByText("Forbidden Words")).toBeInTheDocument();
     expect(screen.queryByText("Spectrum")).toBeNull();
-    pick(/^Game type/, /Icebreaker & debate/);
+    pick(/^Game type/, /Party & icebreakers/);
     expect(screen.getByText("Spectrum")).toBeInTheDocument();
     expect(screen.getByText("Blind Ranking")).toBeInTheDocument();
     expect(screen.queryByText("Spymaster")).toBeNull();

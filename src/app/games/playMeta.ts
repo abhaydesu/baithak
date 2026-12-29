@@ -80,6 +80,34 @@ const META = {
     storageKey: STORAGE_KEYS.never,
     detailsHref: "/games/offline/never-have-i-ever",
   },
+  "most-likely-to": {
+    storageKey: STORAGE_KEYS.likely,
+    detailsHref: "/games/offline/most-likely-to",
+  },
+  paranoia: {
+    storageKey: STORAGE_KEYS.paranoia,
+    detailsHref: "/games/offline/paranoia",
+  },
+  "higher-or-lower": {
+    storageKey: STORAGE_KEYS.hilo,
+    detailsHref: "/games/offline/higher-or-lower",
+  },
+  "would-you-rather": {
+    storageKey: STORAGE_KEYS.rather,
+    detailsHref: "/games/offline/would-you-rather",
+  },
+  "guess-the-movie-by-emoji": {
+    storageKey: STORAGE_KEYS.emoji,
+    detailsHref: "/games/offline/guess-the-movie-by-emoji",
+  },
+  "who-am-i": {
+    storageKey: STORAGE_KEYS.whoami,
+    detailsHref: "/games/offline/who-am-i",
+  },
+  "drawing-telephone": {
+    storageKey: STORAGE_KEYS.telephone,
+    detailsHref: "/games/offline/drawing-telephone",
+  },
 } satisfies Record<string, PlayableGameMeta>;
 
 export type PlayableSlug = keyof typeof META;

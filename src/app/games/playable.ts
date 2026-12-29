@@ -5,18 +5,25 @@ import BombGame from "@/app/components/bomb/BombGame";
 import CategoriesGame from "@/app/components/categories/CategoriesGame";
 import CharadesGame from "@/app/components/charades/CharadesGame";
 import DumbCharadesGame from "@/app/components/dumb-charades/DumbCharadesGame";
+import EmojiGame from "@/app/components/emoji/EmojiGame";
 import ForbiddenGame from "@/app/components/forbidden/ForbiddenGame";
 import FiveSecondGame from "@/app/components/five-second/FiveSecondGame";
+import HiloGame from "@/app/components/hilo/HiloGame";
 import HotSeatGame from "@/app/components/hot-seat/HotSeatGame";
 import ImposterGame from "@/app/components/imposter/ImposterGame";
+import LikelyGame from "@/app/components/likely/LikelyGame";
 import MafiaGame from "@/app/components/mafia/MafiaGame";
 import NeverGame from "@/app/components/never/NeverGame";
+import ParanoiaGame from "@/app/components/paranoia/ParanoiaGame";
 import PictionaryGame from "@/app/components/pictionary/PictionaryGame";
 import RankGame from "@/app/components/rank/RankGame";
+import RatherGame from "@/app/components/rather/RatherGame";
 import SpymasterGame from "@/app/components/spymaster/SpymasterGame";
 import SpectrumGame from "@/app/components/spectrum/SpectrumGame";
+import TelephoneGame from "@/app/components/telephone/TelephoneGame";
 import Top9Game from "@/app/components/top9/Top9Game";
 import WeakestGame from "@/app/components/weakest/WeakestGame";
+import WhoAmIGame from "@/app/components/whoami/WhoAmIGame";
 import {
   isPlayable,
   playableMeta,
@@ -47,6 +54,13 @@ const GAME_COMPONENTS: Record<PlayableSlug, ComponentType> = {
   "blind-ranking": BlindGame,
   spymaster: SpymasterGame,
   "never-have-i-ever": NeverGame,
+  "most-likely-to": LikelyGame,
+  paranoia: ParanoiaGame,
+  "higher-or-lower": HiloGame,
+  "would-you-rather": RatherGame,
+  "guess-the-movie-by-emoji": EmojiGame,
+  "who-am-i": WhoAmIGame,
+  "drawing-telephone": TelephoneGame,
 };
 
 /**

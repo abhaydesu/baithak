@@ -8,7 +8,7 @@ import type { GameGroup } from "@/lib/homeStats";
 import GameScene from "./GameScene";
 import { Bubbly, CtaLink, useHoverState, type BubblyName } from "./Icons";
 
-const MOOD_ICONS: Record<string, BubblyName> = { all: "sparkles", bluff: "eye", act: "edit", fast: "zap" };
+const MOOD_ICONS: Record<string, BubblyName> = { all: "sparkles", bluff: "eye", spill: "message", act: "edit", fast: "zap" };
 
 function Mood({ id, title, pressed, onClick }: { id: string; title: string; pressed: boolean; onClick: () => void }) {
   const [state, hover] = useHoverState();

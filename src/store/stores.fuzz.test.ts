@@ -7,18 +7,25 @@ import { useBomb } from "./bombStore";
 import { useCategories } from "./categoriesStore";
 import { useCharades } from "./charadesStore";
 import { useDumbCharades } from "./dumbCharadesStore";
+import { useEmoji } from "./emojiStore";
 import { useFiveSecond } from "./fiveSecondStore";
 import { useForbidden } from "./forbiddenStore";
+import { useHilo } from "./hiloStore";
 import { useHotSeat } from "./hotSeatStore";
 import { useImposter } from "./imposterStore";
+import { useLikely } from "./likelyStore";
 import { useMafia } from "./mafiaStore";
 import { useNever } from "./neverStore";
+import { useParanoia } from "./paranoiaStore";
 import { usePictionary } from "./pictionaryStore";
 import { useRank } from "./rankStore";
+import { useRather } from "./ratherStore";
 import { useSpectrum } from "./spectrumStore";
 import { useSpymaster } from "./spymasterStore";
+import { useTelephone } from "./telephoneStore";
 import { useTop9 } from "./top9Store";
 import { useWeakest } from "./weakestStore";
+import { useWhoAmI } from "./whoamiStore";
 
 type Store = UseBoundStore<StoreApi<Record<string, unknown>>> & {
   persist?: { rehydrate: () => Promise<void> | void };
@@ -32,7 +39,10 @@ const stores: [string, Store][] = [
   ["top9", useTop9], ["weakest", useWeakest],
   ["spectrum", useSpectrum], ["forbidden", useForbidden],
   ["blind", useBlind], ["spymaster", useSpymaster],
-  ["never", useNever],
+  ["never", useNever], ["likely", useLikely],
+  ["paranoia", useParanoia], ["hilo", useHilo],
+  ["rather", useRather], ["emoji", useEmoji],
+  ["whoami", useWhoAmI], ["telephone", useTelephone],
 ] as unknown as [string, Store][];
 
 /** Seeded PRNG so failures reproduce. */

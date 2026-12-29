@@ -14,6 +14,9 @@ import ForbiddenGame from "./forbidden/ForbiddenGame";
 import HotSeatGame from "./hot-seat/HotSeatGame";
 import ImposterGame from "./imposter/ImposterGame";
 import MafiaGame from "./mafia/MafiaGame";
+import EmojiGame from "./emoji/EmojiGame";
+import HiloGame from "./hilo/HiloGame";
+import LikelyGame from "./likely/LikelyGame";
 import NeverGame from "./never/NeverGame";
 import PictionaryGame from "./pictionary/PictionaryGame";
 import RankGame from "./rank/RankGame";
@@ -31,7 +34,18 @@ import { useForbidden } from "@/store/forbiddenStore";
 import { useHotSeat } from "@/store/hotSeatStore";
 import { useImposter } from "@/store/imposterStore";
 import { useMafia } from "@/store/mafiaStore";
+import { useHilo } from "@/store/hiloStore";
+import { useLikely } from "@/store/likelyStore";
 import { useNever } from "@/store/neverStore";
+import { useParanoia } from "@/store/paranoiaStore";
+import ParanoiaGame from "./paranoia/ParanoiaGame";
+import RatherGame from "./rather/RatherGame";
+import TelephoneGame from "./telephone/TelephoneGame";
+import WhoAmIGame from "./whoami/WhoAmIGame";
+import { useTelephone } from "@/store/telephoneStore";
+import { useWhoAmI } from "@/store/whoamiStore";
+import { useEmoji } from "@/store/emojiStore";
+import { useRather } from "@/store/ratherStore";
 import { usePictionary } from "@/store/pictionaryStore";
 import { useRank } from "@/store/rankStore";
 import { useSpectrum } from "@/store/spectrumStore";
@@ -63,6 +77,13 @@ const games: [string, ComponentType, { getState: () => Record<string, unknown>; 
   ["blind ranking", BlindGame, useBlind as never],
   ["spymaster", SpymasterGame, useSpymaster as never],
   ["never have i ever", NeverGame, useNever as never],
+  ["most likely to", LikelyGame, useLikely as never],
+  ["paranoia", ParanoiaGame, useParanoia as never],
+  ["higher or lower", HiloGame, useHilo as never],
+  ["would you rather", RatherGame, useRather as never],
+  ["emoji movies", EmojiGame, useEmoji as never],
+  ["who am i", WhoAmIGame, useWhoAmI as never],
+  ["drawing telephone", TelephoneGame, useTelephone as never],
 ];
 
 describe.each(games)("%s UI", (_name, Game, store) => {

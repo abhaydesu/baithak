@@ -26,6 +26,13 @@ export type CharacterKind =
   | "ranker"
   | "spy"
   | "confessor"
+  | "accuser"
+  | "whisperer"
+  | "dealer"
+  | "decider"
+  | "usher"
+  | "nobody"
+  | "operator"
   | "host";
 
 /** How the phone gets used at the table. Some games can be played more than one way. */
@@ -43,7 +50,7 @@ export const GAME_TYPES: readonly { id: GameType; label: string }[] = [
   { id: "acting-drawing", label: "Acting & drawing" },
   { id: "word-speed", label: "Word games" },
   { id: "quiz-trivia", label: "Quiz & trivia" },
-  { id: "icebreaker-debate", label: "Icebreaker & debate" },
+  { id: "icebreaker-debate", label: "Party & icebreakers" },
 ] as const;
 
 export const GAME_TYPE_LABELS: Record<GameType, string> = Object.fromEntries(
@@ -349,6 +356,111 @@ export const offlineCatalogGames: CatalogGame[] = [
     duration: "15–40 min",
     needs: [],
     keywords: ["party", "drinking game", "drinks", "10 fingers", "ten fingers", "confessions", "truth", "secrets", "questions", "after dark", "adults"],
+  },
+  {
+    slug: "most-likely-to",
+    title: "Most Likely To",
+    tagline:
+      "Who's most likely to miss their own flight? Count to three, point at someone, and see who your friends think you are.",
+    href: "/games/offline/most-likely-to",
+    phone: ["middle", "pass"],
+    type: "icebreaker-debate",
+    tone: "yellow",
+    character: "accuser",
+    players: "3–12",
+    duration: "15–30 min",
+    needs: [],
+    keywords: ["party", "drinking game", "drinks", "who's most likely to", "whos most likely to", "pointing", "vote", "secret vote", "friends", "questions", "after dark", "adults"],
+  },
+  {
+    slug: "paranoia",
+    title: "Paranoia",
+    tagline:
+      "You read a secret question and say someone's name out loud. They only find out why if they win the coin toss.",
+    href: "/games/offline/paranoia",
+    phone: ["pass"],
+    type: "icebreaker-debate",
+    tone: "purple",
+    character: "whisperer",
+    players: "3–12",
+    duration: "15–40 min",
+    needs: [],
+    keywords: ["party", "drinking game", "drinks", "whisper", "secret question", "coin toss", "coin flip", "heads or tails", "friends", "questions", "after dark", "adults"],
+  },
+  {
+    slug: "higher-or-lower",
+    title: "Higher or Lower",
+    tagline:
+      "Guess if the next card is higher or lower. The pot grows with every right guess, so pass it on before it lands on you.",
+    href: "/games/offline/higher-or-lower",
+    phone: ["pass"],
+    type: "icebreaker-debate",
+    tone: "red",
+    character: "dealer",
+    players: "2–12",
+    duration: "10–20 min",
+    needs: [],
+    keywords: ["party", "drinking game", "drinks", "cards", "card game", "deck", "hi lo", "hi-lo", "high low", "luck", "push your luck"],
+  },
+  {
+    slug: "would-you-rather",
+    title: "Would You Rather",
+    tagline:
+      "Two choices, and you have to take one. The smaller side pays up, or argue it out and win people over.",
+    href: "/games/offline/would-you-rather",
+    phone: ["middle"],
+    type: "icebreaker-debate",
+    tone: "pink",
+    character: "decider",
+    players: "3–12",
+    duration: "15–40 min",
+    needs: [],
+    keywords: ["wyr", "this or that", "dilemma", "choices", "debate", "argue", "questions", "party", "road trip", "couples", "friends", "after dark"],
+  },
+  {
+    slug: "guess-the-movie-by-emoji",
+    title: "Guess the Movie by Emoji",
+    tagline:
+      "Movies told in emoji, from Sholay to Shrek. Shout the title first, and use the hints if you're stuck.",
+    href: "/games/offline/guess-the-movie-by-emoji",
+    phone: ["middle"],
+    type: "quiz-trivia",
+    tone: "green",
+    character: "usher",
+    players: "2–12",
+    duration: "10–25 min",
+    needs: [],
+    keywords: ["emoji", "emojis", "emoji quiz", "emoji movie quiz", "film", "films", "bollywood", "hollywood", "south indian", "tollywood", "cinema", "teams", "family"],
+  },
+  {
+    slug: "who-am-i",
+    title: "Who Am I?",
+    tagline:
+      "Phone on your forehead, a famous name on the screen. Everyone gives you clues, and you nod when you've got it.",
+    href: "/games/offline/who-am-i",
+    phone: ["pass"],
+    type: "acting-drawing",
+    tone: "blue",
+    character: "nobody",
+    players: "2–12",
+    duration: "10–30 min",
+    needs: [],
+    keywords: ["forehead", "phone on forehead", "head", "tilt", "guess the name", "celebrity", "famous people", "characters", "clues", "describe", "family", "kids"],
+  },
+  {
+    slug: "drawing-telephone",
+    title: "Drawing Telephone",
+    tagline:
+      "Draw it, pass it on, guess it, pass it on. See what a cow on a scooter has turned into by the end.",
+    href: "/games/offline/drawing-telephone",
+    phone: ["pass"],
+    type: "acting-drawing",
+    tone: "purple",
+    character: "operator",
+    players: "3–12",
+    duration: "10–40 min",
+    needs: [],
+    keywords: ["draw", "drawing", "sketch", "telephone pictionary", "broken picture telephone", "chinese whispers", "pass the drawing", "ipad", "tablet", "art", "family", "kids"],
   },
 ];
 
