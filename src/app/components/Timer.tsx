@@ -10,6 +10,7 @@ interface TimerProps {
   initialSeconds?: number;
   presets?: number[];
   title?: string;
+  headingAs?: "h2" | "h3";
   onComplete?: () => void;
 }
 
@@ -17,6 +18,7 @@ export default function Timer({
   initialSeconds = 60,
   presets = [30, 60, 90, 120],
   title = "Round timer",
+  headingAs = "h3",
   onComplete,
 }: TimerProps) {
   const [length, setLength] = useState(initialSeconds);
@@ -90,10 +92,11 @@ export default function Timer({
   }
 
   const label = (p: number) => (p < 60 ? `${p}s` : `${p / 60}m`);
+  const Heading = headingAs;
 
   return (
     <div className="tool tool-timer">
-      <h3 className="tool-title">{title}</h3>
+      <Heading className="tool-title">{title}</Heading>
 
       {/* An alarm clock on two feet: the ring drains, and it shakes at the end */}
       <div className="clock" data-urgent={urgent || undefined} data-done={done || undefined}>

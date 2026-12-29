@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { GET as llms } from "@/app/llms.txt/route";
+import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { charadesCategories } from "./charades/words";
 import { faqs } from "./faq";
 import { gameGuides, guideFor } from "./gameGuides";
-import { allGames } from "./games";
+import { allGames, GAME_TYPE_LABELS } from "./games";
 import { occasions } from "./occasions";
-import { absoluteUrl } from "./site";
+import { gameJsonLd, siteJsonLd, toolsJsonLd } from "./seo";
+import { absoluteUrl, SITE } from "./site";
 import { wordLists } from "./wordLists";
 
 /** Everything written for search: titles, descriptions, questions, links. */
@@ -16,6 +19,7 @@ const pages = [
   ...occasions.map((o) => ({ id: o.slug, ...o })),
 ];
 const slugs = new Set(allGames.map((g) => g.slug));
+const TITLE_SUFFIX = ` | ${SITE.name}`;
 
 describe("search copy", () => {
   it("has a guide for every game, and none for games that don't exist", () => {
@@ -27,9 +31,11 @@ describe("search copy", () => {
     expect(new Set(pages.map((p) => p.metaTitle)).size).toBe(pages.length);
     expect(new Set(pages.map((p) => p.metaDescription)).size).toBe(pages.length);
     for (const p of pages) {
-      expect(p.metaTitle.length, p.metaTitle).toBeLessThanOrEqual(60);
+      const renderedTitle = `${p.metaTitle}${TITLE_SUFFIX}`;
+      expect(renderedTitle.length, renderedTitle).toBeLessThanOrEqual(60);
+      expect(renderedTitle.length, renderedTitle).toBeGreaterThanOrEqual(30);
       expect(p.metaDescription.length, p.metaDescription).toBeLessThanOrEqual(160);
-      expect(p.metaDescription.length, p.metaDescription).toBeGreaterThan(70);
+      expect(p.metaDescription.length, p.metaDescription).toBeGreaterThanOrEqual(120);
       expect(p.faqs.length, p.id).toBeGreaterThan(0);
     }
   });
@@ -58,5 +64,50 @@ describe("search copy", () => {
     const words = charadesCategories.find((c) => c.id === "bollywood")!.words;
     const all = Object.values(words).flat().map((w) => w.toLowerCase());
     expect(all.filter((w, i) => all.indexOf(w) !== i)).toEqual([]);
+  });
+
+  it("emits valid, non-deprecated structured data with connected entities", () => {
+    const site = siteJsonLd();
+    const siteTypes = site["@graph"].map((n) => n["@type"]);
+    expect(siteTypes).toContain("Organization");
+    expect(siteTypes).toContain("WebSite");
+
+    const sample = allGames[0];
+    const game = gameJsonLd({
+      title: sample.title,
+      description: sample.tagline,
+      path: sample.href,
+      players: sample.players,
+      duration: sample.duration,
+      genre: GAME_TYPE_LABELS[sample.type],
+      playable: true,
+      faqs: guideFor(sample.slug).faqs,
+    });
+    const gameTypes = game["@graph"].map((n) => n["@type"]);
+    expect(gameTypes).not.toContain("HowTo");
+    expect(gameTypes).toContain("BreadcrumbList");
+
+    const tools = toolsJsonLd({ title: "Tools", description: "Timer and word deck" });
+    expect(tools["@graph"].map((n) => n["@type"])).toContain("WebApplication");
+  });
+
+  it("welcomes AI search crawlers while keeping /api/ and /admin/ disallowed in every robots group", () => {
+    const cfg = robots();
+    const rules = Array.isArray(cfg.rules) ? cfg.rules : [cfg.rules];
+    expect(rules.length).toBeGreaterThanOrEqual(2);
+    for (const rule of rules) {
+      expect(rule.disallow).toEqual(expect.arrayContaining(["/api/", "/admin/"]));
+    }
+  });
+
+  it("keeps llms.txt valid against llmstxt.org v2 structure (every H2 has links)", async () => {
+    const text = await llms().text();
+    expect(text.startsWith(`# ${SITE.name}\n\n> `)).toBe(true);
+    const sections = text.split(/^## /m).slice(1);
+    expect(sections.length).toBeGreaterThanOrEqual(3);
+    for (const sec of sections) {
+      const heading = sec.split("\n")[0];
+      expect(sec, `H2 "${heading}" should contain Markdown links`).toMatch(/^- \[[^\]]+\]\(https?:\/\/[^)]+\):/m);
+    }
   });
 });

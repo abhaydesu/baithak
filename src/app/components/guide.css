@@ -72,16 +72,40 @@
     flex-wrap: wrap;
     gap: 0.6rem;
   }
+  .picker-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
   .picker-select {
+    appearance: none;
+    width: 100%;
     max-width: 100%;
     min-height: 3.25rem;
-    padding: 0 1.1rem;
+    padding: 0 2.65rem 0 1.2rem;
+    border: 0;
     border-radius: 999px;
     background: rgb(255 255 255 / 0.42);
     color: inherit;
     font-size: 1rem;
     font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     cursor: pointer;
+  }
+  .picker-caret {
+    position: absolute;
+    right: 1rem;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
   }
 
   /* ---- The list -------------------------------------------------------- */
@@ -283,5 +307,47 @@
     .guide-index {
       grid-template-columns: repeat(3, 1fr);
     }
+  }
+
+  /* ---- Comparison table ------------------------------------------------ */
+  .guide-table-wrap {
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--lp-line);
+    border-bottom: 1px solid var(--lp-line);
+  }
+  .guide-table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .guide-table th,
+  .guide-table td {
+    padding: 0.85rem 0.9rem 0.85rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--lp-line);
+  }
+  .guide-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .guide-table th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--lp-ink-soft);
+    white-space: nowrap;
+  }
+  .guide-table td a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--lp-line);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.15s ease;
+  }
+  .guide-table td a:hover {
+    text-decoration-color: currentColor;
   }
 }

@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
+import { siteJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import Analytics from "./components/Analytics";
 import Footer from "./components/Footer";
+import JsonLd from "./components/JsonLd";
 import MotionProvider from "./components/MotionProvider";
 import NavDock from "./components/NavDock";
 import "./globals.css";
@@ -48,7 +50,13 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
     // Let search and AI answers quote us in full and show the share image large
-    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
   },
   // Ownership codes from Google Search Console and Bing Webmaster Tools
   verification: {
@@ -91,6 +99,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <JsonLd data={siteJsonLd()} />
         <MotionProvider>
           <Analytics />
           <NavDock />

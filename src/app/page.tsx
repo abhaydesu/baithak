@@ -20,28 +20,29 @@ import { absoluteUrl, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const siteJsonLd = {
+const homeJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebSite",
-      "@id": `${SITE.url}/#website`,
-      name: SITE.name,
-      // "Baithak" is an everyday word, so say which one this is
-      alternateName: "Baithak party games",
+      "@type": "WebPage",
+      "@id": `${SITE.url}/#webpage`,
+      name: `${SITE.name}: ${SITE.tagline}`,
       url: absoluteUrl("/"),
       description: SITE.description,
       inLanguage: SITE.language,
-    },
-    {
-      "@type": "ItemList",
-      name: `Party games on ${SITE.name}`,
-      itemListElement: allGames.map((game, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: game.title,
-        url: absoluteUrl(game.href),
-      })),
+      isPartOf: { "@id": `${SITE.url}/#website` },
+      about: { "@id": `${SITE.url}/#organization` },
+      mainEntity: {
+        "@type": "ItemList",
+        name: `Party games on ${SITE.name}`,
+        numberOfItems: allGames.length,
+        itemListElement: allGames.map((game, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: game.title,
+          url: absoluteUrl(game.href),
+        })),
+      },
     },
   ],
 };
@@ -53,7 +54,7 @@ export default function Home() {
 
   return (
     <main className="landing">
-      <JsonLd data={siteJsonLd} />
+      <JsonLd data={homeJsonLd} />
       <JsonLd data={faqJsonLd()} />
 
       {/* 1. Hero: one phone, going round the room */}
@@ -68,7 +69,7 @@ export default function Home() {
             </span>
           </h1>
           <p className="lp-in hero-lead" style={delay(2)}>
-            Pass it around the room. Baithak deals the secret words, runs the timer and keeps score.
+            Baithak is {stats.gameCount} free in-person party games in your browser — no app or sign-up. Pass one phone around the room and it deals the desi word decks, runs the timer and keeps score.
           </p>
           <div className="lp-in lp-ctas" style={delay(3)}>
             <CtaLink href="/games" className="btn-pill">

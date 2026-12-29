@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import type { Faq } from "./faq";
 import { absoluteUrl, SITE } from "./site";
 
+const ORG_ID = `${SITE.url}/#organization`;
+const WEBSITE_ID = `${SITE.url}/#website`;
+
 /** "3–15" → {min 3, max 15}; "4+" → {min 4}. */
 function playerRange(players: string) {
   const [min, max] = players.split(/[–-]/).map((n) => parseInt(n, 10));
@@ -19,27 +22,52 @@ function isoMinutes(duration: string) {
   return Number.isFinite(min) ? `PT${min}M` : undefined;
 }
 
-/** Splits "Setup: do the thing" into a step name and text. */
-function stepParts(step: string) {
-  const match = step.match(/^([^:]{2,28}):\s*(.*)$/);
-  return match
-    ? { name: match[1], text: match[2] }
-    : { name: step.split(/[.!?]/)[0], text: step };
-}
-
 export interface GameSeoInput {
   title: string;
   description: string;
   path: string;
   players: string;
   duration: string;
-  kit: string[];
-  steps: string[];
+  /** Game category label (e.g. "Social deduction", "Word games"). */
+  genre?: string;
   /** Other everyday names people search for it by. */
   otherNames?: string[];
   /** It can be played on the site, not only read about. */
   playable?: boolean;
   faqs?: Faq[];
+}
+
+/** Site-wide Organization + WebSite graph rendered once in the root layout. */
+export function siteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": ORG_ID,
+        name: SITE.name,
+        alternateName: "Baithak party games",
+        url: absoluteUrl("/"),
+        description: SITE.description,
+        logo: {
+          "@type": "ImageObject",
+          url: absoluteUrl("/apple-icon"),
+          width: 180,
+          height: 180,
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        name: SITE.name,
+        alternateName: "Baithak party games",
+        url: absoluteUrl("/"),
+        description: SITE.description,
+        inLanguage: SITE.language,
+        publisher: { "@id": ORG_ID },
+      },
+    ],
+  };
 }
 
 /** Home > … > this page. The last crumb is the page itself. */
@@ -55,7 +83,7 @@ export function breadcrumbs(...trail: { name: string; path: string }[]) {
   };
 }
 
-/** Google no longer shows FAQ results, but other engines still read this. */
+/** Existing FAQPage markup kept for non-Google engines; Google retired FAQ rich results in May 2026. */
 export function faqNode(faqs: Faq[]) {
   return {
     "@type": "FAQPage",
@@ -94,8 +122,10 @@ export function pageJsonLd({
         name: title,
         description,
         url,
+        image: absoluteUrl("/opengraph-image"),
         inLanguage: SITE.language,
-        isPartOf: { "@id": `${SITE.url}/#website` },
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORG_ID },
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: items.length,
@@ -114,8 +144,9 @@ export function pageJsonLd({
 }
 
 /**
- * Structured data for a game's details page: the game itself, how to play it
- * (rules as steps, kit as supplies), and where it sits on the site.
+ * Structured data for a game's details page: the game itself (plus WebApplication
+ * when playable in the browser) and its breadcrumb trail. HowTo is intentionally
+ * omitted since Google deprecated HowTo rich results in September 2023.
  */
 export function gameJsonLd(game: GameSeoInput) {
   const url = absoluteUrl(game.path);
@@ -130,36 +161,66 @@ export function gameJsonLd(game: GameSeoInput) {
         ...(game.otherNames?.length && { alternateName: game.otherNames }),
         description: game.description,
         url,
+        image: absoluteUrl(`${game.path}/opengraph-image`),
         numberOfPlayers: playerRange(game.players),
         timeRequired: isoMinutes(game.duration),
+        playMode: "MultiPlayer",
+        ...(game.genre && { genre: game.genre }),
         inLanguage: SITE.language,
-        isPartOf: { "@id": `${SITE.url}/#website` },
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORG_ID },
         isAccessibleForFree: true,
         ...(game.playable && {
           applicationCategory: "GameApplication",
           operatingSystem: "Any (web browser)",
+          browserRequirements: "Requires JavaScript. Works in any modern mobile or desktop browser.",
           offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
         }),
       },
-      ...(game.steps.length
-        ? [
-            {
-              "@type": "HowTo",
-              "@id": `${url}#how-to-play`,
-              name: `How to play ${game.title}`,
-              description: game.description,
-              totalTime: isoMinutes(game.duration),
-              supply: game.kit.map((name) => ({ "@type": "HowToSupply", name })),
-              step: game.steps.map((step, i) => ({
-                "@type": "HowToStep",
-                position: i + 1,
-                ...stepParts(step),
-              })),
-            },
-          ]
-        : []),
       ...(game.faqs?.length ? [faqNode(game.faqs)] : []),
       breadcrumbs({ name: "Games", path: "/games" }, { name: game.title, path: game.path }),
+    ],
+  };
+}
+
+/** Structured data for the standalone /tools utility page. */
+export function toolsJsonLd({
+  title,
+  description,
+  faqs,
+}: {
+  title: string;
+  description: string;
+  faqs?: Faq[];
+}) {
+  const url = absoluteUrl("/tools");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": `${url}#app`,
+        name: title,
+        description,
+        url,
+        image: absoluteUrl("/opengraph-image"),
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any (web browser)",
+        browserRequirements: "Requires JavaScript. Works in any modern mobile or desktop browser.",
+        inLanguage: SITE.language,
+        isAccessibleForFree: true,
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORG_ID },
+        offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
+        featureList: [
+          "Countdown game timer with 30s, 60s, 90s, 120s and custom presets",
+          "Buzzer sound when time runs out",
+          "Random word generator with category and difficulty filters",
+          "Custom word list saved locally in the browser",
+        ],
+      },
+      ...(faqs?.length ? [faqNode(faqs)] : []),
+      breadcrumbs({ name: "Tools", path: "/tools" }),
     ],
   };
 }

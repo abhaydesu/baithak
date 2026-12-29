@@ -1,14 +1,20 @@
 import { blindPacks, blindTopics } from "./blind/topics";
 import { topicPacks } from "./categories/topics";
 import { charadesCategories } from "./charades/words";
+import { movieCount as emojiMovieCount, moviePacks } from "./emoji/movies";
 import type { Faq } from "./faq";
 import { forbiddenCategories } from "./forbidden/cards";
 import { COUNTS } from "./gameGuides";
 import { imposterCategories, parseEntry } from "./imposter/words";
+import { likelyBank, likelyCount } from "./likely/prompts";
+import { neverBank, neverCount } from "./never/statements";
+import { paranoiaBank, paranoiaCount } from "./paranoia/questions";
 import { rankPacks } from "./rank/topics";
+import { ratherBank, ratherCount, sidesOf } from "./rather/prompts";
 import { spectrumPacks } from "./spectrum/prompts";
 import { originalQuestions } from "./top9/originals";
 import { quizPacks } from "./weakest/questions";
+import { nameBank, nameCount } from "./whoami/names";
 import { pictionaryCategories } from "./words/pictionary";
 
 /**
@@ -83,7 +89,7 @@ const list = {
     slug: "imposter-game-words",
     label: "Imposter words",
     title: "Imposter game words list",
-    metaTitle: `Imposter game words list: ${COUNTS.imposter} words, Hindi & Bollywood`,
+    metaTitle: `Imposter game words: ${COUNTS.imposter} Hindi & Bollywood`,
     metaDescription: `${COUNTS.imposter} Imposter game words in ${imposterCategories.length} packs, each with a hint: desi khana, Bollywood, cricket, shaadi, festivals and more. Pick one at random or play free.`,
     lead: `${COUNTS.imposter} words in ${imposterCategories.length} packs, and ${desiPacks.length} of the packs are Indian: food, Bollywood, cricket, festivals, shaadi and home. Each word has a one-word hint for the imposter.`,
     games: ["imposter"],
@@ -140,7 +146,7 @@ const list = {
     slug: "dumb-charades-movies",
     label: "Dumb charades movies",
     title: "Dumb charades movies, easy to hard",
-    metaTitle: `Dumb charades movies: ${movieCount} Bollywood & Hollywood names`,
+    metaTitle: `Dumb charades movies: ${movieCount} Bollywood & more`,
     metaDescription: `${bollywoodCount} Bollywood movies for dumb charades, plus Hollywood and South Indian films, sorted easy, medium and hard. Pick one at random or let your phone run the game.`,
     lead: `${movieCount} movie names sorted by how hard they are to act: ${bollywoodCount} from Bollywood, then Hollywood and South Indian hits. Send this to the team that's choosing, or let the picker decide.`,
     games: ["dumb-charades", "charades"],
@@ -293,7 +299,7 @@ const list = {
     slug: "indian-family-feud-questions",
     label: "Indian Family Feud questions",
     title: "Indian Family Feud questions with answers",
-    metaTitle: "Indian Family Feud questions with answers and points",
+    metaTitle: "Indian Family Feud questions with answers",
     metaDescription: `${FEUD_SAMPLE} Family Feud-style questions for Indian families, each with nine ranked answers and points: weddings, aunties, chai, trains and cricket. Host one tonight.`,
     lead: `${FEUD_SAMPLE} questions written for Indian families, each with nine answers and points, so you can host a round from this page. We wrote them ourselves, and the points are our guess at what a crowd would say, not a real survey.`,
     games: ["top-9"],
@@ -433,7 +439,7 @@ const list = {
     slug: "wavelength-prompts",
     label: "Wavelength-style prompts",
     title: "Wavelength prompts and spectrum cards",
-    metaTitle: `Wavelength prompts: ${COUNTS.spectrum} spectrum cards, classic & desi`,
+    metaTitle: `Wavelength prompts: ${COUNTS.spectrum} classic & desi cards`,
     metaDescription: `${COUNTS.spectrum} prompts for a Wavelength-style game: classic pairs like Cold and Hot, a desi pack, and hot takes to argue about. Pick one at random or play on one phone.`,
     lead: `${COUNTS.spectrum} pairs of opposites for a Wavelength-style game, in three packs: classic, desi and hot takes. One person knows the spot between the two ends and gives a single clue.`,
     games: ["spectrum"],
@@ -585,7 +591,7 @@ const list = {
     slug: "two-truths-and-a-lie-examples",
     label: "Two truths and a lie examples",
     title: "Two truths and a lie examples",
-    metaTitle: "Two truths and a lie examples: funny, work and student sets",
+    metaTitle: "Two truths and a lie: funny, work & student sets",
     metaDescription:
       "Ready-made two truths and a lie examples for friends, work, students and Indian families, plus a simple way to write your own that nobody will guess.",
     lead: "Sets of three to borrow or change. Swap in your own details so two of them are true for you, then pick any one to be the lie. None of them sounds more made up than the others, which is the whole trick.",
@@ -663,6 +669,312 @@ const list = {
         question: "What lies are too easy to spot?",
         answer:
           "Anything huge, like meeting a film star, and anything your friends can check. A lie should be a little boring.",
+      },
+    ],
+  },
+
+  never: {
+    slug: "never-have-i-ever-questions",
+    label: "Never Have I Ever questions",
+    title: "Never Have I Ever questions",
+    metaTitle: `Never Have I Ever: ${neverCount} funny & desi lines`,
+    metaDescription: `${neverCount} Never Have I Ever statements across ${neverBank.packs.length} packs, including Desi life, everyday sins, travel and school days. Pick one at random or play free.`,
+    lead: `${neverCount} Never Have I Ever statements across ${neverBank.packs.length} packs — everyday habits, Indian family and wedding moments, travel and more. Pick one at random or open the full game to track fingers on one phone.`,
+    games: ["never-have-i-ever"],
+    layout: "lines",
+    noun: "statement",
+    sections: neverBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: p.prompts.map((line) => ({ text: `Never have I ever ${line}.` })),
+    })),
+    tips: [
+      {
+        title: "Aim for a 50/50 split",
+        body: "The best statements make half the room own up and half stay quiet. If everyone has done it — or nobody would ever admit to it — skip ahead.",
+      },
+      {
+        title: "Follow the story, not the score",
+        body: "When only one person puts a finger down, pause for ten seconds and ask what happened. The game is really an excuse for those stories.",
+      },
+      {
+        title: "Match the packs to the room",
+        body: "Everyday sins and Desi life work for cousins and mixed ages. Keep the separate After dark pack inside the game for late-night adult groups.",
+      },
+      {
+        title: "Use ten fingers or zero drinks",
+        body: "Start everyone with ten fingers up and drop one each time you've done it. Last person with fingers left wins — no drinks required.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What are good clean Never Have I Ever questions for Indian groups?",
+        answer:
+          "Shared desi experiences work best: going to a wedding just for the food, pretending to study when your mum walked in, or being compared to Sharma ji ka beta. See the Desi life pack above.",
+      },
+      {
+        question: "How many fingers do you start with in Never Have I Ever?",
+        answer:
+          "Usually ten, or five for a quick 10-minute game. In Baithak's Never Have I Ever game the phone tracks everyone's fingers for you.",
+        link: { href: "/games/offline/never-have-i-ever", label: "Play Never Have I Ever" },
+      },
+      {
+        question: "Can we add our own statements?",
+        answer:
+          "Yes. Inside the full game you can paste inside jokes and custom prompts, and they shuffle straight into the deck without repeating.",
+      },
+    ],
+  },
+
+  rather: {
+    slug: "would-you-rather-questions",
+    label: "Would You Rather questions",
+    title: "Would You Rather questions",
+    metaTitle: `Would You Rather: ${ratherCount} funny & desi picks`,
+    metaDescription: `${ratherCount} Would You Rather questions across ${ratherBank.packs.length} packs: everyday dilemmas, Indian choices, superpowers and hot takes. Random picker or play free.`,
+    lead: `${ratherCount} Would You Rather dilemmas built to split the room, including a Desi dilemmas pack about chai, weddings, Bengaluru traffic and Mumbai locals. Use the picker for road trips or play debate mode on one phone.`,
+    games: ["would-you-rather"],
+    layout: "lines",
+    noun: "question",
+    sections: ratherBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: p.prompts.map((line) => {
+        const [a, b] = sidesOf(line);
+        return { text: `Would you rather ${a}, or ${b}?` };
+      }),
+    })),
+    tips: [
+      {
+        title: "Count to three before answering",
+        body: "Have everyone reveal their side at the same time — thumbs up for the first option, down for the second — so nobody waits to copy the crowd.",
+      },
+      {
+        title: "Give each side 30 seconds",
+        body: "If the room splits cleanly, pick one person from each side to argue their case and let anyone switch before locking votes.",
+      },
+      {
+        title: "No “neither” allowed",
+        body: "The whole fun comes from committing to an awkward trade-off. If a card genuinely doesn't fit your group, just tap next.",
+      },
+      {
+        title: "Great for two people or travel",
+        body: "Cards-only mode needs no setup or scorekeeping, which makes it an easy time-killer in a car, train or airport queue.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What makes a Would You Rather question actually hard?",
+        answer:
+          "Both sides should have a real catch or a real upside. “Give up chai forever, or give up rice forever?” works because almost everyone hesitates.",
+      },
+      {
+        question: "Can you play Would You Rather with two people?",
+        answer:
+          "Yes. Use the random picker above or open Cards-only mode in the game to trade answers back and forth.",
+        link: { href: "/games/offline/would-you-rather", label: "Play Would You Rather" },
+      },
+      {
+        question: "Are these questions family-friendly?",
+        answer:
+          "Every pack listed on this page is safe for friends, cousins and road trips. An optional adult pack stays tucked inside the game and off by default.",
+      },
+    ],
+  },
+
+  likely: {
+    slug: "most-likely-to-questions",
+    label: "Most Likely To questions",
+    title: "Who's Most Likely To questions",
+    metaTitle: `Most Likely To: ${likelyCount} funny & desi prompts`,
+    metaDescription: `${likelyCount} Who's Most Likely To questions across ${likelyBank.packs.length} packs: everyday chaos, desi drama, travel and friends. Pick one at random or vote on one phone.`,
+    lead: `${likelyCount} Who's Most Likely To questions that tease habits without getting mean, including a Desi drama pack for Indian friend groups. Point on three, or run secret votes and a yearbook on one phone.`,
+    games: ["most-likely-to"],
+    layout: "lines",
+    noun: "question",
+    sections: likelyBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: p.prompts.map((line) => ({ text: `Who's most likely to ${line}?` })),
+    })),
+    tips: [
+      {
+        title: "Point on three, no peeking",
+        body: "Read the prompt, count “one, two, three”, and everyone points at once. Instant consensus gets a laugh; a two-way split starts the debate.",
+      },
+      {
+        title: "Try secret voting for bigger groups",
+        body: "Passing the phone for secret votes stops people from copying the loudest friend, and makes the reveal much funnier.",
+      },
+      {
+        title: "Keep it about habits, not sore spots",
+        body: "Being late, losing phones, bargaining for free dhaniya or forwarding WhatsApp flowers are fair game for everyone.",
+      },
+      {
+        title: "End with superlatives",
+        body: "Play ten to fifteen rounds and crown the person who picked up the most titles — Baithak's game builds a yearbook screen automatically.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How many people do you need for Most Likely To?",
+        answer:
+          "At least 3, though 5 to 10 friends who know each other's habits is the sweet spot. Baithak supports up to 12 players.",
+        link: { href: "/games/offline/most-likely-to", label: "Play Most Likely To" },
+      },
+      {
+        question: "What are funny desi Most Likely To questions?",
+        answer:
+          "Try who's most likely to dance in a stranger's baraat, bargain in a fixed-price shop, or ask for free dhaniya at a supermarket — all in the Desi drama pack above.",
+      },
+    ],
+  },
+
+  paranoia: {
+    slug: "paranoia-questions",
+    label: "Paranoia questions",
+    title: "Paranoia game questions",
+    metaTitle: `Paranoia questions: ${paranoiaCount} clean & spicy lines`,
+    metaDescription: `${paranoiaCount} Paranoia party game questions across ${paranoiaBank.packs.length} packs: silent judgement, secrets and tough picks. Every question is answered with someone's name.`,
+    lead: `${paranoiaCount} Paranoia questions across ${paranoiaBank.packs.length} packs. One player reads a secret question and says someone's name out loud — and the room only hears the question if the coin toss lands in their favour.`,
+    games: ["paranoia"],
+    layout: "lines",
+    noun: "question",
+    sections: paranoiaBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: plain(p.prompts),
+    })),
+    tips: [
+      {
+        title: "Mix compliments with roasts",
+        body: "If every question is harsh, hearing your name stops being mysterious. Mixing nice and cheeky prompts keeps people guessing what was asked.",
+      },
+      {
+        title: "Never repeat the same target twice in a row",
+        body: "Spread names around the circle so nobody feels picked on and everyone stays curious about the coin flip.",
+      },
+      {
+        title: "Play without whispering",
+        body: "Passing one phone lets the answerer read the question privately without leaning over to whisper, which keeps the pace fast.",
+      },
+      {
+        title: "Agree on the pay-to-know rule first",
+        body: "If the coin flip loses, let the named player trade a dare, a point or a sip to unlock the question anyway.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How do you play the Paranoia game?",
+        answer:
+          "One player reads a secret “Who here…” question and says a name in the room out loud. Flip a coin: heads reveals the question to everyone, tails keeps it secret forever.",
+        link: { href: "/games/offline/paranoia", label: "Full Paranoia rules" },
+      },
+      {
+        question: "Can you play Paranoia without drinking?",
+        answer:
+          "Yes. Use points or silly dares for pay-to-know reveals, or just let the suspense of an unanswered tails flip be the penalty.",
+      },
+    ],
+  },
+
+  emojiMovies: {
+    slug: "guess-the-movie-by-emoji",
+    label: "Emoji movie quiz",
+    title: "Guess the movie by emoji, with answers",
+    metaTitle: `Guess the movie by emoji: ${emojiMovieCount} Bollywood+`,
+    metaDescription: `${emojiMovieCount} guess the movie by emoji puzzles with hidden answers and hints: Bollywood classics, new Hindi hits, South Indian, Hollywood and animated films.`,
+    lead: `${emojiMovieCount} movies told in emoji — Bollywood classics, recent Hindi hits, South Indian blockbusters, Hollywood and animated films. Every puzzle hides the answer and cast hint until you tap to reveal.`,
+    games: ["guess-the-movie-by-emoji"],
+    layout: "lines",
+    noun: "puzzle",
+    detailLabel: "Answer",
+    sections: moviePacks.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: p.movies.map((m) => ({
+        text: m.emoji,
+        detail: `${m.title} (${m.hint})`,
+      })),
+    })),
+    tips: [
+      {
+        title: "Score with tiered hints",
+        body: "Give 3 points for guessing from emoji alone, 2 points if you read out the cast and year hint, and 1 point if you give the first letters.",
+      },
+      {
+        title: "Play sofa against sofa",
+        body: "Great for family gatherings and Diwali nights — read the emoji on a TV or pass the screen so everyone shouts at once.",
+      },
+      {
+        title: "Pick the right era for the room",
+        body: "Use Bollywood classics for parents and grandparents, New Bollywood for cousins, and Animated for kids.",
+      },
+      {
+        title: "Copy puzzles into WhatsApp groups",
+        body: "Every emoji row uses standard pre-2021 emoji so it renders cleanly on older Android and iPhone screens without blank boxes.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How many Bollywood emoji movie puzzles are included?",
+        answer: `${moviePacks
+          .filter((p) => p.id === "classics" || p.id === "hindi")
+          .reduce((n, p) => n + p.movies.length, 0)} Bollywood movies across Classics and New Bollywood, plus South Indian, Hollywood and Animated packs (${emojiMovieCount} total).`,
+      },
+      {
+        question: "Can we play with a timer and scoreboard?",
+        answer:
+          "Yes. Open Baithak's Guess the Movie by Emoji game to run rounds with automatic hints, first-letter reveals and team scores on one phone.",
+        link: { href: "/games/offline/guess-the-movie-by-emoji", label: "Play Guess the Movie by Emoji" },
+      },
+    ],
+  },
+
+  whoami: {
+    slug: "who-am-i-names",
+    label: "Who Am I? names",
+    title: "Who Am I? game names list",
+    metaTitle: `Who Am I names: ${nameCount} Bollywood, sport & more`,
+    metaDescription: `${nameCount} Who Am I? forehead game names across ${nameBank.packs.length} packs: Bollywood stars, cricketers, film characters, cartoons and history. Random picker included.`,
+    lead: `${nameCount} well-known people, characters and everyday types across ${nameBank.packs.length} packs — Bollywood stars, Indian cricketers, world icons, cartoons and desi characters. Pick one at random or play forehead tilt mode on your phone.`,
+    games: ["who-am-i"],
+    layout: "words",
+    noun: "name",
+    sections: nameBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: plain(p.prompts),
+    })),
+    tips: [
+      {
+        title: "Only pick names the room knows",
+        body: "A clue stalls instantly if the clue-givers don't recognise the name. Switch off packs that don't fit the age group.",
+      },
+      {
+        title: "Play forehead mode or sticky-note mode",
+        body: "Hold the phone to your forehead for fast 60-second rounds, or write names from this list on sticky notes for a slow dinner-table version.",
+      },
+      {
+        title: "Film characters get the best impressions",
+        body: "Names like Gabbar Singh, Baburao, Jethalal and Mogambo let friends act out catchphrases instead of just reading facts.",
+      },
+      {
+        title: "Add family members for the final round",
+        body: "Inside the full game, “Write your own” lets you mix friends, cousins and teachers straight into the deck.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What are the best Who Am I? categories for Indian families?",
+        answer:
+          "Bollywood stars, Cricket & sport, and Film & TV characters cover multiple generations at once — from Amitabh Bachchan and Sachin Tendulkar to Jethalal and Bahubali.",
+      },
+      {
+        question: "How do you play Who Am I? without sticky notes?",
+        answer:
+          "Open Baithak's Who Am I? game, hold the phone on your forehead facing your friends, nod down when you guess right and tilt up to pass.",
+        link: { href: "/games/offline/who-am-i", label: "Play Who Am I?" },
       },
     ],
   },

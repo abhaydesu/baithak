@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import GameDetails from "@/app/components/GameDetails";
 import JsonLd from "@/app/components/JsonLd";
 import { bombGuide } from "@/lib/bomb/guide";
-import { onScreenGames } from "@/lib/games";
+import { GAME_TYPE_LABELS, onScreenGames } from "@/lib/games";
 import { guideFor } from "@/lib/gameGuides";
 import { gameJsonLd, pageMetadata } from "@/lib/seo";
 import { playProps } from "../playMeta";
@@ -26,8 +26,7 @@ export default function PassTheBombPage() {
           path: game.href,
           players: game.players,
           duration: game.duration,
-          kit: bombGuide.kit,
-          steps: bombGuide.steps,
+          genre: GAME_TYPE_LABELS[game.type],
           otherNames: search.otherNames,
           playable: true,
           faqs: search.faqs,

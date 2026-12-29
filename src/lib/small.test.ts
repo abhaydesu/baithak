@@ -76,12 +76,12 @@ describe("site + seo", () => {
   });
   const game = {
     title: "Imposter", description: "d", path: "/games/imposter", players: "3–8",
-    duration: "20 min", kit: ["Phone"], steps: ["Setup: pick words.", "Play on."],
+    duration: "20 min", genre: "Social deduction",
   };
-  it("builds game JSON-LD with and without steps", () => {
-    const withSteps = gameJsonLd(game)["@graph"];
-    expect(withSteps.map((n) => n["@type"])).toEqual(["Game", "HowTo", "BreadcrumbList"]);
-    expect(gameJsonLd({ ...game, steps: [], players: "weird", duration: "soon" })["@graph"]).toHaveLength(2);
+  it("builds game JSON-LD without deprecated HowTo", () => {
+    const graph = gameJsonLd(game)["@graph"];
+    expect(graph.map((n) => n["@type"])).toEqual(["Game", "BreadcrumbList"]);
+    expect(gameJsonLd({ ...game, players: "weird", duration: "soon" })["@graph"]).toHaveLength(2);
     expect(gameJsonLd({ ...game, players: "4", duration: "1 hour" })["@graph"][0]).toBeTruthy();
   });
   it("marks playable games as free web apps, with their other names and questions", () => {

@@ -31,7 +31,8 @@ The best openings are the Indian ones. "Imposter game" alone is held by app stor
 3. Only claim what the game does today. Numbers come from the data.
 4. Other companies' names are for comparison ("Taboo-style"), with the small print from `BrandNote`.
 5. There is no separate trick for AI answers. [Google says](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) its AI features use the normal index and ignore `llms.txt`. We keep ours because other tools may read it.
-6. FAQ and HowTo markup no longer earn special results in Google. The questions are there for people.
+6. `HowTo` markup was retired by Google in Sept 2023 and is omitted. Google retired `FAQPage` rich results for all sites in May 2026; existing `FAQPage` markup stays for non-Google engines, while the visible Q&As are written answer-first for people and AI answers.
+7. Every rendered `<title>` (including ` | Baithak`) stays within 60 characters (`metaTitle <= 50`), and every `metaDescription` stays between 120 and 160 characters (enforced in `src/lib/search.test.ts`).
 
 ## To do outside the code
 

@@ -89,9 +89,11 @@ export default function GameDetails(props: GameDetailsProps) {
   return (
     <main className="landing">
       <div className="lp-wrap">
-        <Link href="/games" className="gd-back">
-          <BackIcon width={18} height={18} /> All games
-        </Link>
+        <nav aria-label="Breadcrumb">
+          <Link href="/games" className="gd-back">
+            <BackIcon width={18} height={18} /> All games
+          </Link>
+        </nav>
 
         <div className="gd">
           <header
@@ -126,7 +128,7 @@ export default function GameDetails(props: GameDetailsProps) {
           <div className="gd-main">
             <section aria-labelledby="rules-title">
               <h2 id="rules-title" className="lp-display gd-h2">
-                How to play
+                How to play {title}
               </h2>
               {props.details && <p className="gd-details">{props.details}</p>}
               {guide.like && (
@@ -154,7 +156,7 @@ export default function GameDetails(props: GameDetailsProps) {
 
             <section aria-labelledby="questions-title" className="gd-section">
               <h2 id="questions-title" className="lp-display gd-h2">
-                Good to know
+                Questions about {title}
               </h2>
               <div className="lp-faq gd-faq">
                 <Faq items={guide.faqs} />

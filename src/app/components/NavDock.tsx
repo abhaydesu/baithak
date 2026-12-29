@@ -15,7 +15,8 @@ import { Bubbly, useHoverState, type BubblyName } from "./landing/Icons";
  */
 const links: { href: string; label: string; page: boolean; icon: BubblyName; color: string }[] = [
   { href: "/games", label: "Games", page: true, icon: "play", color: "#1fb57a" },
-  { href: "/#how", label: "How it works", page: false, icon: "compass", color: "#4f5bd9" },
+  { href: "/words", label: "Word lists", page: true, icon: "file", color: "#4f5bd9" },
+  { href: "/#how", label: "How it works", page: false, icon: "compass", color: "#6c5ce7" },
   { href: "/tools", label: "Tools", page: true, icon: "bell", color: "#f5a623" },
   { href: "/#faq", label: "FAQ", page: false, icon: "message", color: "#e86a96" },
 ];

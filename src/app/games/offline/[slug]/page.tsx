@@ -5,6 +5,7 @@ import GameDetails from "@/app/components/GameDetails";
 import RandomWordGenerator from "@/app/components/RandomWordGenerator";
 import Timer from "@/app/components/Timer";
 import JsonLd from "@/app/components/JsonLd";
+import { allGames, GAME_TYPE_LABELS } from "@/lib/games";
 import { offlineGames } from "@/lib/offlineGames";
 import { guideFor } from "@/lib/gameGuides";
 import { gameJsonLd, pageMetadata } from "@/lib/seo";
@@ -72,6 +73,7 @@ export default async function OfflineGamePage({
     ) : undefined;
 
   const kit = game.props.filter((p) => p !== "None");
+  const catalog = allGames.find((g) => g.slug === game.slug);
 
   return (
     <>
@@ -82,8 +84,7 @@ export default async function OfflineGamePage({
           path: `/games/offline/${game.slug}`,
           players: game.players,
           duration: game.duration,
-          kit,
-          steps: game.steps,
+          genre: catalog ? GAME_TYPE_LABELS[catalog.type] : undefined,
           otherNames: guideFor(slug).otherNames,
           playable: Boolean(play),
           faqs: guideFor(slug).faqs,

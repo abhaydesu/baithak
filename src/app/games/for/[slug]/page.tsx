@@ -59,16 +59,18 @@ export default async function OccasionPage({ params }: Props) {
       />
 
       <header className="pb-10 sm:pb-14">
-        <Link href="/games" className="gd-back">
-          <BackIcon width={18} height={18} /> All games
-        </Link>
+        <nav aria-label="Breadcrumb">
+          <Link href="/games" className="gd-back">
+            <BackIcon width={18} height={18} /> All games
+          </Link>
+        </nav>
         <h1 className="lp-display guide-title mt-3">{occasion.title}</h1>
         <p className="lp-lead guide-lead">{occasion.lead}</p>
       </header>
 
       <section aria-labelledby="picks-title" className="guide-section">
         <h2 id="picks-title" className="lp-display guide-h2">
-          What to play
+          Best games for {occasion.label.toLowerCase()}
         </h2>
         <ul className="guide-picks">
           {picks.map(({ game, why }) => (
@@ -110,7 +112,7 @@ export default async function OccasionPage({ params }: Props) {
 
       <section aria-labelledby="faq-title">
         <h2 id="faq-title" className="lp-display guide-h2">
-          Good to know
+          Questions about {occasion.label.toLowerCase()} games
         </h2>
         <div className="lp-faq guide-faq">
           <Faq items={occasion.faqs} />

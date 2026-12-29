@@ -15,6 +15,7 @@ const difficulties: Difficulty[] = ["easy", "medium", "hard"];
 interface Props {
   words?: string[];
   title?: string;
+  headingAs?: "h2" | "h3";
 }
 
 function getCategoryPool(category: string, difficulty: Difficulty) {
@@ -27,6 +28,7 @@ function getCategoryPool(category: string, difficulty: Difficulty) {
 export default function RandomWordGenerator({
   words,
   title = "Word deck",
+  headingAs = "h3",
 }: Props) {
   const [current, setCurrent] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -84,10 +86,12 @@ export default function RandomWordGenerator({
     setCustom("");
   }
 
+  const Heading = headingAs;
+
   return (
     <div className="tool tool-deck">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="tool-title">{title}</h3>
+        <Heading className="tool-title">{title}</Heading>
         <span className="tool-count">{pool.length} left</span>
       </div>
 

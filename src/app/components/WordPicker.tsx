@@ -57,23 +57,28 @@ export default function WordPicker({ packs, noun, detailLabel }: WordPickerProps
           {current ? `Another ${noun}` : `Pick a ${noun}`}
         </button>
         {packs.length > 1 && (
-          <select
-            aria-label="Choose a pack"
-            value={pack}
-            onChange={(e) => {
-              const next = Number(e.target.value);
-              setPack(next);
-              pick(next);
-            }}
-            className="picker-select"
-          >
-            <option value={-1}>All packs</option>
-            {packs.map((p, i) => (
-              <option key={p.title} value={i}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+          <span className="picker-select-wrap">
+            <select
+              aria-label="Choose a pack"
+              value={pack}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                setPack(next);
+                pick(next);
+              }}
+              className="picker-select"
+            >
+              <option value={-1}>All packs</option>
+              {packs.map((p, i) => (
+                <option key={p.title} value={i}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="picker-caret">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
         )}
       </div>
     </div>

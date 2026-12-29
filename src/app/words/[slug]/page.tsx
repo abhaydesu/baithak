@@ -58,9 +58,11 @@ export default async function WordListPage({ params }: Props) {
       />
 
       <header className="pb-10 sm:pb-14">
-        <Link href="/words" className="gd-back">
-          <BackIcon width={18} height={18} /> All word lists
-        </Link>
+        <nav aria-label="Breadcrumb">
+          <Link href="/words" className="gd-back">
+            <BackIcon width={18} height={18} /> All word lists
+          </Link>
+        </nav>
         <h1 className="lp-display guide-title mt-3">{list.title}</h1>
         <p className="lp-lead guide-lead">{list.lead}</p>
         <ul className="wl-jump">
@@ -149,7 +151,7 @@ export default async function WordListPage({ params }: Props) {
 
       <section aria-labelledby="faq-title">
         <h2 id="faq-title" className="lp-display guide-h2">
-          Good to know
+          Questions about {list.label.toLowerCase()}
         </h2>
         <div className="lp-faq guide-faq">
           <Faq items={list.faqs} />

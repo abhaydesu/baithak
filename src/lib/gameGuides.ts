@@ -109,7 +109,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "mafia-werewolf": {
-    metaTitle: "Mafia game: roles, rules and play on one phone, no cards",
+    metaTitle: "Mafia game: roles, rules & play on one phone",
     metaDescription:
       "Play Mafia (Werewolf) without cards or chits. One phone deals the roles, runs the night and times the debate. Rules for 5 to 15 players, narrator optional.",
     otherNames: ["Mafia", "Werewolf", "Mafia party game"],
@@ -144,7 +144,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "dumb-charades": {
-    metaTitle: "Dumb charades: Bollywood movie picker, rules and signs",
+    metaTitle: "Dumb charades: Bollywood picker, rules & signs",
     metaDescription:
       "Play dumb charades with a movie picker for Bollywood, Hollywood and South Indian films. Easy to hard titles, hand signals, a stopwatch and scores on one phone.",
     otherNames: ["Dumb C", "Movie charades"],
@@ -180,7 +180,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   charades: {
-    metaTitle: "Charades generator with a timer, teams and Bollywood",
+    metaTitle: "Charades generator: timer, teams & Bollywood",
     metaDescription: `A charades word generator that runs the whole game: ${down(COUNTS.charades, 50)}+ movies, songs, people and actions, a timer and scores for 2 to 4 teams. Free, on one phone.`,
     otherNames: ["Speed charades", "Charades generator"],
     faqs: [
@@ -252,7 +252,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "top-9": {
-    metaTitle: "Top 9: a free Family Feud-style game with Indian questions",
+    metaTitle: "Top 9: free Family Feud-style game, Indian packs",
     metaDescription: `Host a Family Feud-style game at home, free. ${down(COUNTS.top9, 500)}+ survey boards, including Indian questions, with strikes, steals and scores. Two teams, one phone.`,
     like: {
       name: "Family Feud",
@@ -287,7 +287,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "pass-the-bomb": {
-    metaTitle: "Pass the Bomb: play the ticking word game on one phone",
+    metaTitle: "Pass the Bomb: ticking word game on one phone",
     metaDescription: `Play Pass the Bomb free on one phone. Name something that fits, pass it on, and don't be holding it when the hidden fuse ends. ${COUNTS.bomb} prompts, 3 to 10 players.`,
     otherNames: ["Hot potato word game", "Tick tock boom"],
     faqs: [
@@ -352,7 +352,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "forbidden-words": {
-    metaTitle: "Forbidden Words: a free Taboo-style game, Indian cards",
+    metaTitle: "Forbidden Words: free Taboo-style desi cards",
     metaDescription: `Play a free Taboo-style word game on one phone. ${COUNTS.forbidden} cards with five words you can't say, from samosa to IPL. Timer, buzzer and scores built in.`,
     like: {
       name: "Taboo",
@@ -383,7 +383,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   spectrum: {
-    metaTitle: "Spectrum: a free Wavelength-style game on one phone",
+    metaTitle: "Spectrum: free Wavelength-style one-phone game",
     metaDescription: `Play a Wavelength-style guessing game free on one phone. See the secret spot between two words, give one clue, and let the others turn the dial. ${COUNTS.spectrum} cards.`,
     like: {
       name: "Wavelength",
@@ -419,7 +419,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   spymaster: {
-    metaTitle: "Spymaster: a free Codenames-style game on one phone",
+    metaTitle: "Spymaster: free Codenames-style one-phone game",
     metaDescription: `Play a Codenames-style word game in person on one phone. 25 words, two teams, one-word clues and one trap. ${down(COUNTS.spymaster)}+ words with a desi pack, no app needed.`,
     like: {
       name: "Codenames",
@@ -451,7 +451,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "five-second-challenge": {
-    metaTitle: "Five Second Challenge: a free 5 Second Rule-style game",
+    metaTitle: "Five Second Challenge: 5 Second Rule-style game",
     metaDescription: `Name three things in five seconds. A free 5 Second Rule-style game for two teams on one phone, with ${COUNTS.topics} questions, a buzzer, steals and scores.`,
     like: {
       name: "5 Second Rule",
@@ -480,7 +480,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "categories-quickfire": {
-    metaTitle: "Categories game: topics, timer and scores on one phone",
+    metaTitle: "Categories game: topics, timer on one phone",
     metaDescription: `Shout as many answers as you can before the clock runs out. A free Categories game with ${COUNTS.topics} topics, starting letters and scores. 3 to 12 players, no pens.`,
     otherNames: ["Categories", "Quickfire categories"],
     faqs: [
@@ -509,7 +509,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "rank-your-friends": {
-    metaTitle: "Rank Your Friends: the game, with questions to argue over",
+    metaTitle: "Rank Your Friends: party game with questions",
     metaDescription: `Rank everyone in the room, defend your list and let the group vote. ${COUNTS.rank} Rank Your Friends questions on one phone, for 3 to 10 players who can take a joke.`,
     otherNames: ["Rate your friends", "Friend ranking game"],
     faqs: [
@@ -538,7 +538,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "never-have-i-ever": {
-    metaTitle: "Never Have I Ever: play free on one phone, with statements",
+    metaTitle: "Never Have I Ever: play free on one phone",
     metaDescription: `Play Never Have I Ever in person on one phone. ${down(COUNTS.never)}+ statements in packs like Desi life, crushes and travel, plus your own. It counts fingers for you.`,
     otherNames: ["10 Fingers", "Ten Fingers", "I've Never"],
     faqs: [
@@ -571,7 +571,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "most-likely-to": {
-    metaTitle: "Most Likely To: play free on one phone, with questions",
+    metaTitle: "Most Likely To: play free on one phone",
     metaDescription: `Play Most Likely To with friends on one phone. ${down(COUNTS.likely)}+ questions, a countdown to point, secret votes, and a yearbook at the end. No app, no sign-up.`,
     otherNames: ["Who's Most Likely To", "Who Is Most Likely To"],
     faqs: [
@@ -603,7 +603,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   paranoia: {
-    metaTitle: "Paranoia game: play free on one phone, with questions",
+    metaTitle: "Paranoia game: play free on one phone",
     metaDescription: `Play the Paranoia party game on one phone. ${down(COUNTS.paranoia)}+ secret questions and a built-in coin toss, for 3 to 12 friends. With or without drinks, no sign-up.`,
     otherNames: ["The Paranoia game", "Whisper game"],
     faqs: [
@@ -666,7 +666,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "would-you-rather": {
-    metaTitle: "Would You Rather: play free on one phone, with questions",
+    metaTitle: "Would You Rather: play free on one phone",
     metaDescription: `Play Would You Rather with friends on one phone. ${down(COUNTS.rather)}+ questions, from funny to actually hard, with Indian ones. Add a 30-second debate, or just read them out.`,
     otherNames: ["WYR", "This or That"],
     faqs: [
@@ -698,7 +698,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "guess-the-movie-by-emoji": {
-    metaTitle: "Guess the Movie by Emoji: Bollywood and Hollywood quiz",
+    metaTitle: "Guess the Movie by Emoji: Bollywood & Hollywood",
     metaDescription: `Guess the movie by emoji with friends on one phone. ${down(COUNTS.movies)}+ films: Bollywood, South Indian, Hollywood and animated, with hints, answers and scores. Free.`,
     otherNames: ["Emoji movie quiz", "Emoji movie game"],
     faqs: [
@@ -728,7 +728,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "who-am-i": {
-    metaTitle: "Who Am I game: phone on your forehead, free, no app",
+    metaTitle: "Who Am I game: phone on forehead, free, no app",
     metaDescription: `Play Who Am I with a phone on your forehead. ${down(COUNTS.names)}+ names: Bollywood stars, cricketers, cartoons and more. Nod for right, look up to pass. No app, no sign-up.`,
     otherNames: ["Forehead game", "Guess the name", "Celebrity heads"],
     faqs: [
@@ -740,6 +740,11 @@ export const gameGuides: Record<string, GameGuide> = {
       {
         question: "Do I have to download an app?",
         answer: "No. It runs in your phone's browser, and there's nothing to install or sign up for.",
+      },
+      {
+        question: "Can you play Who Am I on a laptop or TV?",
+        answer:
+          "Yes. The guesser sits with their back to the screen while everyone else reads the name and gives clues. A friend presses the right arrow for got it and the left arrow for pass. On a computer the game is set up this way already.",
       },
       {
         question: "Why isn't tilting working?",
@@ -759,7 +764,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "drawing-telephone": {
-    metaTitle: "Drawing Telephone game: play on one phone or tablet",
+    metaTitle: "Drawing Telephone: play on one phone or tablet",
     metaDescription: `Play Drawing Telephone in person on one phone or iPad. Draw, pass, guess, pass, then see how it went wrong. ${down(COUNTS.phrases)}+ ideas, 3 to 12 players, free, no sign-up.`,
     otherNames: ["Broken Picture Telephone", "Telephone Pictionary", "Draw and guess chain"],
     faqs: [
@@ -789,7 +794,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "blind-ranking": {
-    metaTitle: "Blind Ranking game: free generator with topics built in",
+    metaTitle: "Blind Ranking game: free generator & topics",
     metaDescription: `Play Blind Ranking on one phone. Ten things appear one at a time and you can't move them once placed. ${COUNTS.blind} topics, from street food to cricketers. 2+ players.`,
     otherNames: ["Blind rank", "Blind ranking challenge"],
     faqs: [
@@ -821,7 +826,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "weakest-link": {
-    metaTitle: "The Weakest Link: play the quiz game at home, with questions",
+    metaTitle: "The Weakest Link: play the quiz game at home",
     metaDescription: `Play a Weakest Link-style quiz at home on one phone. ${COUNTS.quiz} questions with answers, a bank, a clock and a vote after every round. 5 to 10 players and a host.`,
     like: {
       name: "The Weakest Link TV show",
@@ -856,7 +861,7 @@ export const gameGuides: Record<string, GameGuide> = {
   },
 
   "two-truths-one-lie": {
-    metaTitle: "Two Truths and a Lie: rules, examples and how to win",
+    metaTitle: "Two Truths and a Lie: rules, examples & tips",
     metaDescription:
       "How to play Two Truths and a Lie, with examples you can use, scoring, and tips for a lie nobody spots. An icebreaker for friends, students and office teams.",
     otherNames: ["Two Truths and a Lie", "2 Truths and a Lie", "Two Truths and One Lie"],

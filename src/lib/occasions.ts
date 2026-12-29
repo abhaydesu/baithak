@@ -104,7 +104,7 @@ export const occasions: Occasion[] = [
     slug: "family-functions",
     label: "Family functions",
     title: "Games for family functions, Diwali and sangeet",
-    metaTitle: "Games for family functions, Diwali parties and sangeet",
+    metaTitle: "Games for family functions, Diwali and sangeet",
     metaDescription:
       "Indoor games for Indian family get-togethers, Diwali parties and sangeet nights, chosen for ages 8 to 80. No props, one phone, and teams that mix generations.",
     lead: "Pick games where a grandparent and a ten-year-old can be on the same team: Dumb Charades, Top 9 and Pictionary. Mix the generations on purpose. Cousins against uncles sounds fun, but it's over in five minutes.",
@@ -378,7 +378,7 @@ export const occasions: Occasion[] = [
     slug: "train-and-road-trips",
     label: "Train & road trips",
     title: "Games to play on a train, bus or road trip",
-    metaTitle: "Games to play on a train, bus or road trip with friends",
+    metaTitle: "Games for a train, bus or road trip with friends",
     metaDescription:
       "Travel games for friends and family on a train, bus or car journey: which work in seats, which are quiet enough at night, and what to do when the network drops.",
     lead: "Pick games you can play sitting still and without shouting: Two Truths and a Lie, Imposter, Blind Ranking and Spectrum. Open the game before you leave the station, because the network won't last.",

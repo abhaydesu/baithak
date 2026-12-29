@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import GameDetails from "@/app/components/GameDetails";
 import JsonLd from "@/app/components/JsonLd";
-import { onScreenGames } from "@/lib/games";
+import { GAME_TYPE_LABELS, onScreenGames } from "@/lib/games";
 import { guideFor } from "@/lib/gameGuides";
 import { gameJsonLd, pageMetadata } from "@/lib/seo";
 import { top9Guide } from "@/lib/top9/guide";
@@ -26,8 +26,7 @@ export default function TopNinePage() {
           path: game.href,
           players: game.players,
           duration: game.duration,
-          kit: top9Guide.kit,
-          steps: top9Guide.steps,
+          genre: GAME_TYPE_LABELS[game.type],
           otherNames: search.otherNames,
           playable: true,
           faqs: search.faqs,

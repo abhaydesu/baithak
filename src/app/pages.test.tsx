@@ -28,6 +28,7 @@ vi.mock("@/lib/sfx", () => ({ sfx: new Proxy({}, { get: () => () => {} }) }));
 
 import Layout, { metadata as layoutMeta, viewport } from "./layout";
 import Home from "./page";
+import NotFound from "./not-found";
 import GamesPage from "./games/page";
 import OfflineIndex from "./games/offline/page";
 import ToolsPage from "./tools/page";
@@ -76,10 +77,11 @@ async function show(node: ReactElement | Promise<ReactElement>) {
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
 
 describe("pages render", () => {
-  it("home, games, tools, offline index", async () => {
+  it("home, games, tools, offline index, not-found", async () => {
     await show(<Home />);
     await show(<GamesPage />);
     await show(<ToolsPage />);
+    await show(<NotFound />);
     expect(() => OfflineIndex()).toThrow("NEXT_REDIRECT:/games");
   });
   it("top 9 and bomb detail + play pages", async () => {
