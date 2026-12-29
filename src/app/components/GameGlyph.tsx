@@ -339,6 +339,26 @@ function KeyGrid() {
   );
 }
 
+function Fingers() {
+  // An open hand with the ring finger already down.
+  const hand = (fill: string) => (
+    <>
+      <rect x="33" y="30" width="13" height="46" rx="6.5" fill={fill} transform="rotate(-9 39 76)" />
+      <rect x="48.5" y="18" width="13" height="56" rx="6.5" fill={fill} transform="rotate(-2 55 74)" />
+      <rect x="81" y="38" width="12" height="42" rx="6" fill={fill} transform="rotate(14 87 80)" />
+      <rect x="12" y="55" width="13.5" height="38" rx="6.75" fill={fill} transform="rotate(-42 30 88)" />
+      <rect x="33" y="58" width="55" height="46" rx="19" fill={fill} />
+    </>
+  );
+  return (
+    <g>
+      {hand(RANI)}
+      <rect x="64" y="50" width="14" height="27" rx="7" fill={RANI} stroke={C} strokeWidth="3" />
+      <path d="M48 88q11 8 24-1" stroke={C} strokeWidth="3.5" strokeLinecap="round" fill="none" opacity=".7" />
+    </g>
+  );
+}
+
 const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   tiles: Tiles,
   bomb: Bomb,
@@ -357,6 +377,7 @@ const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   nosay: NoSay,
   ranklist: RankList,
   keygrid: KeyGrid,
+  fingers: Fingers,
 };
 
 export default function GameGlyph({ kind, className }: { kind: GlyphKind; className?: string }) {

@@ -10,6 +10,7 @@ import FiveSecondGame from "@/app/components/five-second/FiveSecondGame";
 import HotSeatGame from "@/app/components/hot-seat/HotSeatGame";
 import ImposterGame from "@/app/components/imposter/ImposterGame";
 import MafiaGame from "@/app/components/mafia/MafiaGame";
+import NeverGame from "@/app/components/never/NeverGame";
 import PictionaryGame from "@/app/components/pictionary/PictionaryGame";
 import RankGame from "@/app/components/rank/RankGame";
 import SpymasterGame from "@/app/components/spymaster/SpymasterGame";
@@ -45,6 +46,7 @@ const GAME_COMPONENTS: Record<PlayableSlug, ComponentType> = {
   "forbidden-words": ForbiddenGame,
   "blind-ranking": BlindGame,
   spymaster: SpymasterGame,
+  "never-have-i-ever": NeverGame,
 };
 
 /**

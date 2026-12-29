@@ -92,18 +92,19 @@ export const offlineGames: OfflineGame[] = [
   }),
   offlineGame({
     slug: "pictionary",
-    details: "Use a whiteboard or shared pad; rotate artists each round.",
-    props: ["Paper or whiteboard", "Markers", "Timer"],
+    details:
+      "Draw on paper, a whiteboard, or right on the screen, which works especially well on a tablet. Rotate artists each round.",
+    props: ["Paper or whiteboard, or draw on screen"],
     steps: [
-      "Setup: split into 2–4 teams and grab paper or a whiteboard. Tap Play now to set up teams; the phone handles words, timing and score.",
+      "Setup: split into 2–4 teams, and choose whether to draw on paper or on the screen. Tap Play now to set up teams; the phone handles words, timing and score.",
       "Pick a word: the other team secretly picks a word for the drawer, from three suggestions or by writing their own. Skipped suggestions aren't used up.",
       "Pass the phone: the pickers hand the phone to the drawer, who sees the word and starts the clock.",
-      "Draw: start the clock. No letters, numbers, gestures or talking. Just drawing. Hold the peek button if you forget the word.",
+      "Draw: start the clock. No letters, numbers, gestures or talking. Just drawing. On paper, hold the peek button if you forget the word. On the screen, turn it to face your team and pick your colours and pen sizes; the word stays hidden.",
       "Guess: teammates shout guesses. Tap “They got it!” for a point, or let time run out.",
       "Steals: with 3+ teams, if the drawing team misses, a team that didn't pick the word can shout it and take the point.",
       "Win: after every team has drawn the chosen number of turns, the team with the most points wins.",
     ],
-    extraComponents: ["Word picker", "Round timer", "Scoreboard"],
+    extraComponents: ["Word picker", "Round timer", "Drawing canvas", "Scoreboard"],
   }),
   offlineGame({
     slug: "imposter",
@@ -217,7 +218,7 @@ export const offlineGames: OfflineGame[] = [
       "Dramatic, with a lot of finger pointing. The phone holds the questions, the clock and the chain, so the quizmaster only has to read and tap.",
     props: ["One non-playing quizmaster"],
     steps: [
-      "Setup: choose a quizmaster who isn't playing. They hold the phone and read questions out loud. Everyone else sits in a circle. Add the players in seating order and pick the question packs.",
+      "Setup: add everyone in seating order (drag a name to move it), then tap who the quizmaster is. They sit this game out, hold the phone and read the questions out loud. Pick the question packs.",
       "A round: the quizmaster starts the clock and asks the first player a question. After each answer the phone moves on to the next player. The first round is the longest, and each round after it is 10 seconds shorter.",
       "Right or wrong: the phone shows the answer to the quizmaster, who taps Right or Wrong. Right adds to the chain, and wrong breaks it and loses everything in the chain.",
       "The chain: each right answer in a row is worth more: 1, 2, 3, 5, 8, then 10 each after that. The player whose turn it is can say “bank” to save the chain's points. Banking ends the chain, so the next one starts from 1.",
@@ -225,13 +226,13 @@ export const offlineGames: OfflineGame[] = [
       "The final: when two players are left, they take turns answering five questions each. The most right answers wins. If it's a tie, they keep going until one gets ahead.",
     ],
     note:
-      "Tips: the host should be a bit dramatic. Use questions of all kinds, from films to cricket to maths. If you don't have a question list, search for a pub quiz set online and print or read from it.",
+      "Tips: the host should be a bit dramatic. Use questions of all kinds, from films to cricket to maths. On Mix, questions start easy and get harder each round. Taking turns as host? Tap “Change quizmaster or players” after a game and pick the next person; nobody's name needs typing again.",
     extraComponents: [],
   }),
   offlineGame({
     slug: "spectrum",
     details:
-      "A guessing game played in teams. The phone shows a line with two opposite words at each end, like Cold and Hot. One player knows a secret spot on that line and gives one clue. Their team tries to guess the spot.",
+      "A guessing game for teams, or for one group taking turns to give the clue. The phone shows a line with two opposite words at each end, like Cold and Hot. One player knows a secret spot on that line and gives one clue. Everyone else tries to guess the spot.",
     props: ["None"],
     steps: [
       "Make teams: split into two or more teams. Type in the team names. If you like, type each team's players too, so everyone gets a turn giving the clue.",
@@ -244,7 +245,7 @@ export const offlineGames: OfflineGame[] = [
       "Take turns: the next team plays, with a new clue-giver each time. When every team has had all its turns, the team with the most points wins.",
     ],
     note:
-      "Example: the two ends are “Cold” and “Hot”, and the secret spot is about three quarters of the way to Hot. A good clue is “a cup of tea that's been sitting for five minutes”. Tips: don't like the card? You can swap it once before you hide the screen. Clues that people might argue about make the game more fun.",
+      "Example: the two ends are “Cold” and “Hot”, and the secret spot is about three quarters of the way to Hot. A good clue is “a cup of tea that's been sitting for five minutes”. Tips: don't like the card? You can swap it once before you hide the screen. Clues that people might argue about make the game more fun. No teams? Choose “No teams” when you set up. Players take turns giving the clue, and everyone else talks it over and moves one needle together. Only the clue-giver scores, so the best clue-giver wins.",
     extraComponents: [],
   }),
   offlineGame({
@@ -301,6 +302,24 @@ export const offlineGames: OfflineGame[] = [
     ],
     note:
       "Example: your words include Mango and Apple. The spymaster says “Fruit, 2”. The team taps Mango (yours!), then Apple (yours!), then can try one more or stop. Tips: spymasters, check the black word before you give a clue, so your clue doesn't point at it. Guessers, say your thinking out loud; it helps your team.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "never-have-i-ever",
+    details:
+      "The confession game. The phone shows a sentence like “Never have I ever been chased with a chappal”. Everyone who has done it owns up, and one of them tells the story.",
+    props: ["None"],
+    steps: [
+      "Choose how to play: “Fingers” gives everyone 5 or 10 fingers to lose. “Sips” has no limit, and the phone counts who has done what. “Cards only” shows one statement after another with no names, which suits a big group.",
+      "Add your names (not needed for “Cards only”) and pick the packs you want. You can also write your own statements.",
+      "Put the phone in the middle: read the statement out loud, starting with “Never have I ever…”.",
+      "Own up: everyone who has done it puts their hand up. Tap their names, then tap the button to go on. If nobody has done it, that's fine too.",
+      "Pay up: in Fingers, each of them loses one finger. In Sips, each of them takes a sip of whatever they're drinking.",
+      "Story time: the phone picks one of them to tell the story. It goes to whoever has told the fewest, so it isn't always the same person.",
+      "Finish: in Fingers, the game ends when someone runs out, and whoever has the most fingers left wins. In the other two, tap “End game” when you've had enough. You'll see who has done the most, and everything only one person owned up to.",
+    ],
+    note:
+      "Tips: don't like a statement? Skip it, and it won't count. Tapped the wrong name? Go back and fix it before the next card. The After dark pack is for adults and stays off until you switch it on. Sips can be chai or nimbu paani, and anyone can keep a story to themselves.",
     extraComponents: [],
   }),
 ];

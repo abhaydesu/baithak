@@ -12,6 +12,7 @@ import { useForbidden } from "./forbiddenStore";
 import { useHotSeat } from "./hotSeatStore";
 import { useImposter } from "./imposterStore";
 import { useMafia } from "./mafiaStore";
+import { useNever } from "./neverStore";
 import { usePictionary } from "./pictionaryStore";
 import { useRank } from "./rankStore";
 import { useSpectrum } from "./spectrumStore";
@@ -31,6 +32,7 @@ const stores: [string, Store][] = [
   ["top9", useTop9], ["weakest", useWeakest],
   ["spectrum", useSpectrum], ["forbidden", useForbidden],
   ["blind", useBlind], ["spymaster", useSpymaster],
+  ["never", useNever],
 ] as unknown as [string, Store][];
 
 /** Seeded PRNG so failures reproduce. */

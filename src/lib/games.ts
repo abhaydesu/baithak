@@ -25,6 +25,7 @@ export type CharacterKind =
   | "pakora"
   | "ranker"
   | "spy"
+  | "confessor"
   | "host";
 
 /** How the phone gets used at the table. Some games can be played more than one way. */
@@ -166,8 +167,8 @@ export const offlineCatalogGames: CatalogGame[] = [
     character: "artist",
     players: "4+",
     duration: "20–40 min",
-    needs: ["Paper or whiteboard", "Markers"],
-    keywords: ["draw", "drawing", "sketch", "whiteboard", "paper", "art", "teams"],
+    needs: ["Paper or whiteboard, or draw on screen"],
+    keywords: ["draw", "drawing", "sketch", "whiteboard", "paper", "art", "teams", "tablet", "ipad", "canvas"],
   },
   {
     slug: "imposter",
@@ -278,16 +279,16 @@ export const offlineCatalogGames: CatalogGame[] = [
     slug: "spectrum",
     title: "Spectrum",
     tagline:
-      "One player sees a secret spot between two words, like Cold and Hot, and gives one clue. Their team guesses where the spot is.",
+      "One player sees a secret spot between two words, like Cold and Hot, and gives one clue. Everyone else works out where the spot is, with teams or without.",
     href: "/games/offline/spectrum",
     phone: ["pass"],
     type: "icebreaker-debate",
     tone: "pink",
     character: "bhutta",
-    players: "4–12",
+    players: "3–12",
     duration: "20–40 min",
     needs: [],
-    keywords: ["wavelength", "dial", "scale", "clue", "guessing", "teams", "opinions", "psychic", "debate"],
+    keywords: ["no teams", "wavelength", "dial", "scale", "clue", "guessing", "teams", "opinions", "psychic", "debate"],
   },
   {
     slug: "forbidden-words",
@@ -333,6 +334,21 @@ export const offlineCatalogGames: CatalogGame[] = [
     duration: "15–30 min",
     needs: [],
     keywords: ["codenames", "code names", "spy", "clue", "word grid", "word association", "teams", "secret agents", "strategy", "no timer"],
+  },
+  {
+    slug: "never-have-i-ever",
+    title: "Never Have I Ever",
+    tagline:
+      "A statement comes up, and everyone who's done it has to own up. Lose a finger, take a sip, or just tell the story.",
+    href: "/games/offline/never-have-i-ever",
+    phone: ["middle"],
+    type: "icebreaker-debate",
+    tone: "orange",
+    character: "confessor",
+    players: "2–12",
+    duration: "15–40 min",
+    needs: [],
+    keywords: ["party", "drinking game", "drinks", "10 fingers", "ten fingers", "confessions", "truth", "secrets", "questions", "after dark", "adults"],
   },
 ];
 

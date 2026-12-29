@@ -16,4 +16,5 @@ export const STORAGE_KEYS = {
   forbidden: "baithak-forbidden",
   blind: "baithak-blind-ranking",
   spymaster: "baithak-spymaster",
+  never: "baithak-never-have-i-ever",
 } as const;

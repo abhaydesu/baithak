@@ -76,6 +76,10 @@ const META = {
     storageKey: STORAGE_KEYS.spymaster,
     detailsHref: "/games/offline/spymaster",
   },
+  "never-have-i-ever": {
+    storageKey: STORAGE_KEYS.never,
+    detailsHref: "/games/offline/never-have-i-ever",
+  },
 } satisfies Record<string, PlayableGameMeta>;
 
 export type PlayableSlug = keyof typeof META;

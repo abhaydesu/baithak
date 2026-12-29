@@ -14,6 +14,7 @@ import ForbiddenGame from "./forbidden/ForbiddenGame";
 import HotSeatGame from "./hot-seat/HotSeatGame";
 import ImposterGame from "./imposter/ImposterGame";
 import MafiaGame from "./mafia/MafiaGame";
+import NeverGame from "./never/NeverGame";
 import PictionaryGame from "./pictionary/PictionaryGame";
 import RankGame from "./rank/RankGame";
 import SpectrumGame from "./spectrum/SpectrumGame";
@@ -30,6 +31,7 @@ import { useForbidden } from "@/store/forbiddenStore";
 import { useHotSeat } from "@/store/hotSeatStore";
 import { useImposter } from "@/store/imposterStore";
 import { useMafia } from "@/store/mafiaStore";
+import { useNever } from "@/store/neverStore";
 import { usePictionary } from "@/store/pictionaryStore";
 import { useRank } from "@/store/rankStore";
 import { useSpectrum } from "@/store/spectrumStore";
@@ -60,6 +62,7 @@ const games: [string, ComponentType, { getState: () => Record<string, unknown>; 
   ["forbidden", ForbiddenGame, useForbidden as never],
   ["blind ranking", BlindGame, useBlind as never],
   ["spymaster", SpymasterGame, useSpymaster as never],
+  ["never have i ever", NeverGame, useNever as never],
 ];
 
 describe.each(games)("%s UI", (_name, Game, store) => {
