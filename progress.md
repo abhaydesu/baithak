@@ -97,8 +97,20 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
 - **Play:** two teams, 25 words (9 for the team going first, 8, 7 bystanders, 1 black trap word). On one phone: guessers look away while the spymaster holds "Hold to see the secret colours" (shown only while held). The spymaster says a clue and taps its number (1–4 or Any); the team taps a word, then Reveal. Own word: keep going up to number + 1. Bystander or other team's word: turn passes (a note tells the next team what happened). Trap: instant loss. The team going first alternates on "Next game"; games won are tallied.
 - **Content:** about 280 short words (Everyday + Desi), `src/lib/spymaster/words.ts`.
 
+### After the first real game night: done (2026-12-29)
+- **Player lists:** `play/PlayersSetup.tsx` (dnd-kit) replaces the copied lists in Weakest Link, Imposter, Mafia, Rank Your Friends, Categories and Pass the Bomb. Drag the dots to reorder, by finger, mouse or keyboard. Stores share `lib/moveById.ts`.
+- **Weakest Link:** everyone goes in the list and you tap who the quizmaster is (`hostId`), so rotating hosts never means retyping. On Mix, questions get harder each round and everyone gets the same level on each trip round the circle (`lapLevel`). Around 45 questions had their level corrected.
+- **Spectrum without teams:** `settings.mode: "solo"`, 3 to 10 players. The whole room agrees on one needle, and only the clue-giver scores (4/3/2/0). Same screens and `history` as team play, with the player's id in `teamId`. Scoreboard in `play/PlayerScores.tsx`.
+- **Pictionary on the screen:** `settings.surface: "screen"` uses react-sketch-canvas (`SketchPad.tsx`, loaded on demand). The drawing survives a refresh and shows on the result screen. The word can only be peeked at while paused, since everyone is watching.
+- **Charades words:** about 270 to about 890, plus Jobs, Funny situations, and Things & places. A second pass (same day) dropped 120+ that players said you can't act: abstract film titles, shows known only by name, "Log kya kahenge" and the like. The rule is at the top of `charades/words.ts`. Shared with Dumb Charades and Hot Seat. Saved settings pick up the new categories only if everything was on.
+
+### Never Have I Ever: done (2026-12-29, `/games/offline/never-have-i-ever` → `/play`)
+- **Play:** phone in the middle. Three modes: Fingers (5 or 10; the game ends when someone runs out, most left wins), Sips (no limit, counts only) and Cards only (no names). Tap who has done it, then the phone picks one of them to tell the story, sharing stories out. Skip doesn't count; Fix goes back to the taps.
+- **Content:** 180 statements in six packs, 40 in After dark (off by default, never in the default exports), and your own. `src/lib/never/statements.ts`.
+- **Next in line (picked by the user):** Most Likely To, Paranoia, Higher or Lower, Who Am I?, Would You Rather, Guess the Movie by Emoji, Drawing Telephone. Two or three at a time.
+
 ### Spectrum: done (`/games/offline/spectrum` → `/play`)
-- **Play:** teams take turns. The clue-giver privately sees a hidden target on a half-circle dial between two ends (e.g. Sanskaari ↔ Rebel), can swap the card once, hides the screen and gives one spoken clue. The team drags the needle (pointer, keyboard arrows, or Nudge buttons) and locks it in. Bands score 4 / 3 / 2 (within 3 / 8 / 13 of the target on a 0–100 dial).
+- **Play:** teams take turns. The clue-giver privately sees a hidden target on a half-circle dial between two ends (e.g. Sanskaari ↔ Rebel), can swap the card once, hides the screen and gives one spoken clue. The team drags the needle (pointer, keyboard arrows, or the arrow buttons) and locks it in. Bands score 4 / 3 / 2 (within 3 / 8 / 13 of the target on a 0–100 dial).
 - **Left or right call (on by default):** after the lock-in, the next team guesses which side of the needle the target is on, for 1 point. It's skipped on a bullseye.
 - **Content:** three packs (Classic, Desi, Hot takes), about 95 scales in `src/lib/spectrum/prompts.ts`. Used scales aren't repeated across games until the packs run out.
 - **Pieces:** `Dial.tsx` (SVG, role="slider"), glyph `dial`, rani in `GAME_ART`.
@@ -202,6 +214,10 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
 - [x] **Pass the Bomb:** full play mode (lives, hidden random fuse, prompt packs, details page + /play).
 - [x] **In-person games:** all have play modes except Two Truths & a Lie, which needs no phone (rules page only).
 - [ ] **Tidy-up:** `src/store/gameStore.ts`, `src/lib/mongoose.ts` and `src/models/Top9Question.ts` are unused leftovers from the first setup. The Top 9 API no longer uses MongoDB.
+
+## Search and AI answers (Dec 2026)
+- [x] Every game page has its own search title, questions and "if you know…" line; 12 word lists (`/words`); 6 occasion guides (`/games/for`); fuller structured data, sitemap and `llms.txt`.
+- [ ] The steps outside the code (Search Console, Bing, links, domain, trademarks) are listed in `docs/search.md`.
 
 ## Notes
 - **ProtoQA licence:** the dataset is published under CC BY 4.0, and the setup screen and rules page credit it. However, its survey questions were transcribed by fans from *Family Feud*, so the show's owners may hold rights that the dataset authors couldn't license. This is fine for personal use; get advice before a commercial launch. The pack is separate (`src/data/top9/`), so it can be removed or replaced without touching the game.

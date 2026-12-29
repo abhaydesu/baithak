@@ -17,15 +17,18 @@ Baithak removes all the friction. One person opens the website, selects a game, 
 - **Beautiful & Intuitive UI:** Built with large, tactile buttons and a clear interface so even the least tech-savvy family members can play effortlessly.
 
 ## The Games
-We currently feature digital twists on classic party games:
-- **Imposter:** Find out who the odd one out is.
-- **Top 9:** A Family Feud-style guessing game.
-- **Dumb Charades:** Act out movies without speaking.
-- **Pictionary:** Draw and guess words.
+The [full list](https://baithak.abhaydesu.me/games) has 18. A few to start with:
+- **[Imposter](https://baithak.abhaydesu.me/games/offline/imposter):** Everyone knows the secret word except one player.
+- **[Top 9](https://baithak.abhaydesu.me/games/top-9):** A Family Feud-style guessing game for two teams.
+- **[Dumb Charades](https://baithak.abhaydesu.me/games/offline/dumb-charades):** Act out movies without speaking.
+- **[Mafia](https://baithak.abhaydesu.me/games/offline/mafia-werewolf):** Secret roles, dealt and narrated by the phone.
+- **[Pictionary](https://baithak.abhaydesu.me/games/offline/pictionary):** Draw and guess words.
+
+The [word lists](https://baithak.abhaydesu.me/words) behind the games are free to read too.
 
 ## How to Play
 1. Gather your friends or family in a room.
-2. Visit [Baithak](https://baithak.app) (or your deployed URL) on one phone.
+2. Visit [Baithak](https://baithak.abhaydesu.me) (or your deployed URL) on one phone.
 3. Pick a game, set up the players or teams, and follow the on-screen instructions.
 4. Pass the phone around when it's someone's turn, or have a dedicated "host" read out the prompts.
 
