@@ -6,7 +6,7 @@ import { artFor, GAME_ART } from "./gameArt";
 import { allGames, GAME_TYPE_LABELS, onScreenGames, searchGames } from "./games";
 import { offlineGames } from "./offlineGames";
 import { faqJsonLd, faqs } from "./faq";
-import { gameJsonLd, gameMetaDescription, pageMetadata } from "./seo";
+import { gameJsonLd, pageJsonLd, pageMetadata } from "./seo";
 import { absoluteUrl, SITE } from "./site";
 
 describe("fitText", () => {
@@ -84,9 +84,20 @@ describe("site + seo", () => {
     expect(gameJsonLd({ ...game, steps: [], players: "weird", duration: "soon" })["@graph"]).toHaveLength(2);
     expect(gameJsonLd({ ...game, players: "4", duration: "1 hour" })["@graph"][0]).toBeTruthy();
   });
-  it("describes games and pages", () => {
-    expect(gameMetaDescription({ ...game, playable: true })).toContain("built-in game");
-    expect(gameMetaDescription({ ...game, playable: false })).toContain("Rules and what you need");
+  it("marks playable games as free web apps, with their other names and questions", () => {
+    const graph = gameJsonLd({ ...game, playable: true, otherNames: ["Spy"], faqs: [{ question: "Q?", answer: "A" }] })["@graph"];
+    expect(graph[0]).toMatchObject({ "@type": ["Game", "WebApplication"], alternateName: ["Spy"], offers: { price: 0 } });
+    expect(graph.map((n) => n["@type"])).toContain("FAQPage");
+  });
+  it("builds list and guide JSON-LD", () => {
+    const graph = pageJsonLd({
+      title: "T", description: "D", path: "/words/t", trail: [{ name: "Word lists", path: "/words" }],
+      items: [{ name: "Easy" }, { name: "Imposter", path: "/games/imposter" }],
+    })["@graph"];
+    expect(graph.map((n) => n["@type"])).toEqual(["CollectionPage", "BreadcrumbList"]);
+    expect(JSON.stringify(graph)).toContain(`${SITE.url}/games/imposter`);
+  });
+  it("describes pages", () => {
     const m = pageMetadata({ title: "T", description: "D", path: "/p" });
     expect(m.alternates?.canonical).toBe("/p");
     expect(pageMetadata({ title: "T", description: "D", path: "/p", siteCard: true }).openGraph).toBeTruthy();

@@ -27,6 +27,8 @@ const siteJsonLd = {
       "@type": "WebSite",
       "@id": `${SITE.url}/#website`,
       name: SITE.name,
+      // "Baithak" is an everyday word, so say which one this is
+      alternateName: "Baithak party games",
       url: absoluteUrl("/"),
       description: SITE.description,
       inLanguage: SITE.language,

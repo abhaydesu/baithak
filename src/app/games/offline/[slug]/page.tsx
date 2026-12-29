@@ -6,8 +6,9 @@ import RandomWordGenerator from "@/app/components/RandomWordGenerator";
 import Timer from "@/app/components/Timer";
 import JsonLd from "@/app/components/JsonLd";
 import { offlineGames } from "@/lib/offlineGames";
-import { gameJsonLd, gameMetaDescription, pageMetadata } from "@/lib/seo";
-import { isPlayable, playProps } from "../../playMeta";
+import { guideFor } from "@/lib/gameGuides";
+import { gameJsonLd, pageMetadata } from "@/lib/seo";
+import { playProps } from "../../playMeta";
 
 interface OfflineGamePageProps {
   params: Promise<{ slug: string }>;
@@ -26,11 +27,8 @@ export async function generateMetadata({
   const game = offlineGames.find((item) => item.slug === slug);
   if (!game) return {};
   return pageMetadata({
-    title: `How to play ${game.title}`,
-    description: gameMetaDescription({
-      ...game,
-      playable: isPlayable(game.slug),
-    }),
+    title: guideFor(slug).metaTitle,
+    description: guideFor(slug).metaDescription,
     path: `/games/offline/${game.slug}`,
   });
 }
@@ -86,6 +84,9 @@ export default async function OfflineGamePage({
           duration: game.duration,
           kit,
           steps: game.steps,
+          otherNames: guideFor(slug).otherNames,
+          playable: Boolean(play),
+          faqs: guideFor(slug).faqs,
         })}
       />
       <GameDetails

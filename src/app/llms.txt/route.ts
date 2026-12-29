@@ -1,6 +1,9 @@
 import { faqs } from "@/lib/faq";
 import { allGames } from "@/lib/games";
+import { gameGuides } from "@/lib/gameGuides";
+import { occasionPath, occasions } from "@/lib/occasions";
 import { absoluteUrl, SITE } from "@/lib/site";
+import { listPath, wordLists } from "@/lib/wordLists";
 
 export const dynamic = "force-static";
 
@@ -12,8 +15,16 @@ export function GET() {
   const games = allGames
     .map(
       (g) =>
-        `- [${g.title}](${absoluteUrl(g.href)}): ${g.tagline} ${g.players} players, ${g.duration}.`,
+        `- [${g.title}](${absoluteUrl(g.href)}): ${g.tagline} ${g.players} players, ${g.duration}.${
+          gameGuides[g.slug]?.like ? ` Similar to ${gameGuides[g.slug].like!.name}.` : ""
+        }`,
     )
+    .join("\n");
+  const lists = wordLists
+    .map((l) => `- [${l.title}](${absoluteUrl(listPath(l))}): ${l.metaDescription}`)
+    .join("\n");
+  const guides = occasions
+    .map((o) => `- [${o.title}](${absoluteUrl(occasionPath(o))}): ${o.metaDescription}`)
     .join("\n");
   const questions = faqs.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n");
 
@@ -26,6 +37,14 @@ ${SITE.name} is for playing party games in person. One phone runs the game: rule
 ## Games
 
 ${games}
+
+## Word lists
+
+${lists}
+
+## Games by occasion
+
+${guides}
 
 ## Other pages
 

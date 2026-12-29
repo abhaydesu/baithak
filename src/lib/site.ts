@@ -1,7 +1,7 @@
 /**
  * Site-wide facts used by metadata, structured data, the sitemap and
  * llms.txt. Set NEXT_PUBLIC_SITE_URL to the live domain (e.g.
- * https://baithak.app) so canonical links and share cards point at it.
+ * https://baithak.abhaydesu.me) so canonical links and share cards point at it.
  */
 
 function siteUrl() {

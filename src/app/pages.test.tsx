@@ -15,7 +15,7 @@ vi.mock("next/font/google", () => ({
 vi.mock("next/navigation", () => ({
   usePathname: () => "/games",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
-  redirect: (to: string) => {
+  permanentRedirect: (to: string) => {
     throw new Error(`NEXT_REDIRECT:${to}`);
   },
   notFound: () => {
@@ -38,6 +38,13 @@ import OfflinePlay, {
   generateMetadata as playMeta, generateStaticParams as playParams,
 } from "./games/offline/[slug]/play/page";
 import OfflineOg, { generateStaticParams as ogParams } from "./games/offline/[slug]/opengraph-image";
+import WordsPage from "./words/page";
+import WordListPage, {
+  generateMetadata as wordsMeta, generateStaticParams as wordsParams,
+} from "./words/[slug]/page";
+import OccasionPage, {
+  generateMetadata as occasionMeta, generateStaticParams as occasionParams,
+} from "./games/for/[slug]/page";
 import BombPage from "./games/pass-the-bomb/page";
 import BombPlay from "./games/pass-the-bomb/play/page";
 import Top9Page from "./games/top-9/page";
@@ -53,6 +60,9 @@ import manifest from "./manifest";
 import { GET as llms } from "./llms.txt/route";
 import { offlineGames } from "@/lib/offlineGames";
 import { allGames } from "@/lib/games";
+import { guideFor } from "@/lib/gameGuides";
+import { occasions } from "@/lib/occasions";
+import { wordLists } from "@/lib/wordLists";
 import { playableGames, playProps } from "./games/playable";
 import Analytics from "./components/Analytics";
 
@@ -91,10 +101,33 @@ describe("pages render", () => {
     for (const g of offlineGames) {
       await show(await OfflineGame(params(g.slug)));
       cleanup();
-      expect((await offlineMeta(params(g.slug))).title).toContain(g.title);
+      expect((await offlineMeta(params(g.slug))).title).toBe(guideFor(g.slug).metaTitle);
     }
     expect(await offlineMeta(params("nope"))).toEqual({});
     await expect(OfflineGame(params("nope"))).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+  it("every word list has a page that shows all of it", async () => {
+    await show(<WordsPage />);
+    expect(wordsParams()).toHaveLength(wordLists.length);
+    for (const l of wordLists) {
+      const page = await show(await WordListPage(params(l.slug)));
+      const items = l.sections.flatMap((s) => s.items);
+      expect(page.querySelectorAll(".wl-pack li")).toHaveLength(items.length);
+      expect((await wordsMeta(params(l.slug))).title).toBe(l.metaTitle);
+      cleanup();
+    }
+    expect(await wordsMeta(params("nope"))).toEqual({});
+    await expect(WordListPage(params("nope"))).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+  it("every occasion has a guide", async () => {
+    expect(occasionParams()).toHaveLength(occasions.length);
+    for (const o of occasions) {
+      await show(await OccasionPage(params(o.slug)));
+      expect((await occasionMeta(params(o.slug))).title).toBe(o.metaTitle);
+      cleanup();
+    }
+    expect(await occasionMeta(params("nope"))).toEqual({});
+    await expect(OccasionPage(params("nope"))).rejects.toThrow("NEXT_NOT_FOUND");
   });
   it("every playable game has a play page", async () => {
     const slugs = await playParams();
@@ -117,10 +150,11 @@ describe("metadata routes", () => {
   });
   it("builds robots, sitemap, manifest and llms.txt", async () => {
     expect(robots().rules).toBeTruthy();
-    expect(sitemap().length).toBe(allGames.length + 3);
+    expect(sitemap().length).toBe(allGames.length + wordLists.length + occasions.length + 4);
     expect(manifest().name).toBeTruthy();
     const res = llms();
-    expect(await res.text()).toContain("## Games");
+    const text = await res.text();
+    for (const heading of ["## Games", "## Word lists", "## Games by occasion"]) expect(text).toContain(heading);
   });
 });
 

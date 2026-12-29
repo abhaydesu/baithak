@@ -4,17 +4,15 @@ import GameDetails from "@/app/components/GameDetails";
 import JsonLd from "@/app/components/JsonLd";
 import { bombGuide } from "@/lib/bomb/guide";
 import { onScreenGames } from "@/lib/games";
-import { gameJsonLd, gameMetaDescription, pageMetadata } from "@/lib/seo";
+import { guideFor } from "@/lib/gameGuides";
+import { gameJsonLd, pageMetadata } from "@/lib/seo";
 import { playProps } from "../playMeta";
 
 const game = onScreenGames.find((g) => g.slug === "pass-the-bomb")!;
+const search = guideFor(game.slug);
 export const metadata: Metadata = pageMetadata({
-  title: "How to play Pass the Bomb, a word game with a ticking fuse",
-  description: gameMetaDescription({
-    ...game,
-    description: game.tagline,
-    playable: true,
-  }),
+  title: search.metaTitle,
+  description: search.metaDescription,
   path: game.href,
 });
 
@@ -30,6 +28,9 @@ export default function PassTheBombPage() {
           duration: game.duration,
           kit: bombGuide.kit,
           steps: bombGuide.steps,
+          otherNames: search.otherNames,
+          playable: true,
+          faqs: search.faqs,
         })}
       />
       <GameDetails

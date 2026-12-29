@@ -26,25 +26,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name}: party games for friends and family, on one phone`,
+    default: `Party games for friends and family on one phone | ${SITE.name}`,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
   applicationName: SITE.name,
-  keywords: [
-    "party games",
-    "game night",
-    "games to play with friends",
-    "family games",
-    "imposter game",
-    "dumb charades",
-    "dumb charades movie names",
-    "pictionary words",
-    "family feud game",
-    "desi party games",
-    "Bollywood games",
-    "games for Indian families",
-  ],
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -58,7 +44,19 @@ export const metadata: Metadata = {
     title: `${SITE.name}: ${SITE.tagline}`,
     description: SITE.description,
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    // Let search and AI answers quote us in full and show the share image large
+    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+  },
+  // Ownership codes from Google Search Console and Bing Webmaster Tools
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
 };
 
 export const viewport: Viewport = {

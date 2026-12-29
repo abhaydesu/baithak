@@ -2,7 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { allGames } from "@/lib/games";
+import { guideFor } from "@/lib/gameGuides";
 import { GAME_GROUPS } from "@/lib/homeStats";
+import { occasionPath, occasionsForGame } from "@/lib/occasions";
+import { listPath, listsForGame } from "@/lib/wordLists";
+import BrandNote from "./BrandNote";
+import Faq from "./Faq";
 import GameCard from "./GameCard";
 import { BackIcon, CheckIcon, ClockIcon, PhoneIcon, UsersIcon } from "./Icons";
 import KitChecklist from "./KitChecklist";
@@ -60,6 +65,11 @@ function moreLike(slug: string) {
 export default function GameDetails(props: GameDetailsProps) {
   const { title, play, tools, kit } = props;
   const field = fieldFor(props.slug);
+  const guide = guideFor(props.slug);
+  const more = [
+    ...listsForGame(props.slug).map((l) => ({ href: listPath(l), label: l.label })),
+    ...occasionsForGame(props.slug).map((o) => ({ href: occasionPath(o), label: o.label })),
+  ];
   const action = play ? (
     <PlayLink
       href={play.href}
@@ -119,6 +129,11 @@ export default function GameDetails(props: GameDetailsProps) {
                 How to play
               </h2>
               {props.details && <p className="gd-details">{props.details}</p>}
+              {guide.like && (
+                <p className="gd-details">
+                  <strong>If you know {guide.like.name}:</strong> {guide.like.line}
+                </p>
+              )}
               {kit.length > 0 && <KitChecklist items={kit} builtIn={props.builtIn} />}
               <ol className="gd-steps">
                 {props.steps.map((step, i) => {
@@ -135,6 +150,29 @@ export default function GameDetails(props: GameDetailsProps) {
                 })}
               </ol>
               {props.note && <p className="gd-note">{props.note}</p>}
+            </section>
+
+            <section aria-labelledby="questions-title" className="gd-section">
+              <h2 id="questions-title" className="lp-display gd-h2">
+                Good to know
+              </h2>
+              <div className="lp-faq gd-faq">
+                <Faq items={guide.faqs} />
+              </div>
+              {more.length > 0 && (
+                <nav aria-label={`More for ${title}`}>
+                  <ul className="gd-links">
+                    {more.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="gd-link">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+              {guide.like && <BrandNote brand={guide.like.name} />}
             </section>
 
             {tools && (

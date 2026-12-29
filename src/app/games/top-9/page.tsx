@@ -3,18 +3,16 @@ import type { Metadata } from "next";
 import GameDetails from "@/app/components/GameDetails";
 import JsonLd from "@/app/components/JsonLd";
 import { onScreenGames } from "@/lib/games";
-import { gameJsonLd, gameMetaDescription, pageMetadata } from "@/lib/seo";
+import { guideFor } from "@/lib/gameGuides";
+import { gameJsonLd, pageMetadata } from "@/lib/seo";
 import { top9Guide } from "@/lib/top9/guide";
 import { playProps } from "../playMeta";
 
 const game = onScreenGames.find((g) => g.slug === "top-9")!;
+const search = guideFor(game.slug);
 export const metadata: Metadata = pageMetadata({
-  title: "How to play Top 9, a Family Feud-style game",
-  description: gameMetaDescription({
-    ...game,
-    description: game.tagline,
-    playable: true,
-  }),
+  title: search.metaTitle,
+  description: search.metaDescription,
   path: game.href,
 });
 
@@ -30,6 +28,9 @@ export default function TopNinePage() {
           duration: game.duration,
           kit: top9Guide.kit,
           steps: top9Guide.steps,
+          otherNames: search.otherNames,
+          playable: true,
+          faqs: search.faqs,
         })}
       />
       <GameDetails

@@ -1,0 +1,287 @@
+/* Word lists (/words) and occasion guides (/games/for): reading pages, set
+   in one column with the same quiet blocks as the game pages. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .guide-title {
+    max-width: 18ch;
+    font-size: clamp(2.375rem, 6.4vw, 4.5rem);
+  }
+  .guide-lead {
+    max-width: 42rem;
+  }
+  .guide-section {
+    padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+  .guide-h2 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.1;
+  }
+  .guide-after {
+    margin-top: clamp(4rem, 9vw, 7rem);
+  }
+  .guide-note {
+    max-width: 42rem;
+    margin-top: 0.5rem;
+    color: var(--lp-ink-soft);
+  }
+
+  /* ---- Picker ---------------------------------------------------------- */
+  .picker {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: clamp(1.75rem, 3vw, 2.5rem);
+    background: #ffc233;
+    color: #1c1917;
+  }
+  .picker .btn-pill {
+    --face: #1c1917;
+    --on: #ffffff;
+  }
+  .picker-card {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.5rem;
+    min-height: 7.5rem;
+  }
+  .picker-word {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4.6vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+    line-height: 1.08;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .picker-detail {
+    max-width: 44rem;
+    line-height: 1.5;
+  }
+  .picker-show {
+    min-height: 2.75rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .picker-select {
+    max-width: 100%;
+    min-height: 3.25rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.42);
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* ---- The list -------------------------------------------------------- */
+  .wl-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  /* Up to 21 packs: one row to swipe on phones */
+  @media (max-width: 639.98px) {
+    .wl-packs {
+      flex-wrap: nowrap;
+      margin-inline: calc(var(--lp-gutter) * -1);
+      padding-inline: var(--lp-gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .wl-packs a {
+      white-space: nowrap;
+    }
+  }
+  .wl-pack {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    scroll-margin-top: 6.5rem;
+  }
+  .wl-pack h3,
+  .guide-tip h3 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    word-spacing: 0.1em;
+    line-height: 1.25;
+  }
+  .wl-count {
+    color: var(--lp-ink-soft);
+    font-weight: 400;
+  }
+  .wl-words {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.55rem 1.25rem;
+    margin-top: 0.9rem;
+    line-height: 1.35;
+  }
+  .wl-lines {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin-top: 0.9rem;
+    line-height: 1.5;
+  }
+  .wl-words small,
+  .wl-lines small {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--lp-ink-soft);
+  }
+  @media (min-width: 640px) {
+    .wl-words {
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    }
+  }
+
+  /* ---- Tips, plans and picks ------------------------------------------- */
+  .guide-tips {
+    display: grid;
+    gap: 1.6rem 2.5rem;
+    margin-top: 1.5rem;
+  }
+  .guide-tip p {
+    margin-top: 0.3rem;
+    line-height: 1.55;
+    color: var(--lp-ink-soft);
+    text-wrap: pretty;
+  }
+  @media (min-width: 768px) {
+    .guide-tips {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .guide-plan {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 48rem;
+    margin-top: 1.5rem;
+    line-height: 1.5;
+  }
+  .guide-plan dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-spacing: 0.1em;
+  }
+  .guide-plan dd {
+    color: var(--lp-ink-soft);
+  }
+  @media (min-width: 640px) {
+    .guide-plan > div {
+      display: grid;
+      grid-template-columns: 11rem 1fr;
+      gap: 1.5rem;
+    }
+  }
+  .guide-picks {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: 1.5rem;
+  }
+  .guide-pick {
+    display: grid;
+    gap: 0.9rem;
+    align-items: center;
+  }
+  /* The card's small layout at every width; the reason sits beside it */
+  .guide-picks > li > .gcard[data-wide] {
+    min-height: 10rem;
+  }
+  .guide-picks > li > .gcard[data-wide] .gcard-text {
+    padding: 1.4rem 0 1.4rem 1.5rem;
+  }
+  .guide-picks > li > .gcard[data-wide] .gcard-title {
+    font-size: 1.5rem;
+  }
+  .guide-picks > li > .gcard[data-wide] .gcard-line {
+    display: none;
+  }
+  .guide-picks > li > .gcard[data-wide] .gcard-meta {
+    flex-direction: column;
+    gap: 0;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .guide-picks > li > .gcard[data-wide] .gcard-scene {
+    align-self: flex-end;
+    width: 50%;
+    height: auto;
+    margin: auto 0.5rem 0 0;
+  }
+  .guide-pick p {
+    max-width: 34rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  @media (min-width: 900px) {
+    .guide-pick {
+      grid-template-columns: 22rem 1fr;
+      gap: 2.5rem;
+    }
+    .guide-pick p {
+      font-size: 1.0625rem;
+    }
+  }
+  .guide-faq {
+    max-width: 48rem;
+    margin-top: 1.25rem;
+  }
+
+  /* ---- Link blocks ----------------------------------------------------- */
+  .guide-index {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .guide-index a {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1.35rem 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--lp-quiet);
+    transition: background-color 0.2s ease;
+  }
+  .guide-index strong {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    word-spacing: 0.1em;
+    line-height: 1.25;
+  }
+  .guide-index span {
+    color: var(--lp-ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  @media (hover: hover) {
+    .guide-index a:hover {
+      background: var(--lp-quiet-deep);
+    }
+  }
+  @media (min-width: 640px) {
+    .guide-index {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .guide-index {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}

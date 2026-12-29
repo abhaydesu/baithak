@@ -273,6 +273,37 @@
     }
   }
 
+  .gd-section {
+    margin-top: clamp(3rem, 5vw, 4rem);
+  }
+  .gd-faq {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+  }
+  /* Word lists and occasions this game belongs to */
+  .gd-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .gd-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    background: var(--lp-quiet);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .gd-link:hover {
+      background: var(--lp-quiet-deep);
+    }
+  }
+
   .gd-tools-section {
     margin-top: 3rem;
     scroll-margin-top: 6rem;

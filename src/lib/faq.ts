@@ -1,6 +1,7 @@
 import surveyMeta from "@/data/top9/survey-meta.json";
 import { imposterCategories } from "./imposter/words";
 import { allGames } from "./games";
+import { faqNode } from "./seo";
 import { SITE } from "./site";
 import { originalQuestions } from "./top9/originals";
 import { pictionaryCategories } from "./words/pictionary";
@@ -49,13 +50,13 @@ export const faqs: Faq[] = [
   {
     question:
       "What games can we play at home with family and friends, without anything?",
-    answer: `Most games on ${SITE.name} need nothing but one phone: ${listOf(noKit)}. Pass the phone around and it handles the words, the timer and the scores. Pictionary only adds paper and a pen.`,
+    answer: `Most games on ${SITE.name} need nothing but one phone: ${listOf(noKit)}. Pass the phone around and it handles the words, the timer and the scores. For Pictionary, draw on paper or right on the screen.`,
     link: { href: "/games", label: "See all games" },
   },
   {
     question: "What are good party games for a big group?",
     answer: `Try Imposter (${imposter.players} players), Mafia / Werewolf (${mafia.players}) or Top 9, a Family Feud-style game played in two teams (${top9.players}). None of them needs any setup, so they work well for family get-togethers, kitty parties, Diwali nights and big friend groups.`,
-    link: { href: imposter.href, label: "How to play Imposter" },
+    link: { href: "/games/for/large-groups", label: "Games for large groups" },
   },
   {
     question: "How do you play the Imposter word game?",
@@ -70,7 +71,7 @@ export const faqs: Faq[] = [
   {
     question: "Where can I get words for the Imposter game?",
     answer: `${SITE.name} picks the secret word for you from ${fmt(roundDown(imposterWords, 50))}+ words in ${imposterCategories.length} packs, from Bollywood, cricket, street food, shaadi season and tyohaar to everyday ones like food, animals and places. The imposter can get a one-word hint, just the category, or nothing at all.`,
-    link: { href: `${imposter.href}/play`, label: "Deal a word" },
+    link: { href: "/words/imposter-game-words", label: "See the full word list" },
   },
   {
     question: "How do you play Family Feud at home?",
@@ -79,7 +80,7 @@ export const faqs: Faq[] = [
   },
   {
     question: "How do you play Pictionary without the board game?",
-    answer: `All you need is paper and a pen. ${SITE.name}'s Pictionary deals from ${fmt(roundDown(pictionaryWords, 50))}+ drawable words in ${pictionaryCategories.length} categories, including Desi life, and runs the timer and scores for 2 to 4 teams.`,
+    answer: `You need something to draw on: paper, a whiteboard or the phone's own screen. ${SITE.name}'s Pictionary deals from ${fmt(roundDown(pictionaryWords, 50))}+ drawable words in ${pictionaryCategories.length} categories, including Desi life, and runs the timer and scores for 2 to 4 teams.`,
     link: { href: pictionary.href, label: "How to play Pictionary" },
   },
   {
@@ -99,13 +100,5 @@ export const faqs: Faq[] = [
 ];
 
 export function faqJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
-  };
+  return { "@context": "https://schema.org", ...faqNode(faqs) };
 }

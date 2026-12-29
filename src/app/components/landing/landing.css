@@ -711,14 +711,6 @@
 
 }
 
-/* FAQ questions in the display face */
-.lp-faq h3 button {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  word-spacing: 0.12em;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing :is(.hero-item, .hero-thing, .hero-bob > svg, .shelf-slot, .fit-seat, .fit-slot) {
     animation: none;

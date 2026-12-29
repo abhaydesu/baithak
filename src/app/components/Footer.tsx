@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { allGames } from "@/lib/games";
+import { occasionPath, occasions } from "@/lib/occasions";
 import type { RegularKind } from "@/lib/regulars";
 import { SITE } from "@/lib/site";
 import { LogoMark } from "./Logo";
@@ -12,6 +13,7 @@ import "./landing/footer.css";
 const links: { href: string; label: string; icon: BubblyName; kind: RegularKind }[] = [
   { href: "/games", label: "All games", icon: "play", kind: "chhotu" },
   { href: "/#how", label: "How it works", icon: "compass", kind: "mukhiya" },
+  { href: "/words", label: "Word lists", icon: "file", kind: "dhoom" },
   { href: "/tools", label: "Timer & word deck", icon: "bell", kind: "rangu" },
   { href: "/#faq", label: "Questions", icon: "message", kind: "chupa" },
 ];
@@ -48,6 +50,19 @@ export default function Footer() {
                 <li key={game.slug}>
                   <Link href={game.href} className="lp-foot-small lp-foot-game">
                     {game.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Occasions" className="mt-10 sm:mt-12">
+            <h2 className="lp-foot-label">Games for</h2>
+            <ul className="mt-3 grid max-w-sm grid-cols-2 gap-x-4 sm:mt-5 sm:gap-x-8">
+              {occasions.map((o) => (
+                <li key={o.slug}>
+                  <Link href={occasionPath(o)} className="lp-foot-small lp-foot-game">
+                    {o.label}
                   </Link>
                 </li>
               ))}

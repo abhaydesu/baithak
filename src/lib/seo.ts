@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import type { Faq } from "./faq";
 import { absoluteUrl, SITE } from "./site";
 
 /** "3–15" → {min 3, max 15}; "4+" → {min 4}. */
@@ -34,6 +35,82 @@ export interface GameSeoInput {
   duration: string;
   kit: string[];
   steps: string[];
+  /** Other everyday names people search for it by. */
+  otherNames?: string[];
+  /** It can be played on the site, not only read about. */
+  playable?: boolean;
+  faqs?: Faq[];
+}
+
+/** Home > … > this page. The last crumb is the page itself. */
+export function breadcrumbs(...trail: { name: string; path: string }[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "/" }, ...trail].map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: absoluteUrl(crumb.path),
+    })),
+  };
+}
+
+/** Google no longer shows FAQ results, but other engines still read this. */
+export function faqNode(faqs: Faq[]) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+}
+
+/** Structured data for a page that is a list or a guide, not a game. */
+export function pageJsonLd({
+  title,
+  description,
+  path,
+  trail,
+  items,
+  faqs,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  trail: { name: string; path: string }[];
+  /** What the page lists, in order; with a path when each has its own page. */
+  items: { name: string; path?: string }[];
+  faqs?: Faq[];
+}) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        name: title,
+        description,
+        url,
+        inLanguage: SITE.language,
+        isPartOf: { "@id": `${SITE.url}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: items.length,
+          itemListElement: items.map((item, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: item.name,
+            ...(item.path && { url: absoluteUrl(item.path) }),
+          })),
+        },
+      },
+      ...(faqs?.length ? [faqNode(faqs)] : []),
+      breadcrumbs(...trail, { name: title, path }),
+    ],
+  };
 }
 
 /**
@@ -46,15 +123,23 @@ export function gameJsonLd(game: GameSeoInput) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Game",
+        // Playable games are also a free web app, which is what "play online" means
+        "@type": game.playable ? ["Game", "WebApplication"] : "Game",
         "@id": `${url}#game`,
         name: game.title,
+        ...(game.otherNames?.length && { alternateName: game.otherNames }),
         description: game.description,
         url,
         numberOfPlayers: playerRange(game.players),
         timeRequired: isoMinutes(game.duration),
         inLanguage: SITE.language,
         isPartOf: { "@id": `${SITE.url}/#website` },
+        isAccessibleForFree: true,
+        ...(game.playable && {
+          applicationCategory: "GameApplication",
+          operatingSystem: "Any (web browser)",
+          offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
+        }),
       },
       ...(game.steps.length
         ? [
@@ -73,29 +158,10 @@ export function gameJsonLd(game: GameSeoInput) {
             },
           ]
         : []),
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Games", item: absoluteUrl("/games") },
-          { "@type": "ListItem", position: 3, name: game.title, item: url },
-        ],
-      },
+      ...(game.faqs?.length ? [faqNode(game.faqs)] : []),
+      breadcrumbs({ name: "Games", path: "/games" }, { name: game.title, path: game.path }),
     ],
   };
-}
-
-/** One-line description for a game page's <meta name="description">. */
-export function gameMetaDescription(game: {
-  description: string;
-  players: string;
-  duration: string;
-  playable: boolean;
-}) {
-  const extra = game.playable
-    ? "Rules, kit and a built-in game for one phone."
-    : "Rules and what you need.";
-  return `${game.description} ${extra} ${game.players} players, ${game.duration}.`;
 }
 
 /**

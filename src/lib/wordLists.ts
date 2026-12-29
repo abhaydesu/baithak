@@ -1,0 +1,675 @@
+import { blindPacks, blindTopics } from "./blind/topics";
+import { topicPacks } from "./categories/topics";
+import { charadesCategories } from "./charades/words";
+import type { Faq } from "./faq";
+import { forbiddenCategories } from "./forbidden/cards";
+import { COUNTS } from "./gameGuides";
+import { imposterCategories, parseEntry } from "./imposter/words";
+import { rankPacks } from "./rank/topics";
+import { spectrumPacks } from "./spectrum/prompts";
+import { originalQuestions } from "./top9/originals";
+import { quizPacks } from "./weakest/questions";
+import { pictionaryCategories } from "./words/pictionary";
+
+/**
+ * The word banks as pages of their own, at /words/[slug].
+ *
+ * People search for a game's words as often as for the game ("imposter game
+ * words list hindi", "dumb charades movies bollywood hard"), whether or not
+ * they want an app. Each page has to be worth opening by itself: the real
+ * list, a picker, and how to choose. Don't add one that only rewords another
+ * (see docs/search.md).
+ */
+export interface ListItem {
+  text: string;
+  /** Hint, answer or banned words. The picker keeps it hidden until asked. */
+  detail?: string;
+}
+
+export interface ListSection {
+  id: string;
+  title: string;
+  note?: string;
+  items: ListItem[];
+}
+
+export interface WordList {
+  slug: string;
+  /** Short name for menus and links. */
+  label: string;
+  /** The page's h1. */
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  /** Opens the page: what's here, in two or three sentences. */
+  lead: string;
+  /** Games that use this list; the first is the one the page sends you to. */
+  games: string[];
+  /** Short words sit side by side; anything longer gets a line each. */
+  layout: "words" | "lines";
+  /** What one item is called: "Pick a word", "Pick a movie". */
+  noun: string;
+  /** What the hidden detail is called, if there is one. */
+  detailLabel?: string;
+  sections: ListSection[];
+  tips: { title: string; body: string }[];
+  faqs: Faq[];
+  /** A brand the page mentions, for the "not connected" line. */
+  brand?: string;
+}
+
+type Level = "easy" | "medium" | "hard";
+const LEVELS: Level[] = ["easy", "medium", "hard"];
+const plain = (words: string[]): ListItem[] => words.map((text) => ({ text }));
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const MOVIES = ["bollywood", "hollywood", "south"];
+const movieCategories = charadesCategories.filter((c) => MOVIES.includes(c.id));
+const bollywood = charadesCategories.find((c) => c.id === "bollywood")!;
+const movieCount = movieCategories.flatMap((c) => Object.values(c.words).flat()).length;
+const bollywoodCount = Object.values(bollywood.words).flat().length;
+const charadesWords = charadesCategories.filter((c) => !MOVIES.includes(c.id));
+const charadesCount = charadesWords.flatMap((c) => Object.values(c.words).flat()).length;
+const desiPacks = imposterCategories.filter((c) => c.desi);
+
+/** Enough boards to host a round from, with the rest kept for the game. */
+const FEUD_SAMPLE = 20;
+const desiBoards = originalQuestions.filter((q) => q.categories.includes("desi"));
+/** Per pack, so the quiz isn't spoiled for people who go on to play it. */
+const QUIZ_SAMPLE = 12;
+
+const list = {
+  imposter: {
+    slug: "imposter-game-words",
+    label: "Imposter words",
+    title: "Imposter game words list",
+    metaTitle: `Imposter game words list: ${COUNTS.imposter} words, Hindi & Bollywood`,
+    metaDescription: `${COUNTS.imposter} Imposter game words in ${imposterCategories.length} packs, each with a hint: desi khana, Bollywood, cricket, shaadi, festivals and more. Pick one at random or play free.`,
+    lead: `${COUNTS.imposter} words in ${imposterCategories.length} packs, and ${desiPacks.length} of the packs are Indian: food, Bollywood, cricket, festivals, shaadi and home. Each word has a one-word hint for the imposter.`,
+    games: ["imposter"],
+    layout: "words",
+    noun: "word",
+    detailLabel: "Hint",
+    sections: imposterCategories.map((c) => ({
+      id: c.id,
+      title: c.label,
+      items: c.words.map((entry) => {
+        const { word, hint } = parseEntry(entry, c.id);
+        return { text: word, detail: hint };
+      }),
+    })),
+    tips: [
+      {
+        title: "What makes a good word",
+        body: "Everyone has to know it, and there should be at least five different things to say about it. “Biryani” gives you rice, Hyderabad, Eid, dum and Sunday. “Cumin” gives you almost nothing.",
+      },
+      {
+        title: "For a mixed group",
+        body: "If some people didn't grow up in India, use the food, animals, jobs and places packs. One person who has never heard the word looks exactly like the imposter.",
+      },
+      {
+        title: "For a harder game",
+        body: "Give the imposter only the pack name, or nothing. Movies are the hardest pack to fake, because a clue like “train” fits so many films.",
+      },
+      {
+        title: "Playing without the app",
+        body: "One person has to sit out to choose the word, write it on chits and mark one chit “imposter”. On the phone nobody sits out, because it deals the cards.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What are good Hindi words for the Imposter game?",
+        answer:
+          "Things everyone at home has an opinion on: jugaad, pressure cooker, Sharma ji ka beta, baraat and gully cricket. Look at the Desi life, Desi ghar and Shaadi season packs above.",
+      },
+      {
+        question: "How do you pick a word without anyone seeing it?",
+        answer:
+          "If you use the list yourself, you can't be a player that round. In the free Imposter game the phone picks the word and shows it to one person at a time, so everyone plays.",
+        link: { href: "/games/offline/imposter", label: "Play Imposter" },
+      },
+      {
+        question: "What should the imposter's hint be?",
+        answer:
+          "Loosely linked, never a giveaway. For Masala Dosa the hint is “South”, which helps them bluff but still leaves hundreds of possible words.",
+      },
+    ],
+  },
+
+  movies: {
+    slug: "dumb-charades-movies",
+    label: "Dumb charades movies",
+    title: "Dumb charades movies, easy to hard",
+    metaTitle: `Dumb charades movies: ${movieCount} Bollywood & Hollywood names`,
+    metaDescription: `${bollywoodCount} Bollywood movies for dumb charades, plus Hollywood and South Indian films, sorted easy, medium and hard. Pick one at random or let your phone run the game.`,
+    lead: `${movieCount} movie names sorted by how hard they are to act: ${bollywoodCount} from Bollywood, then Hollywood and South Indian hits. Send this to the team that's choosing, or let the picker decide.`,
+    games: ["dumb-charades", "charades"],
+    layout: "words",
+    noun: "movie",
+    sections: movieCategories.flatMap((c) =>
+      LEVELS.map((level) => ({
+        id: `${c.id}-${level}`,
+        title: `${c.label}: ${level}`,
+        note:
+          c.id !== "bollywood"
+            ? undefined
+            : {
+                easy: "Short titles with one clear action or thing to point to.",
+                medium: "Everyone knows the film, but you'll need to act word by word.",
+                hard: "Long titles, abstract words and a few that are just cruel.",
+              }[level],
+        items: plain(c.words[level]),
+      })),
+    ),
+    tips: [
+      {
+        title: "What makes a title hard",
+        body: "Length matters less than you'd think. A long title made of things you can act, like Chennai Express, is easier than a short one made of ideas, like Tamasha.",
+      },
+      {
+        title: "Act the smallest word first",
+        body: "In Dum Laga Ke Haisha, get “dum” by pretending to lift something. Once one word lands, someone in your team will usually shout the whole title.",
+      },
+      {
+        title: "Be fair to the other team",
+        body: "Pick films that at least one person on their team has heard of. A title nobody knows isn't hard, it's just a long silence.",
+      },
+      {
+        title: "Handy signals",
+        body: "Crank a camera for a movie, fingers for the number of words, fingers on your forearm for syllables, and tug your ear for “sounds like”.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the toughest movie name for dumb charades?",
+        answer:
+          "Try Kabhi Khushi Kabhie Gham, Zindagi Na Milegi Dobara or Jaane Bhi Do Yaaro. Long titles full of feelings and everyday words are much harder to mime than a single action.",
+      },
+      {
+        question: "Which movies are easy for beginners and kids?",
+        answer:
+          "Frozen, Titanic, The Lion King, Dangal, Krrish and Dhoom. Each has one action or character that gives it away in seconds.",
+      },
+      {
+        question: "Is there an app that picks the movie for you?",
+        answer:
+          "Baithak's Dumb Charades does it in the browser, with nothing to install. The choosing team gets three titles to pick from or types their own, and skipped titles go back in the deck.",
+        link: { href: "/games/offline/dumb-charades", label: "Play Dumb Charades" },
+      },
+    ],
+  },
+
+  charades: {
+    slug: "charades-words",
+    label: "Charades words",
+    title: "Charades words and ideas",
+    metaTitle: `Charades words: ${charadesCount} ideas, easy to hard`,
+    metaDescription: `${charadesCount} charades words sorted easy, medium and hard: songs, famous people, TV shows, animals, everyday actions, cricket and desi moments. With a random picker.`,
+    lead: `${charadesCount} things to act out that aren't movie titles: songs, famous faces, shows, animals, cricket and scenes from every Indian household. They're sorted from easy to hard.`,
+    games: ["charades", "hot-seat"],
+    layout: "words",
+    noun: "word",
+    sections: charadesWords.map((c) => ({
+      id: c.id,
+      title: c.label,
+      items: LEVELS.flatMap((level) => c.words[level].map((text) => ({ text: capital(text) }))),
+    })),
+    tips: [
+      {
+        title: "For kids",
+        body: "Start with Animals and Everyday actions. Every word there is something they can do with their whole body, and nobody needs to be able to read a long title.",
+      },
+      {
+        title: "For the family",
+        body: "Desi moments is the pack where grandparents win. Mix it with Songs, so every generation gets a turn it's good at.",
+      },
+      {
+        title: "How many you need",
+        body: "A fast team gets through 6 to 8 words a minute. For two teams with three one-minute turns each, have about 50 words ready.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What are funny things to act out in charades?",
+        answer:
+          "Everyday scenes beat famous names, because everyone recognises themselves. Look at the Desi moments and Everyday actions packs above.",
+      },
+      {
+        question: "Can I use these words for Hot Seat or Heads Up?",
+        answer:
+          "Yes. Any word people can act out can also be described out loud. Our Hot Seat game uses the same packs.",
+        link: { href: "/games/offline/hot-seat", label: "Play Hot Seat" },
+      },
+    ],
+    brand: "Heads Up!",
+  },
+
+  pictionary: {
+    slug: "pictionary-words",
+    label: "Pictionary words",
+    title: "Pictionary words: easy, medium and hard",
+    metaTitle: `Pictionary words: ${COUNTS.pictionary} easy, medium and hard ideas`,
+    metaDescription: `${COUNTS.pictionary} Pictionary words you can actually draw, sorted easy, medium and hard, including an Indian pack. Pick one at random or play free with a timer and scores.`,
+    lead: `${COUNTS.pictionary} words to draw, picked because a normal person with a normal pen can draw them. Easy words are one object, medium ones need some detail, and hard ones are scenes and ideas.`,
+    games: ["pictionary"],
+    layout: "words",
+    noun: "word",
+    sections: LEVELS.flatMap((level) =>
+      pictionaryCategories.map((c) => ({
+        id: `${level}-${c.id}`,
+        title: `${capital(level)}: ${c.label}`,
+        items: plain(c.words[level].map(capital)),
+      })),
+    ),
+    tips: [
+      {
+        title: "Choosing a level",
+        body: "Use easy words for children and the first round. Medium suits most adults. Save hard words for people who say they're good at this.",
+      },
+      {
+        title: "For an office",
+        body: "Add things only your team would know: the coffee machine, the Monday call, the office plant. Write your own word when it's your turn to choose.",
+      },
+      {
+        title: "For a stuck artist",
+        body: "Draw the place first and the thing second. A pitch makes a bat obvious, and a kitchen makes a pressure cooker obvious.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What are Indian words for Pictionary?",
+        answer: "The Desi life pack has 60 of them across all three levels, from things in every kitchen to whole wedding scenes.",
+      },
+      {
+        question: "Can two teams use this list without cheating?",
+        answer:
+          "Use the picker and pass the phone to the drawer, or play the full game, which shows the word only to the drawer and keeps time.",
+        link: { href: "/games/offline/pictionary", label: "Play Pictionary" },
+      },
+    ],
+  },
+
+  feud: {
+    slug: "indian-family-feud-questions",
+    label: "Indian Family Feud questions",
+    title: "Indian Family Feud questions with answers",
+    metaTitle: "Indian Family Feud questions with answers and points",
+    metaDescription: `${FEUD_SAMPLE} Family Feud-style questions for Indian families, each with nine ranked answers and points: weddings, aunties, chai, trains and cricket. Host one tonight.`,
+    lead: `${FEUD_SAMPLE} questions written for Indian families, each with nine answers and points, so you can host a round from this page. We wrote them ourselves, and the points are our guess at what a crowd would say, not a real survey.`,
+    games: ["top-9"],
+    layout: "lines",
+    noun: "question",
+    detailLabel: "Answers",
+    sections: [
+      {
+        id: "questions",
+        title: "Questions and answers",
+        items: desiBoards.slice(0, FEUD_SAMPLE).map((q) => ({
+          text: q.prompt,
+          detail: q.answers.map((a) => `${a.text} (${a.points})`).join(", "),
+        })),
+      },
+    ],
+    tips: [
+      {
+        title: "Hosting from this page",
+        body: "You read the question, and one player from each team races to answer. The higher answer takes control. That team keeps naming answers until they get three wrong, then the other team gets one chance to steal.",
+      },
+      {
+        title: "Judging close answers",
+        body: "If someone says “shaadi kab hai” for “When are you getting married?”, give it to them. Accept anything that means the same thing, in any language.",
+      },
+      {
+        title: "How many you need",
+        body: "Five questions make a game of about 20 to 30 minutes. Double the points on the last one, so nobody is out of it early.",
+      },
+      {
+        title: "Letting the phone do it",
+        body: `Top 9 is our version with hidden boards, strikes and scores. It has ${COUNTS.top9Desi - FEUD_SAMPLE} more desi boards that aren't on this page, so you won't have seen the answers.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I play this online for free?",
+        answer:
+          "Yes. Top 9 is free, runs in the browser and needs no sign-up. One phone or laptop shows the board to everyone in the room.",
+        link: { href: "/games/top-9", label: "Play Top 9" },
+      },
+      {
+        question: "Are these from the Indian TV show?",
+        answer: "No. They're original questions written for Baithak and have no link to any TV show.",
+      },
+    ],
+    brand: "Family Feud",
+  },
+
+  taboo: {
+    slug: "taboo-words",
+    label: "Taboo-style cards",
+    title: "Taboo words with the words you can't say",
+    metaTitle: `Taboo words: ${COUNTS.forbidden} Indian cards with forbidden words`,
+    metaDescription: `${COUNTS.forbidden} Taboo-style cards for Indian groups, each with five words you can't say: samosa, IPL, baraat and more. Pick one at random or play with a timer and buzzer.`,
+    lead: `${COUNTS.forbidden} cards for playing a Taboo-style game, each with a word to describe and the five words you can't use. They're written for Indian groups, so the clues are ones your friends will get.`,
+    games: ["forbidden-words"],
+    layout: "lines",
+    noun: "card",
+    detailLabel: "Can't say",
+    sections: forbiddenCategories.map((c) => ({
+      id: c.id,
+      title: c.label,
+      items: c.cards.map(([word, ...banned]) => ({ text: word, detail: banned.join(", ") })),
+    })),
+    tips: [
+      {
+        title: "Describe where, not what",
+        body: "The banned words cover what a thing is. They rarely cover where you'd find it, who uses it or when you last had it.",
+      },
+      {
+        title: "Agree on Hindi first",
+        body: "Decide before you start whether “aloo” counts when “potato” is banned. We say it does, or the game gets too easy.",
+      },
+      {
+        title: "Making your own cards",
+        body: "Write the word, then the first five things you'd say to describe it. Those five are your banned words.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How many cards do you need for a game?",
+        answer:
+          "About 6 to 10 per minute of play. Two teams with three one-minute turns each will use 40 to 60 cards, so this list lasts for a few games.",
+      },
+      {
+        question: "Is there a free version with a buzzer?",
+        answer:
+          "Yes. Forbidden Words is our free version: the phone deals these cards, runs the clock, and has a buzz button for the other team.",
+        link: { href: "/games/offline/forbidden-words", label: "Play Forbidden Words" },
+      },
+    ],
+    brand: "Taboo",
+  },
+
+  fiveSecond: {
+    slug: "five-second-rule-questions",
+    label: "Five-second questions",
+    title: "Name three things: 5 Second Rule questions",
+    metaTitle: `5 Second Rule questions: ${COUNTS.topics} to play, with a picker`,
+    metaDescription: `${COUNTS.topics} questions for a 5 Second Rule-style game or a round of Categories: Indian, food, everyday, world, pop culture and silly ones. Name three before time's up.`,
+    lead: `${COUNTS.topics} categories to use two ways. Name three things in five seconds, or name as many as you can in a minute. Put “Name three” in front of any of them.`,
+    games: ["five-second-challenge", "categories-quickfire"],
+    layout: "lines",
+    noun: "category",
+    sections: topicPacks.map((p) => ({ id: p.id, title: p.label, items: plain(p.topics) })),
+    tips: [
+      {
+        title: "Why broad is better",
+        body: "The fun is in knowing hundreds of answers and still going blank. If a category only has five possible answers, people fail because they don't know, and that isn't funny.",
+      },
+      {
+        title: "For kids",
+        body: "Use Everyday and Food & drink, give them ten seconds, and let them name two things if they're under eight.",
+      },
+      {
+        title: "For the Categories game",
+        body: "Give each player 45 seconds and count their answers. Add a starting letter when people get too good.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Do you need a special timer?",
+        answer:
+          "Any five-second timer works. Our free Five Second Challenge shows the category and starts the clock at the same moment, so nobody gets extra thinking time.",
+        link: { href: "/games/offline/five-second-challenge", label: "Play Five Second Challenge" },
+      },
+      {
+        question: "What counts as a wrong answer?",
+        answer: "Repeats, “umm”, and anything that doesn't fit. If it's close, let the other team decide quickly and move on.",
+      },
+    ],
+    brand: "5 Second Rule",
+  },
+
+  spectrum: {
+    slug: "wavelength-prompts",
+    label: "Wavelength-style prompts",
+    title: "Wavelength prompts and spectrum cards",
+    metaTitle: `Wavelength prompts: ${COUNTS.spectrum} spectrum cards, classic & desi`,
+    metaDescription: `${COUNTS.spectrum} prompts for a Wavelength-style game: classic pairs like Cold and Hot, a desi pack, and hot takes to argue about. Pick one at random or play on one phone.`,
+    lead: `${COUNTS.spectrum} pairs of opposites for a Wavelength-style game, in three packs: classic, desi and hot takes. One person knows the spot between the two ends and gives a single clue.`,
+    games: ["spectrum"],
+    layout: "words",
+    noun: "pair",
+    sections: spectrumPacks.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: p.scales.map(([left, right]) => ({ text: `${left} ↔ ${right}` })),
+    })),
+    tips: [
+      {
+        title: "Playing with only this list",
+        body: "Pick a pair. One person thinks of a number from 1 to 10 between the two ends, then names one thing that fits it. Everyone else agrees on a number. Within one of it is a win.",
+      },
+      {
+        title: "Which pairs work best",
+        body: "Pairs with no correct answer. “Cheap to Expensive” has facts in it, while “Bad gift to Great gift” starts an argument, and the argument is the game.",
+      },
+      {
+        title: "Making your own",
+        body: "Take something your group already argues about, like which cousin is always late, and make the two extremes your ends.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Can you play without the board or a spinner?",
+        answer:
+          "Yes, with numbers as described above, or with our free game Spectrum, which gives you the dial, the hidden target and the scoring on one phone.",
+        link: { href: "/games/offline/spectrum", label: "Play Spectrum" },
+      },
+    ],
+    brand: "Wavelength",
+  },
+
+  blind: {
+    slug: "blind-ranking-topics",
+    label: "Blind ranking topics",
+    title: "Blind ranking topics, with ten items each",
+    metaTitle: `Blind ranking topics: ${COUNTS.blind} ideas with all ten items`,
+    metaDescription: `${COUNTS.blind} blind ranking topics with the ten items ready to use: street food, Bollywood, cricketers, footballers, pizza toppings and more. Free generator included.`,
+    lead: `${COUNTS.blind} topics, each with ten things ready to rank. Read them out one at a time, and don't let anyone see what's coming.`,
+    games: ["blind-ranking"],
+    layout: "lines",
+    noun: "topic",
+    detailLabel: "Items",
+    sections: blindPacks.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: blindTopics
+        .filter((t) => t.pack === p.id)
+        .map((t) => ({ text: t.title, detail: t.items.join(", ") })),
+    })),
+    tips: [
+      {
+        title: "Mix the order",
+        body: "Don't save the best for last every time. The game works because people never know whether to hold the top spot, so shuffle the ten before you read them.",
+      },
+      {
+        title: "Making your own",
+        body: "Choose ten things everyone in the room knows, with at least three that could be number one. If there's a clear winner, there's nothing to worry about.",
+      },
+      {
+        title: "Filming it",
+        body: "Have one person read the items from behind the camera, and don't tell whoever is ranking what the topic is until you start.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Is there a generator that shows them one by one?",
+        answer:
+          "Yes. Our free Blind Ranking game shuffles the ten items, shows them one at a time and locks each into its spot.",
+        link: { href: "/games/offline/blind-ranking", label: "Play Blind Ranking" },
+      },
+    ],
+  },
+
+  rank: {
+    slug: "rank-your-friends-questions",
+    label: "Rank your friends questions",
+    title: "Rank your friends questions",
+    metaTitle: `Rank your friends: ${COUNTS.rank} funny questions for groups`,
+    metaDescription: `${COUNTS.rank} Rank Your Friends questions that start arguments without ending friendships: who'd be late to their own wedding, who leaves people on read. With a picker.`,
+    lead: `${COUNTS.rank} questions for ranking everyone in the room. They also work as “who is most likely to” questions, where the whole group points at one person.`,
+    games: ["rank-your-friends"],
+    layout: "lines",
+    noun: "question",
+    sections: rankPacks.map((p) => ({ id: p.id, title: p.label, items: plain(p.topics) })),
+    tips: [
+      {
+        title: "Keep it about habits",
+        body: "Questions about what people do, like losing keys or ignoring calls, stay funny. Questions about looks, money or exes don't.",
+      },
+      {
+        title: "Make them defend it",
+        body: "The ranking is only half the game. Ask why the last person is last, and let them answer back before anyone votes.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How many people do you need?",
+        answer: "3 to 10. With 3 there are only two people to rank, so 5 or more is much better.",
+        link: { href: "/games/offline/rank-your-friends", label: "Play Rank Your Friends" },
+      },
+    ],
+  },
+
+  quiz: {
+    slug: "weakest-link-questions",
+    label: "Quick quiz questions",
+    title: "Weakest Link-style questions and answers",
+    metaTitle: "Weakest Link questions and answers for a home quiz",
+    metaDescription: `${QUIZ_SAMPLE * quizPacks.length} quick quiz questions with one-word answers for a Weakest Link-style game: general knowledge, India, films, sport and science. Easy to hard.`,
+    lead: `${QUIZ_SAMPLE * quizPacks.length} quick questions with short answers, so a quizmaster can read, judge and move on in a few seconds. There are ${QUIZ_SAMPLE} from each of the ${quizPacks.length} packs in the game.`,
+    games: ["weakest-link"],
+    layout: "lines",
+    noun: "question",
+    detailLabel: "Answer",
+    sections: quizPacks.map((p) => ({
+      id: p.id,
+      title: p.label,
+      // Spread across the pack, which is written easy to hard
+      items: Array.from({ length: QUIZ_SAMPLE }, (_, i) => {
+        const { q, a } = p.questions[Math.floor((i * p.questions.length) / QUIZ_SAMPLE)];
+        return { text: q, detail: a };
+      }),
+    })),
+    tips: [
+      {
+        title: "Read fast",
+        body: "The clock is what makes it tense. Don't repeat a question unless someone asks, and say “correct” or give the right answer straight away.",
+      },
+      {
+        title: "How many you need",
+        body: "A quick group gets through 8 or so a minute. A full game with eight players can use around 60, which is why the phone version keeps more.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Where can I get more questions?",
+        answer: `Our free game has ${COUNTS.quiz} questions and shows the answers only to the quizmaster. It also runs the clock, the chain and the votes.`,
+        link: { href: "/games/offline/weakest-link", label: "Play The Weakest Link" },
+      },
+    ],
+    brand: "The Weakest Link",
+  },
+
+  truths: {
+    slug: "two-truths-and-a-lie-examples",
+    label: "Two truths and a lie examples",
+    title: "Two truths and a lie examples",
+    metaTitle: "Two truths and a lie examples: funny, work and student sets",
+    metaDescription:
+      "Ready-made two truths and a lie examples for friends, work, students and Indian families, plus a simple way to write your own that nobody will guess.",
+    lead: "Sets of three to borrow or change. Swap in your own details so two of them are true for you, then pick any one to be the lie. None of them sounds more made up than the others, which is the whole trick.",
+    games: ["two-truths-one-lie"],
+    layout: "lines",
+    noun: "set",
+    sections: [
+      {
+        id: "funny",
+        title: "Funny",
+        items: plain([
+          "I once waved back at someone who was waving at the person behind me, then pretended to stretch. I have never finished a packet of chips in one sitting. I've been locked in a public bathroom.",
+          "I've fallen asleep in a cinema and woken up during a different film. I once called my teacher “Mummy” in front of the class. I've eaten a dog biscuit by mistake.",
+          "I've sent a screenshot of a chat to the person in the chat. I once walked into the wrong wedding and stayed for dinner. I've been chased by a goose.",
+          "I can't whistle. I've worn two different shoes to work. I once clapped alone at the end of a speech that wasn't over.",
+        ]),
+      },
+      {
+        id: "work",
+        title: "For work",
+        items: plain([
+          "I've never had a full cup of coffee. I once joined the wrong company's meeting and stayed for ten minutes. My first job was tutoring two brothers in maths.",
+          "I've worked from a train for a whole day. I type with only four fingers. I was the class monitor for three years.",
+          "I've been on local TV. I keep a paper to-do list. I've never missed a flight.",
+          "I moved house four times before I was ten. I can solve a Rubik's cube. I've run a half marathon.",
+        ]),
+      },
+      {
+        id: "students",
+        title: "For students",
+        items: plain([
+          "I've read the same book five times. I once wore my uniform to school on a holiday. I've broken the same arm twice.",
+          "I have a cousin who was born on the same day as me. I've never been to a zoo. I once won a spoon race.",
+          "I learned to swim before I could ride a bicycle. I've been to three different schools. I've slept through a fire drill.",
+          "I once submitted my homework with my sister's name on it. I can say the alphabet backwards. I've had stitches on my chin.",
+        ]),
+      },
+      {
+        id: "desi",
+        title: "For Indian friends and family",
+        items: plain([
+          "I've never watched Sholay. I once danced in a stranger's baraat. I don't like mangoes.",
+          "I've travelled 24 hours in a general coach. I've met someone from the IPL. I've never learned to ride a scooter.",
+          "I once got off at the wrong station and didn't notice for an hour. I've eaten 30 golgappas in one go. I've never burst a cracker.",
+          "My parents picked my name out of a TV serial. I've been to more than ten weddings in one season. I've never tasted paan.",
+        ]),
+      },
+    ],
+    tips: [
+      {
+        title: "Write the lie by changing one detail",
+        body: "Take something true and change the place, the person or the number. You already know the story, so you won't get caught when people ask questions.",
+      },
+      {
+        title: "Make your truths odd",
+        body: "The best truths sound invented. Think of a time something went wrong: a missed train, a wrong house, a mix-up with a name.",
+      },
+      {
+        title: "Match the lengths",
+        body: "People give lies more detail than they need. Keep all three to one short sentence, and say the lie first or second instead of last.",
+      },
+      {
+        title: "At work, keep it light",
+        body: "Avoid health, relationships, religion and salary. Travel, food, school and first jobs give you plenty.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How do you play?",
+        answer:
+          "Say three things about yourself, two true and one false. The group asks questions for a minute, then everyone points at the one they think is the lie. You get a point for each person you fool.",
+        link: { href: "/games/offline/two-truths-one-lie", label: "Full rules and tips" },
+      },
+      {
+        question: "What lies are too easy to spot?",
+        answer:
+          "Anything huge, like meeting a film star, and anything your friends can check. A lie should be a little boring.",
+      },
+    ],
+  },
+} satisfies Record<string, WordList>;
+
+export const wordLists: WordList[] = Object.values(list);
+
+export const listPath = (l: Pick<WordList, "slug">) => `/words/${l.slug}`;
+export const listsForGame = (game: string) => wordLists.filter((l) => l.games.includes(game));
+export const listSize = (l: WordList) => l.sections.reduce((n, s) => n + s.items.length, 0);

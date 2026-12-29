@@ -166,6 +166,14 @@
   }
 }
 
+/* Outside the layer, so it wins over the utilities on Faq.tsx's own buttons */
+.lp-faq h3 button {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  word-spacing: 0.12em;
+}
+
 /* Scroll-linked reveals, where the browser supports them. Elsewhere,
    everything simply shows. */
 @supports (animation-timeline: view()) {
