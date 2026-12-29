@@ -1,29 +1,16 @@
-import type { Tone } from "@/lib/games";
-
-export interface NeverPack {
-  id: string;
-  label: string;
-  tone: Tone;
-  /** Finishes the sentence "Never have I ever…". */
-  statements: string[];
-}
-
-export interface NeverCard {
-  text: string;
-  packId: string;
-}
+import { AFTER_DARK_ID, promptCount, type PromptBank, type PromptPack } from "@/lib/prompts";
 
 /**
- * What makes a good one: some of the room has done it and some hasn't, and
- * owning up leads to a story. Skip anything everybody has done ("eaten
- * pizza") or nobody would admit to.
+ * Each one finishes the sentence "Never have I ever…". A good one: some of
+ * the room has done it and some hasn't, and owning up leads to a story. Skip
+ * anything everybody has done ("eaten pizza") or nobody would admit to.
  */
-export const neverPacks: NeverPack[] = [
+const packs: PromptPack[] = [
   {
     id: "everyday",
     label: "Everyday sins",
     tone: "blue",
-    statements: [
+    prompts: [
       "said “I'm five minutes away” while still in bed",
       "pretended to be on a call to avoid talking to someone",
       "walked into a room and pretended I meant to be there",
@@ -68,7 +55,7 @@ export const neverPacks: NeverPack[] = [
     id: "desi",
     label: "Desi life",
     tone: "orange",
-    statements: [
+    prompts: [
       "been chased with a chappal",
       "danced at the wedding of someone I don't know",
       "gone to a wedding only for the food",
@@ -110,7 +97,7 @@ export const neverPacks: NeverPack[] = [
     id: "phone",
     label: "Phone & internet",
     tone: "purple",
-    statements: [
+    prompts: [
       "liked a very old photo by accident while stalking someone",
       "sent a screenshot to the person it was about",
       "left a family WhatsApp group",
@@ -145,7 +132,7 @@ export const neverPacks: NeverPack[] = [
     id: "school",
     label: "School, college & work",
     tone: "green",
-    statements: [
+    prompts: [
       "cheated in an exam",
       "been thrown out of class",
       "bunked a class to watch a film",
@@ -179,7 +166,7 @@ export const neverPacks: NeverPack[] = [
     id: "travel",
     label: "Food & travel",
     tone: "yellow",
-    statements: [
+    prompts: [
       "missed a flight or a train",
       "eaten a whole pizza by myself",
       "sneaked food into a cinema",
@@ -212,7 +199,7 @@ export const neverPacks: NeverPack[] = [
     id: "love",
     label: "Crushes & dating",
     tone: "pink",
-    statements: [
+    prompts: [
       "had a crush on someone in this room",
       "had a crush on a friend's sibling",
       "been on a blind date",
@@ -243,13 +230,11 @@ export const neverPacks: NeverPack[] = [
   },
 ];
 
-export const AFTER_DARK_ID = "after-dark";
-/** Adults only, off until someone switches it on, and never in the lists above. */
-export const afterDarkPack: NeverPack = {
+const afterDark: PromptPack = {
   id: AFTER_DARK_ID,
   label: "After dark",
   tone: "red",
-  statements: [
+  prompts: [
     "texted an ex while drunk",
     "kissed someone whose name I didn't know",
     "kissed someone in this room",
@@ -293,29 +278,12 @@ export const afterDarkPack: NeverPack = {
   ],
 };
 
-export const CUSTOM_ID = "custom";
-export const DEFAULT_PACK_IDS = neverPacks.map((p) => p.id);
-export const neverCount = neverPacks.reduce((n, p) => n + p.statements.length, 0);
-
 /** People type the whole sentence; the card already says the first part. */
-export const cleanStatement = (line: string) =>
+const clean = (line: string) =>
   line
     .trim()
     .replace(/^(i\s*'?ve\s+never|i\s+have\s+never|never\s+have\s+i\s+ever)\b[\s.…,:]*/i, "")
     .slice(0, 140);
 
-export function neverPool(packIds: string[], custom: string[]): NeverCard[] {
-  const seen = new Set<string>();
-  const out: NeverCard[] = [];
-  const own: NeverPack = { id: CUSTOM_ID, label: "Your own", tone: "white", statements: custom };
-  for (const pack of [...neverPacks, afterDarkPack, own]) {
-    if (!packIds.includes(pack.id)) continue;
-    for (const text of pack.statements) {
-      const key = text.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ text, packId: pack.id });
-    }
-  }
-  return out;
-}
+export const neverBank: PromptBank = { packs, afterDark, clean };
+export const neverCount = promptCount(neverBank);

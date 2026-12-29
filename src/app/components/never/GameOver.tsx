@@ -1,9 +1,10 @@
 "use client";
 
-import { joinNames } from "@/lib/joinNames";
+import { joinNames, shortNames } from "@/lib/joinNames";
 import { doneCount, fingersLeft, useNever } from "@/store/neverStore";
 import { Face, Winners } from "../play/Cast";
 import { playerKind } from "../play/kinds";
+import { AgainButtons, Fold } from "../play/PromptPieces";
 
 export default function GameOver() {
   const s = useNever();
@@ -15,11 +16,11 @@ export default function GameOver() {
     .map((p) => ({ ...p, done: doneCount(s, p.id), left: fingersLeft(s, p.id) }))
     .sort((a, b) => (mode === "fingers" ? a.done - b.done : b.done - a.done));
   const top = table.filter((p) => p.done === table[0].done);
-  const names = joinNames(top.map((p) => p.name));
+  const names = shortNames(top.map((p) => p.name));
   const allSame = top.length === table.length;
   // Sorted the other way round in each mode, so the last row is the other extreme.
   const other = table.filter((p) => p.done === table[table.length - 1].done);
-  const otherNames = joinNames(other.map((p) => p.name));
+  const otherNames = shortNames(other.map((p) => p.name));
 
   const title = !counted
     ? "That's a wrap"
@@ -84,11 +85,7 @@ export default function GameOver() {
       )}
 
       {cards > 0 && (
-        <details className="inset-well group p-4">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
-            <span className="inline-block transition-transform group-open:rotate-90">▸</span> Every card ({cards})
-          </summary>
-          <ul className="mt-3 flex flex-col gap-3 text-sm">
+        <Fold title={`Every card (${cards})`}>
             {s.history.map((h, i) => (
               <li key={i}>
                 <p className="font-bold">{h.text}</p>
@@ -97,18 +94,10 @@ export default function GameOver() {
                 )}
               </li>
             ))}
-          </ul>
-        </details>
+        </Fold>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={s.rematch} className="btn tone-game min-h-14 text-lg">
-          Play again
-        </button>
-        <button type="button" onClick={s.newSetup} className="btn tone-white min-h-14">
-          Change players & packs
-        </button>
-      </div>
+      <AgainButtons onAgain={s.rematch} onSetup={s.newSetup} />
     </div>
   );
 }

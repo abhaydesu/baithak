@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { afterDarkPack, cleanStatement, CUSTOM_ID, DEFAULT_PACK_IDS, neverPacks, neverPool } from "@/lib/never/statements";
+import { neverBank } from "@/lib/never/statements";
+import { AFTER_DARK_ID, CUSTOM_ID, defaultPrompts, promptPool } from "@/lib/prompts";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { doneCount, fingersLeft, outOfFingers, useNever } from "./neverStore";
 
+const DEFAULT_PACK_IDS = defaultPrompts(neverBank).packs;
 const initial = useNever.getState();
 beforeEach(() => {
   useNever.setState(initial, true);
@@ -22,11 +24,11 @@ function playCard(...seats: number[]) {
 
 describe("statements", () => {
   it("has plenty, with no repeats, and keeps After dark out of the default", () => {
-    const all = [...neverPacks, afterDarkPack].flatMap((p) => p.statements);
+    const all = [...neverBank.packs, neverBank.afterDark!].flatMap((p) => p.prompts);
     expect(all.length).toBeGreaterThan(200);
     expect(new Set(all.map((t) => t.toLowerCase())).size).toBe(all.length);
-    const byDefault = neverPool(DEFAULT_PACK_IDS, []);
-    expect(byDefault.some((c) => c.packId === afterDarkPack.id)).toBe(false);
+    const byDefault = promptPool(neverBank, defaultPrompts(neverBank));
+    expect(byDefault.some((c) => c.packId === AFTER_DARK_ID)).toBe(false);
     // They finish a sentence, so no capitals (bar names) and no full stop.
     for (const t of all) {
       expect(t, t).toMatch(/^[a-z“]/);
@@ -36,10 +38,10 @@ describe("statements", () => {
   });
 
   it("drops the opening words people type out", () => {
-    expect(cleanStatement(" Never have I ever… lost my keys ")).toBe("lost my keys");
-    expect(cleanStatement("I've never been to Goa")).toBe("been to Goa");
-    expect(cleanStatement("nevermind the rest")).toBe("nevermind the rest");
-    expect(cleanStatement("never have i ever")).toBe("");
+    expect(neverBank.clean(" Never have I ever… lost my keys ")).toBe("lost my keys");
+    expect(neverBank.clean("I've never been to Goa")).toBe("been to Goa");
+    expect(neverBank.clean("nevermind the rest")).toBe("nevermind the rest");
+    expect(neverBank.clean("never have i ever")).toBe("");
   });
 });
 
@@ -129,7 +131,7 @@ describe("other ways to play", () => {
   it("doesn't repeat a card until the packs run out, then says so", () => {
     s().updateSettings({ mode: "cards", packs: ["travel"] });
     s().startGame();
-    const size = neverPacks.find((p) => p.id === "travel")!.statements.length;
+    const size = neverBank.packs.find((p) => p.id === "travel")!.prompts.length;
     const seen = [s().card!.text];
     for (let i = 1; i < size; i++) {
       s().next();

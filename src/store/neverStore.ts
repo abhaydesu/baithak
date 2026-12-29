@@ -1,20 +1,21 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { moveById } from "@/lib/moveById";
+import { neverBank } from "@/lib/never/statements";
+import { makePlayers, namedPlayers, playerActions, type Player, type PlayerActions } from "@/lib/players";
 import {
-  cleanStatement,
-  CUSTOM_ID,
-  DEFAULT_PACK_IDS,
-  neverPool,
-  type NeverCard,
-} from "@/lib/never/statements";
+  defaultPrompts,
+  drawPrompt,
+  togglePack,
+  withCustom,
+  type PromptCard,
+  type PromptSettings,
+} from "@/lib/prompts";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { shuffle } from "@/lib/words/deck";
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 12;
-export const MAX_CUSTOM = 100;
 
 /**
  * card   → a statement is up; tap everyone who has done it
@@ -30,16 +31,9 @@ export type Phase = "setup" | "card" | "result" | "gameover";
  */
 export type Mode = "fingers" | "sips" | "cards";
 
-export interface Player {
-  id: string;
-  name: string;
-}
-
-export interface Settings {
+export interface Settings extends PromptSettings {
   mode: Mode;
   fingers: 5 | 10;
-  packs: string[];
-  custom: string[];
 }
 
 export interface CardRecord {
@@ -49,11 +43,11 @@ export interface CardRecord {
   tellerId: string | null;
 }
 
-interface NeverState {
+interface NeverState extends PlayerActions {
   phase: Phase;
   players: Player[];
   settings: Settings;
-  card: NeverCard | null;
+  card: PromptCard | null;
   /** Tapped so far on this card. */
   picked: string[];
   /** Who has to tell the story behind this card. */
@@ -64,10 +58,6 @@ interface NeverState {
   notice: string | null;
   muted: boolean;
 
-  addPlayer: () => void;
-  removePlayer: (id: string) => void;
-  renamePlayer: (id: string, name: string) => void;
-  movePlayer: (id: string, overId: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   togglePack: (id: string) => void;
   setCustom: (lines: string[]) => void;
@@ -86,17 +76,10 @@ interface NeverState {
   toggleMuted: () => void;
 }
 
-let idCounter = 0;
-function makePlayer(index: number): Player {
-  idCounter += 1;
-  return { id: `p-${Date.now().toString(36)}-${idCounter}`, name: `Player ${index + 1}` };
-}
-
 const defaultSettings: Settings = {
   mode: "fingers",
   fingers: 10,
-  packs: DEFAULT_PACK_IDS,
-  custom: [],
+  ...defaultPrompts(neverBank),
 };
 
 // ------------------------------------------------------------------ helpers
@@ -123,29 +106,17 @@ function pickTeller(picked: string[], history: CardRecord[]) {
   return shuffle(picked.filter((id) => told(id) === fewest))[0] ?? null;
 }
 
-const record = (s: Pick<NeverState, "picked" | "tellerId">, card: NeverCard): CardRecord => ({
+const record = (s: Pick<NeverState, "picked" | "tellerId">, card: PromptCard): CardRecord => ({
   text: card.text,
   who: s.picked,
   tellerId: s.tellerId,
 });
 
-function draw(settings: Settings, played: string[]) {
-  const pool = neverPool(settings.packs, settings.custom);
-  const used = new Set(played);
-  const last = played.at(-1);
-  let fresh = pool.filter((c) => !used.has(c.text));
-  let base = played;
-  let notice: string | null = null;
-  if (fresh.length === 0 && pool.length > 0) {
-    const keys = new Set(pool.map((c) => c.text));
-    base = played.filter((t) => !keys.has(t));
-    // Not the same card twice in a row, unless it's the only one.
-    fresh = pool.length > 1 ? pool.filter((c) => c.text !== last) : pool;
-    notice = "You've seen every card in these packs, so they've been reshuffled.";
-  }
-  const card = shuffle(fresh)[0] ?? null;
-  return { card, played: card ? [...base, card.text] : base, notice, picked: [], tellerId: null };
-}
+const deal = (settings: Settings, played: string[]) => ({
+  ...drawPrompt(neverBank, settings, played),
+  picked: [],
+  tellerId: null,
+});
 
 // ------------------------------------------------------------------ store
 
@@ -153,7 +124,7 @@ export const useNever = create<NeverState>()(
   persist(
     (set, get) => ({
       phase: "setup",
-      players: [0, 1, 2, 3].map(makePlayer),
+      players: makePlayers(4),
       settings: defaultSettings,
       card: null,
       picked: [],
@@ -163,53 +134,20 @@ export const useNever = create<NeverState>()(
       notice: null,
       muted: false,
 
-      addPlayer: () =>
-        set((s) =>
-          s.players.length >= MAX_PLAYERS ? s : { players: [...s.players, makePlayer(s.players.length)] },
-        ),
-      removePlayer: (id) =>
-        set((s) =>
-          s.players.length <= MIN_PLAYERS ? s : { players: s.players.filter((p) => p.id !== id) },
-        ),
-      renamePlayer: (id, name) =>
-        set((s) => ({ players: s.players.map((p) => (p.id === id ? { ...p, name } : p)) })),
-      movePlayer: (id, overId) => set((s) => ({ players: moveById(s.players, id, overId) })),
+      ...playerActions(set, MIN_PLAYERS, MAX_PLAYERS),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
-      togglePack: (id) =>
-        set((s) => {
-          const { packs } = s.settings;
-          const next = packs.includes(id) ? packs.filter((p) => p !== id) : [...packs, id];
-          return next.length === 0 ? s : { settings: { ...s.settings, packs: next } };
-        }),
-      setCustom: (lines) =>
-        set((s) => {
-          const seen = new Set<string>();
-          const custom: string[] = [];
-          for (const line of lines) {
-            const text = cleanStatement(line);
-            const key = text.toLowerCase();
-            if (!text || seen.has(key)) continue;
-            seen.add(key);
-            custom.push(text);
-            if (custom.length >= MAX_CUSTOM) break;
-          }
-          const others = s.settings.packs.filter((p) => p !== CUSTOM_ID);
-          const had = s.settings.custom.length > 0;
-          // The first line switches the pack on; after that it stays as set.
-          const on = custom.length > 0 && (!had || s.settings.packs.includes(CUSTOM_ID));
-          const packs = on ? [...others, CUSTOM_ID] : others.length ? others : DEFAULT_PACK_IDS;
-          return { settings: { ...s.settings, custom, packs } };
-        }),
+      togglePack: (id) => set((s) => ({ settings: togglePack(s.settings, id) })),
+      setCustom: (lines) => set((s) => ({ settings: withCustom(neverBank, s.settings, lines) })),
       resetPlayed: () => set({ played: [] }),
 
       startGame: () => {
         const s = get();
-        const dealt = draw(s.settings, s.played);
+        const dealt = deal(s.settings, s.played);
         if (!dealt.card) return;
         set({
           ...dealt,
           phase: "card",
-          players: s.players.map((p, i) => ({ ...p, name: p.name.trim() || `Player ${i + 1}` })),
+          players: namedPlayers(s.players),
           history: [],
         });
       },
@@ -221,7 +159,7 @@ export const useNever = create<NeverState>()(
             picked: s.picked.includes(id) ? s.picked.filter((p) => p !== id) : [...s.picked, id],
           };
         }),
-      skip: () => set((s) => (s.phase === "card" ? draw(s.settings, s.played) : s)),
+      skip: () => set((s) => (s.phase === "card" ? deal(s.settings, s.played) : s)),
       showResult: () =>
         set((s) => {
           if (s.phase !== "card" || s.settings.mode === "cards") return s;
@@ -237,7 +175,7 @@ export const useNever = create<NeverState>()(
           if (outOfFingers(s).length > 0) {
             return { history, phase: "gameover", card: null, picked: [], tellerId: null };
           }
-          return { ...draw(s.settings, s.played), history, phase: "card" };
+          return { ...deal(s.settings, s.played), history, phase: "card" };
         }),
 
       endGame: () => {

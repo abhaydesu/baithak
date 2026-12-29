@@ -8,7 +8,8 @@ import { useGameTimer } from "@/lib/useGameTimer";
 
 import { fitWordClass } from "@/lib/fitText";
 import { sfx } from "@/lib/sfx";
-import { sketchBox, type Stroke } from "@/lib/sketch";
+import { shrinkSketch } from "@/lib/sketch";
+import SketchView from "../play/SketchView";
 import { categoryMeta, type WordCard } from "@/lib/words/deck";
 import { CUSTOM_CATEGORY_ID } from "@/lib/words/pictionary";
 import {
@@ -24,7 +25,7 @@ import { Holder, Star } from "../play/Cast";
 import { toneKind } from "../play/kinds";
 
 // Only people who draw on the screen download the canvas.
-const SketchPad = dynamic(() => import("./SketchPad"), {
+const SketchPad = dynamic(() => import("../play/SketchPad"), {
   ssr: false,
   loading: () => <div className="sketch" />,
 });
@@ -557,33 +558,6 @@ export function Drawing() {
 
 // ------------------------------------------------------------------ result
 
-/** The finished drawing, cropped to whatever was drawn. */
-function Sketch({ strokes, box }: { strokes: Stroke[]; box: string }) {
-  return (
-    <svg
-      viewBox={box}
-      role="img"
-      aria-label="The drawing"
-      className="mx-auto max-h-64 w-full rounded-[1.75rem] bg-white"
-    >
-      {strokes.map((stroke, i) => (
-        <polyline
-          key={i}
-          // A tap is one point; doubling it makes the round cap show as a dot.
-          points={(stroke.paths.length === 1 ? [stroke.paths[0], stroke.paths[0]] : stroke.paths)
-            .map((p) => `${p.x},${p.y}`)
-            .join(" ")}
-          fill="none"
-          stroke={stroke.strokeColor}
-          strokeWidth={stroke.strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
-    </svg>
-  );
-}
-
 export function Result() {
   const s = usePictionary();
   const team = currentTeam(s);
@@ -594,13 +568,13 @@ export function Result() {
   const answered = !askSteal || s.stolenBy !== undefined;
   const isLastTurn = s.turn + 1 >= s.teams.length * s.settings.turnsPerTeam;
   const secondsLeft = Math.ceil(s.timer.remainingMs / 1000);
-  const box = sketchBox(s.sketch);
+  const drawing = shrinkSketch(s.sketch);
 
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
-        {box ? (
-          <Sketch strokes={s.sketch} box={box} />
+        {drawing.box ? (
+          <SketchView sketch={drawing} />
         ) : (
           <Star kind={toneKind(team.tone)} glyph={guessed ? "pencil" : undefined} pose={guessed ? "cheer" : "rest"} />
         )}

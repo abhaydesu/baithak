@@ -28,3 +28,41 @@ export function sketchBox(strokes: Stroke[], padding = 16): string | null {
   if (x1 > x2) return null;
   return [x1, y1, x2 - x1, y2 - y1].map(Math.round).join(" ");
 }
+
+/** A finished stroke, small enough to keep a whole evening of drawings. */
+export interface SmallStroke {
+  color: string;
+  width: number;
+  /** x and y in turn, in whole pixels. */
+  points: number[];
+}
+
+export interface SmallSketch {
+  /** The SVG viewBox; null if nothing was drawn. */
+  box: string | null;
+  strokes: SmallStroke[];
+}
+
+/** Rounds the points off and drops the ones too close together to see. */
+export function shrinkSketch(strokes: Stroke[], gap = 3): SmallSketch {
+  return {
+    box: sketchBox(strokes),
+    strokes: strokes.map((s) => {
+      const points: number[] = [];
+      s.paths.forEach(({ x, y }, i) => {
+        const [lastX, lastY] = points.slice(-2);
+        const end = i === s.paths.length - 1;
+        if (i > 0 && !end && Math.hypot(x - lastX, y - lastY) < gap) return;
+        points.push(Math.round(x), Math.round(y));
+      });
+      return { color: s.strokeColor, width: s.strokeWidth, points };
+    }),
+  };
+}
+
+/** SVG path data for one stroke. A single dot still shows, thanks to round caps. */
+export function strokePath({ points }: SmallStroke) {
+  let d = "";
+  for (let i = 0; i < points.length; i += 2) d += `${i ? "L" : "M"}${points[i]} ${points[i + 1]}`;
+  return points.length === 2 ? `${d}l0 0` : d;
+}

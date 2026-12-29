@@ -8,7 +8,8 @@ import { PAPER } from "@/lib/sketch";
 import { UndoIcon } from "../Icons";
 
 /* Drawing on the screen instead of paper. The canvas is react-sketch-canvas;
-   this adds the pens around it. It's loaded on demand (see TurnScreens). */
+   this adds the pens around it. It's loaded on demand, since it's only for
+   the drawing games. */
 
 const COLORS = [
   { name: "Black", value: "#1c1917" },
@@ -31,13 +32,17 @@ export default function SketchPad({
   paused,
   pausedContent,
   onChange,
+  onStrokes,
 }: {
   /** Strokes to start from, after a refresh mid-turn. */
   initial: Stroke[];
   paused: boolean;
-  /** Covers the drawing while the clock is stopped. */
-  pausedContent: React.ReactNode;
+  /** Covers the drawing while the clock is stopped. Without it, the drawing stays in view. */
+  pausedContent?: React.ReactNode;
+  /** After each short gap in drawing. */
   onChange: (strokes: Stroke[]) => void;
+  /** On every move, for a page that can close before the gap is over. */
+  onStrokes?: (strokes: Stroke[]) => void;
 }) {
   const canvas = useRef<ReactSketchCanvasRef>(null);
   const [color, setColor] = useState(COLORS[0].value);
@@ -66,6 +71,7 @@ export default function SketchPad({
   }, []);
 
   function queueSave(strokes: Stroke[]) {
+    onStrokes?.(strokes);
     pending.current = strokes;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
@@ -90,7 +96,7 @@ export default function SketchPad({
           style={{ border: "none" }}
           onChange={queueSave}
         />
-        {paused && <div className="sketch-cover">{pausedContent}</div>}
+        {paused && pausedContent && <div className="sketch-cover">{pausedContent}</div>}
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 sm:gap-x-4">
