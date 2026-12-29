@@ -9,6 +9,7 @@ import {
   shuffle,
   type CharadesCard,
   type LevelSetting,
+  withNewCategories,
 } from "@/lib/charades/words";
 import type { Tone } from "@/lib/games";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
@@ -445,7 +446,18 @@ export const useHotSeat = create<HotSeatState>()(
     }),
     {
       name: STORAGE_KEYS.hotSeat,
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<HotSeatState>;
+        // v2 added the jobs, situations and things categories.
+        if (version < 2 && state.settings) {
+          state.settings = {
+            ...state.settings,
+            categories: withNewCategories(state.settings.categories),
+          };
+        }
+        return state as HotSeatState;
+      },
       // Rehydrated manually after mount so server and client HTML match.
       skipHydration: true,
       partialize: (s) => ({
