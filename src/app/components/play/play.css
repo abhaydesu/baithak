@@ -239,6 +239,66 @@ body:has(> .play) > :is(.nav-header, .lp-foot) {
     grid-column: 1 / -1;
     justify-self: center;
   }
+
+  /* ---- Drawing on the screen ------------------------------------------- */
+  /* The canvas takes whatever the clock, pens and buttons leave over */
+  .play:has(.sketch) {
+    max-width: 68rem;
+  }
+  .stage-live:has(.sketch) {
+    padding: clamp(0.75rem, 2.5vw, 1.25rem);
+  }
+  .sketch {
+    position: relative;
+    height: max(15rem, calc(100svh - 27rem));
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: #fff;
+    cursor: crosshair;
+  }
+  /* Phones: the title makes way, and the pens take two rows */
+  @media (max-width: 40rem) {
+    .play:has(.sketch) .play-bar {
+      display: none;
+    }
+    .sketch {
+      height: max(15rem, calc(100svh - 27.5rem));
+    }
+  }
+  .sketch-cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    --key: color-mix(in oklab, var(--color-ink) 8%, transparent);
+    background: var(--card);
+    text-align: center;
+    cursor: default;
+  }
+  .sketch-ink {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.75rem;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .sketch-ink > span {
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7);
+    transition: scale 0.2s ease;
+  }
+  .sketch-ink[aria-pressed="true"] > span {
+    scale: 1.2;
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--color-ink);
+  }
+
   .play-holder {
     flex-shrink: 0;
     width: clamp(9rem, min(58vw, 25svh), 17rem);

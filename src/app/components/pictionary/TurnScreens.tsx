@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { m } from "framer-motion";
 
 import { useGameTimer } from "@/lib/useGameTimer";
 
 import { fitWordClass } from "@/lib/fitText";
 import { sfx } from "@/lib/sfx";
+import { sketchBox, type Stroke } from "@/lib/sketch";
 import { categoryMeta, type WordCard } from "@/lib/words/deck";
 import { CUSTOM_CATEGORY_ID } from "@/lib/words/pictionary";
 import {
@@ -20,6 +22,12 @@ import { HandTransition, handCardVariants } from "../HandTransition";
 import { ShuffleIcon } from "../Icons";
 import { Holder, Star } from "../play/Cast";
 import { toneKind } from "../play/kinds";
+
+// Only people who draw on the screen download the canvas.
+const SketchPad = dynamic(() => import("./SketchPad"), {
+  ssr: false,
+  loading: () => <div className="sketch" />,
+});
 
 function useSound() {
   const muted = usePictionary((s) => s.muted);
@@ -323,6 +331,7 @@ export function Ready() {
   const picker = pickingTeam(s);
   const play = useSound();
   const opponentsPick = s.settings.picker === "opponents";
+  const onScreen = s.settings.surface === "screen";
   if (!s.word) return null;
 
   return (
@@ -334,7 +343,9 @@ export function Ready() {
             : "Your word"}
         </Eyebrow>
         <p className="mt-1 text-sm text-ink/65">
-          Memorise it, grab the pen, and start the clock when you&apos;re set.
+          {onScreen
+            ? "Memorise it: everyone will see the next screen. Start the clock, then turn the canvas to face your team."
+            : "Memorise it, grab the pen, and start the clock when you're set."}
         </p>
       </div>
 
@@ -376,12 +387,30 @@ export function Ready() {
 
 // ------------------------------------------------------------------ drawing
 
+/** Shows the word only while it's held down. */
+function PeekButton() {
+  const word = usePictionary((s) => s.word?.word);
+  const [peek, setPeek] = useState(false);
+  return (
+    <button
+      type="button"
+      onPointerDown={() => setPeek(true)}
+      onPointerUp={() => setPeek(false)}
+      onPointerLeave={() => setPeek(false)}
+      onPointerCancel={() => setPeek(false)}
+      onContextMenu={(e) => e.preventDefault()}
+      className="keycap tone-white h-10 select-none px-3 text-sm [-webkit-touch-callout:none]"
+    >
+      {peek ? word : "Hold to peek"}
+    </button>
+  );
+}
+
 export function Drawing() {
   const s = usePictionary();
   const team = currentTeam(s);
   const play = useSound();
   const { ms, running } = useGameTimer(s.timer);
-  const [peek, setPeek] = useState(false);
   const lastTick = useRef<number | null>(null);
 
   const total = s.settings.roundSeconds * 1000;
@@ -404,21 +433,68 @@ export function Drawing() {
   const mm = Math.floor(seconds / 60);
   const ss = String(seconds % 60).padStart(2, "0");
 
+  if (s.settings.surface === "screen") {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <div
+            role="timer"
+            className={`font-display text-3xl font-semibold leading-none tabular-nums ${urgent ? "text-alert" : ""}`}
+          >
+            {mm}:{ss}
+          </div>
+          <div className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
+            <div
+              className="h-full rounded-full bg-[var(--tone-solid)]"
+              style={{ width: `${(ms / total) * 100}%` }}
+            />
+          </div>
+        </div>
+        <SketchPad
+          initial={s.sketch}
+          paused={!running}
+          pausedContent={
+            <>
+              <p className="font-display text-3xl font-semibold">Paused</p>
+              <p className="max-w-xs text-sm text-ink/65">
+                Forgot the word? Turn the screen away from everyone first.
+              </p>
+              <PeekButton />
+            </>
+          }
+          onChange={s.setSketch}
+        />
+        <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              play("success");
+              s.endTurn("guessed");
+            }}
+            className="btn tone-green px-1"
+          >
+            They got it!
+          </button>
+          <button
+            type="button"
+            onClick={running ? s.pauseClock : s.resumeClock}
+            className="btn tone-white px-1"
+          >
+            {running ? "Pause" : "Resume"}
+          </button>
+          <button type="button" onClick={() => s.endTurn("passed")} className="btn tone-white px-1">
+            Give up
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-[26rem] flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <Eyebrow>{team.name} drawing</Eyebrow>
-        <button
-          type="button"
-          onPointerDown={() => setPeek(true)}
-          onPointerUp={() => setPeek(false)}
-          onPointerLeave={() => setPeek(false)}
-          onPointerCancel={() => setPeek(false)}
-          onContextMenu={(e) => e.preventDefault()}
-          className="keycap tone-white h-10 select-none px-3 text-sm [-webkit-touch-callout:none]"
-        >
-          {peek ? s.word?.word : "Hold to peek"}
-        </button>
+        <PeekButton />
       </div>
 
       <div
@@ -481,6 +557,33 @@ export function Drawing() {
 
 // ------------------------------------------------------------------ result
 
+/** The finished drawing, cropped to whatever was drawn. */
+function Sketch({ strokes, box }: { strokes: Stroke[]; box: string }) {
+  return (
+    <svg
+      viewBox={box}
+      role="img"
+      aria-label="The drawing"
+      className="mx-auto max-h-64 w-full rounded-[1.75rem] bg-white"
+    >
+      {strokes.map((stroke, i) => (
+        <polyline
+          key={i}
+          // A tap is one point; doubling it makes the round cap show as a dot.
+          points={(stroke.paths.length === 1 ? [stroke.paths[0], stroke.paths[0]] : stroke.paths)
+            .map((p) => `${p.x},${p.y}`)
+            .join(" ")}
+          fill="none"
+          stroke={stroke.strokeColor}
+          strokeWidth={stroke.strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </svg>
+  );
+}
+
 export function Result() {
   const s = usePictionary();
   const team = currentTeam(s);
@@ -491,11 +594,16 @@ export function Result() {
   const answered = !askSteal || s.stolenBy !== undefined;
   const isLastTurn = s.turn + 1 >= s.teams.length * s.settings.turnsPerTeam;
   const secondsLeft = Math.ceil(s.timer.remainingMs / 1000);
+  const box = sketchBox(s.sketch);
 
   return (
     <div className="flex min-h-[26rem] flex-col gap-5 text-center">
       <div className="flex flex-col items-center">
-        <Star kind={toneKind(team.tone)} glyph={guessed ? "pencil" : undefined} pose={guessed ? "cheer" : "rest"} />
+        {box ? (
+          <Sketch strokes={s.sketch} box={box} />
+        ) : (
+          <Star kind={toneKind(team.tone)} glyph={guessed ? "pencil" : undefined} pose={guessed ? "cheer" : "rest"} />
+        )}
         <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em]">
           {guessed
             ? "Nailed it!"

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import type { Tone } from "@/lib/games";
+import type { Stroke } from "@/lib/sketch";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import {
   buildPool,
@@ -35,6 +36,9 @@ export type Outcome = "guessed" | "timeout" | "passed";
 /** Who chooses the word: the other team (classic) or the drawer. */
 export type PickerMode = "opponents" | "drawer";
 
+/** Where the drawing happens: real paper, or this screen. */
+export type Surface = "paper" | "screen";
+
 export interface Team {
   id: string;
   name: string;
@@ -51,6 +55,7 @@ export interface Settings {
   categories: string[];
   steals: boolean;
   picker: PickerMode;
+  surface: Surface;
 }
 
 export interface TurnRecord {
@@ -80,6 +85,8 @@ interface PictionaryState {
   hand: WordCard[];
   word: WordCard | null;
   timer: Timer;
+  /** This turn's drawing, when it's drawn on the screen. */
+  sketch: Stroke[];
   outcome: Outcome | null;
   /** undefined = steal question not answered yet, null = nobody. */
   stolenBy: string | null | undefined;
@@ -110,6 +117,7 @@ interface PictionaryState {
   startClock: () => void;
   pauseClock: () => void;
   resumeClock: () => void;
+  setSketch: (sketch: Stroke[]) => void;
   endTurn: (outcome: Outcome) => void;
   setOutcome: (outcome: Outcome) => void;
   setStolenBy: (teamId: string | null) => void;
@@ -149,6 +157,7 @@ const defaultSettings: Settings = {
   categories: pictionaryCategories.map((c) => c.id),
   steals: true,
   picker: "opponents",
+  surface: "paper",
 };
 
 // ------------------------------------------------------------------ helpers
@@ -269,6 +278,7 @@ export const usePictionary = create<PictionaryState>()(
       hand: [],
       word: null,
       timer: { endsAt: null, remainingMs: 0 },
+      sketch: [],
       outcome: null,
       stolenBy: undefined,
       history: [],
@@ -340,6 +350,7 @@ export const usePictionary = create<PictionaryState>()(
           deck: [],
           hand: [],
           word: null,
+          sketch: [],
           outcome: null,
           stolenBy: undefined,
           timer: { endsAt: null, remainingMs: s.settings.roundSeconds * 1000 },
@@ -364,6 +375,7 @@ export const usePictionary = create<PictionaryState>()(
           return {
             phase: s.settings.picker === "opponents" ? "pass" : "ready",
             word: card,
+            sketch: [],
             played: isCustom
               ? s.played
               : [...s.played.filter((w) => w !== key), key],
@@ -422,6 +434,9 @@ export const usePictionary = create<PictionaryState>()(
                 },
               },
         ),
+      // The last strokes can arrive just after the clock runs out.
+      setSketch: (sketch) =>
+        set((s) => (s.phase === "drawing" || s.phase === "result" ? { sketch } : s)),
       endTurn: (outcome) =>
         set((s) => {
           if (s.phase !== "drawing") return s;
@@ -469,6 +484,7 @@ export const usePictionary = create<PictionaryState>()(
             phase: over ? "gameover" : "handoff",
             hand: [],
             word: null,
+            sketch: [],
             outcome: null,
             stolenBy: undefined,
             notice: null,
@@ -492,6 +508,7 @@ export const usePictionary = create<PictionaryState>()(
           phase: "gameover",
           hand: [],
           word: null,
+          sketch: [],
           timer: { endsAt: null, remainingMs: 0 },
         });
       },
@@ -504,6 +521,7 @@ export const usePictionary = create<PictionaryState>()(
           turn: 0,
           hand: [],
           word: null,
+          sketch: [],
           outcome: null,
         })),
       toggleMuted: () => set((s) => ({ muted: !s.muted })),
@@ -511,11 +529,11 @@ export const usePictionary = create<PictionaryState>()(
     }),
     {
       name: STORAGE_KEYS.pictionary,
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const state = persisted as Partial<PictionaryState>;
-        // v2 added settings.picker.
-        if (version < 2 && state.settings) {
+        // v2 added settings.picker, v3 settings.surface.
+        if (version < 3 && state.settings) {
           state.settings = { ...defaultSettings, ...state.settings };
         }
         return state as PictionaryState;
@@ -532,6 +550,7 @@ export const usePictionary = create<PictionaryState>()(
         hand: s.hand,
         word: s.word,
         timer: s.timer,
+        sketch: s.sketch,
         outcome: s.outcome,
         stolenBy: s.stolenBy,
         history: s.history,

@@ -108,6 +108,35 @@ export default function Setup() {
         )}
       </section>
 
+      <section>
+        <Label>Where do you draw?</Label>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              { id: "paper", label: "On paper", hint: "Or a whiteboard" },
+              { id: "screen", label: "On this screen", hint: "Best on a tablet" },
+            ] as const
+          ).map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={settings.surface === o.id}
+              onClick={() => s.updateSettings({ surface: o.id })}
+              className="keycap tone-white h-auto min-h-14 flex-col gap-0 py-2 text-sm"
+            >
+              {o.label}
+              <span className="text-xs font-medium opacity-70">{o.hint}</span>
+            </button>
+          ))}
+        </div>
+        {settings.surface === "screen" && (
+          <p className="mt-2 text-sm text-ink-soft">
+            After the drawer has seen the word, put the screen where everyone
+            can see it and draw with a finger or a stylus.
+          </p>
+        )}
+      </section>
+
       {/* Round settings */}
       <section className="grid gap-10 sm:grid-cols-2 sm:gap-6">
         <div>
