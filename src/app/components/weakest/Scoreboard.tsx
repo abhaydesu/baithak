@@ -29,6 +29,8 @@ export default function Scoreboard() {
       {/* Faces only, so the question and every button fit on one screen */}
       <ol className="flex flex-wrap justify-center gap-1">
         {s.players.map((p, i) => {
+          // The quizmaster isn't in the running, but keeps their seat and face.
+          if (p.id === s.hostId) return null;
           const out = s.out.includes(p.id);
           return (
             <li

@@ -7,9 +7,8 @@ import {
   type DifficultySetting,
 } from "@/lib/weakest/questions";
 import { sfx } from "@/lib/sfx";
-import { MAX_PLAYERS, MIN_PLAYERS, useWeakest } from "@/store/weakestStore";
-import { seatKind } from "../play/kinds";
-import { Face } from "../play/Cast";
+import { contestants, MAX_PLAYERS, MIN_PLAYERS, useWeakest } from "@/store/weakestStore";
+import PlayersSetup from "../play/PlayersSetup";
 
 const SECONDS = [60, 90, 120];
 const LEVELS: Array<{ id: DifficultySetting; label: string }> = [
@@ -32,9 +31,10 @@ function Label({ children, hint }: { children: React.ReactNode; hint?: string })
 
 export default function Setup() {
   const s = useWeakest();
-  const { settings, players } = s;
+  const { settings, players, hostId } = s;
+  const playing = contestants(s).length;
   const poolSize = quizPool(settings.packs, settings.difficulty ?? "mix").length;
-  const canStart = players.length >= MIN_PLAYERS && poolSize > 0;
+  const canStart = playing >= MIN_PLAYERS && poolSize > 0;
 
   return (
     <div className="play-setup">
@@ -42,47 +42,51 @@ export default function Setup() {
         <h2 className="play-h">New game</h2>
         <p className="mt-3 text-lg leading-relaxed text-ink-soft">
           Answer questions in a chain, bank your points, then vote out the
-          weakest link. Someone who isn&apos;t playing holds the phone and acts
-          as quizmaster, reading out each question.
+          weakest link. One person sits out as quizmaster: they hold the phone and
+          read out each question.
         </p>
       </div>
 
+      <PlayersSetup
+        players={players}
+        min={MIN_PLAYERS}
+        max={MAX_PLAYERS}
+        title="Players, in seating order"
+        hint={hostId ? `${playing} playing` : undefined}
+        sittingOutId={hostId}
+        onRename={s.renamePlayer}
+        onRemove={s.removePlayer}
+        onAdd={s.addPlayer}
+        onMove={s.movePlayer}
+      />
+
       <section>
-        <Label hint={`${players.length} of ${MAX_PLAYERS}`}>Players, in seating order</Label>
-        <ol className="grid gap-2 sm:grid-cols-2">
-          {players.map((player, i) => (
-            <li key={player.id} className="flex items-center gap-2">
-              <Face kind={seatKind(i)} />
-              <input
-                aria-label={`Player ${i + 1} name`}
-                value={player.name}
-                maxLength={18}
-                onChange={(e) => s.renamePlayer(player.id, e.target.value)}
-                onFocus={(e) => e.target.select()}
-                className="field min-w-0 flex-1 font-display font-semibold"
-              />
-              {players.length > MIN_PLAYERS && (
-                <button
-                  type="button"
-                  aria-label={`Remove ${player.name}`}
-                  onClick={() => s.removePlayer(player.id)}
-                  className="keycap tone-white h-10 w-10 shrink-0 text-lg"
-                >
-                  ×
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
-        {players.length < MAX_PLAYERS && (
+        <Label>Who&apos;s the quizmaster?</Label>
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={s.addPlayer}
-            className="keycap tone-white mt-3 h-11 w-full text-sm"
+            aria-pressed={hostId === null}
+            onClick={() => s.setHost(null)}
+            className="keycap tone-white h-10 px-3.5 text-sm"
           >
-            + Add a player
+            Not in the list
           </button>
-        )}
+          {players.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={hostId === p.id}
+              onClick={() => s.setHost(p.id)}
+              className="keycap tone-white h-10 max-w-full px-3.5 text-sm"
+            >
+              <span className="truncate">{p.name.trim() || `Player ${i + 1}`}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-ink-soft">
+          Taking turns? Add everyone once, then just tap a different name
+          before each game. The quizmaster sits that one out.
+        </p>
       </section>
 
       <section>
@@ -117,6 +121,12 @@ export default function Setup() {
             </button>
           ))}
         </div>
+        {(settings.difficulty ?? "mix") === "mix" && (
+          <p className="mt-2 text-sm text-ink-soft">
+            Starts easy and gets harder each round. Everyone gets the same
+            level each time round the circle.
+          </p>
+        )}
       </section>
 
       <section>
@@ -156,8 +166,8 @@ export default function Setup() {
       <div className="contents">
         {!canStart && (
           <p className="text-sm font-semibold text-danger">
-            {players.length < MIN_PLAYERS
-              ? `You need at least ${MIN_PLAYERS} players.`
+            {playing < MIN_PLAYERS
+              ? `You need at least ${MIN_PLAYERS} players${hostId ? " besides the quizmaster" : ""}.`
               : "Pick at least one question pack."}
           </p>
         )}

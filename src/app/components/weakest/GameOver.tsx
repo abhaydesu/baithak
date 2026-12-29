@@ -42,7 +42,7 @@ export default function GameOver() {
           Play again
         </button>
         <button type="button" onClick={s.newSetup} className="btn tone-white min-h-14 sm:flex-1">
-          Change players
+          Change quizmaster or players
         </button>
       </div>
     </div>

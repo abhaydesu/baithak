@@ -1,10 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { moveById } from "@/lib/moveById";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import {
   DEFAULT_PACK_IDS,
+  lapLevel,
   quizPool,
+  type Difficulty,
   type DifficultySetting,
   type QuizQuestion,
 } from "@/lib/weakest/questions";
@@ -42,7 +45,10 @@ interface Final {
 
 interface WeakestState {
   phase: Phase;
+  /** Everyone in the room, in seating order, the quizmaster included. */
   players: Player[];
+  /** The player reading the questions this game; null when it's someone not in the list. */
+  hostId: string | null;
   settings: Settings;
   alive: string[];
   round: number;
@@ -65,6 +71,8 @@ interface WeakestState {
   addPlayer: () => void;
   removePlayer: (id: string) => void;
   renamePlayer: (id: string, name: string) => void;
+  movePlayer: (id: string, overId: string) => void;
+  setHost: (id: string | null) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   togglePack: (id: string) => void;
   setPacks: (ids: string[]) => void;
@@ -110,6 +118,10 @@ export const nameOf = (s: Pick<WeakestState, "players">, id: string | null) =>
 export const answeringId = (s: Pick<WeakestState, "alive" | "turn">) =>
   s.alive[s.turn % Math.max(1, s.alive.length)];
 
+/** Everyone answering questions: the list without the quizmaster. */
+export const contestants = (s: Pick<WeakestState, "players" | "hostId">) =>
+  s.players.filter((p) => p.id !== s.hostId);
+
 /** Whoever answered worst this round: most wrong, then fewest right. */
 export function weakestByStats(s: Pick<WeakestState, "alive" | "tally">) {
   return [...s.alive].sort((a, b) => {
@@ -119,7 +131,24 @@ export function weakestByStats(s: Pick<WeakestState, "alive" | "tally">) {
   })[0];
 }
 
-function drawQuestion(settings: Settings, played: string[]) {
+/**
+ * How hard the next question of a round should be. Everyone gets the same
+ * level on each trip round the circle, and later rounds are harder.
+ */
+function roundLevel(s: Pick<WeakestState, "alive" | "out" | "round">, answered: number) {
+  const rounds = Math.max(1, s.alive.length + s.out.length - 2);
+  return lapLevel((s.round - 1) / rounds, Math.floor(answered / Math.max(1, s.alive.length)));
+}
+
+/** The final gets harder too, and both players get the same level each time. */
+const FINAL_LEVELS: Difficulty[] = ["easy", "medium", "medium", "hard", "hard"];
+const finalLevel = (asked: number) => FINAL_LEVELS[Math.floor(asked / 2)] ?? "hard";
+
+const answeredIn = (tally: Record<string, Tally>) =>
+  Object.values(tally).reduce((n, t) => n + t.correct + t.wrong, 0);
+
+/** `level` is only used on Mix; the other settings stick to one level. */
+function drawQuestion(settings: Settings, played: string[], level: Difficulty) {
   const pool = quizPool(settings.packs, settings.difficulty ?? "mix");
   const used = new Set(played);
   let fresh = pool.filter((q) => !used.has(q.q));
@@ -128,7 +157,8 @@ function drawQuestion(settings: Settings, played: string[]) {
     fresh = pool;
     base = [];
   }
-  const question = shuffle(fresh)[0] ?? null;
+  const atLevel = fresh.filter((q) => q.d === level);
+  const question = shuffle(atLevel.length ? atLevel : fresh)[0] ?? null;
   return { question, played: question ? [...base, question.q] : base };
 }
 
@@ -140,6 +170,7 @@ export const useWeakest = create<WeakestState>()(
     (set, get) => ({
       phase: "setup",
       players: [0, 1, 2, 3, 4].map(makePlayer),
+      hostId: null,
       settings: defaultSettings,
       alive: [],
       round: 0,
@@ -166,10 +197,17 @@ export const useWeakest = create<WeakestState>()(
         set((s) =>
           s.players.length <= MIN_PLAYERS
             ? s
-            : { players: s.players.filter((p) => p.id !== id) },
+            : {
+                players: s.players.filter((p) => p.id !== id),
+                hostId: s.hostId === id ? null : s.hostId,
+              },
         ),
+      movePlayer: (id, overId) =>
+        set((s) => ({ players: moveById(s.players, id, overId) })),
       renamePlayer: (id, name) =>
         set((s) => ({ players: s.players.map((p) => (p.id === id ? { ...p, name } : p)) })),
+      setHost: (id) =>
+        set((s) => ({ hostId: s.players.some((p) => p.id === id) ? id : null })),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
       togglePack: (id) =>
         set((s) => {
@@ -183,12 +221,12 @@ export const useWeakest = create<WeakestState>()(
 
       startGame: () => {
         const s = get();
-        if (s.players.length < MIN_PLAYERS || s.settings.packs.length === 0) return;
+        if (contestants(s).length < MIN_PLAYERS || s.settings.packs.length === 0) return;
         const players = s.players.map((p, i) => ({ ...p, name: p.name.trim() || `Player ${i + 1}` }));
         set({
           phase: "intro",
           players,
-          alive: players.map((p) => p.id),
+          alive: contestants({ players, hostId: s.hostId }).map((p) => p.id),
           round: 0,
           out: [],
           winnerId: null,
@@ -204,7 +242,7 @@ export const useWeakest = create<WeakestState>()(
           const round = s.round + 1;
           const next = { ...s, round };
           const ms = roundSeconds(next) * 1000;
-          const d = drawQuestion(s.settings, s.played);
+          const d = drawQuestion(s.settings, s.played, roundLevel(next, 0));
           return {
             phase: "round",
             round,
@@ -225,7 +263,7 @@ export const useWeakest = create<WeakestState>()(
           if (s.phase !== "round") return s;
           const id = answeringId(s);
           const t = s.tally[id] ?? { correct: 0, wrong: 0 };
-          const d = drawQuestion(s.settings, s.played);
+          const d = drawQuestion(s.settings, s.played, roundLevel(s, answeredIn(s.tally) + 1));
           return {
             chain: s.chain + 1,
             tally: { ...s.tally, [id]: { ...t, correct: t.correct + 1 } },
@@ -240,7 +278,7 @@ export const useWeakest = create<WeakestState>()(
           if (s.phase !== "round") return s;
           const id = answeringId(s);
           const t = s.tally[id] ?? { correct: 0, wrong: 0 };
-          const d = drawQuestion(s.settings, s.played);
+          const d = drawQuestion(s.settings, s.played, roundLevel(s, answeredIn(s.tally) + 1));
           return {
             chain: 0,
             tally: { ...s.tally, [id]: { ...t, wrong: t.wrong + 1 } },
@@ -286,7 +324,7 @@ export const useWeakest = create<WeakestState>()(
           // The next round starts with the player after the one who left.
           const turn = alive.length ? idx % alive.length : 0;
           if (alive.length === 2) {
-            const d = drawQuestion(s.settings, s.played);
+            const d = drawQuestion(s.settings, s.played, finalLevel(0));
             return {
               alive,
               out,
@@ -318,7 +356,7 @@ export const useWeakest = create<WeakestState>()(
               question: null,
             };
           }
-          const d = drawQuestion(s.settings, s.played);
+          const d = drawQuestion(s.settings, s.played, finalLevel(asked));
           return {
             final: { ...s.final, scores, asked },
             question: d.question,
@@ -340,6 +378,7 @@ export const useWeakest = create<WeakestState>()(
       partialize: (s) => ({
         phase: s.phase,
         players: s.players,
+        hostId: s.hostId,
         settings: s.settings,
         alive: s.alive,
         round: s.round,
