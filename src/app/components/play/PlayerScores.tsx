@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import type { GlyphKind } from "@/lib/gameArt";
 import EndGameButton from "../EndGameButton";
 import { Face, Winners } from "./Cast";
-import { playerKind, seatKind } from "./kinds";
+import { kindTone, playerKind, seatKind } from "./kinds";
 import SoundIcon from "./SoundIcon";
 
 /* The scoreboard and the final standings when everyone plays for themselves.
@@ -37,6 +37,7 @@ export function PlayerScoreboard({
   onEnd: () => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const hasActive = activeId !== undefined;
 
   return (
     <section aria-label="Scoreboard" className="flex flex-col gap-3">
@@ -62,38 +63,66 @@ export function PlayerScoreboard({
         </button>
         <EndGameButton onEnd={onEnd} />
       </div>
-      <ol className="flex flex-wrap justify-center gap-1">
+      <ol className={editing ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-wrap justify-center gap-2"}>
         {players.map((p, i) => {
           const active = p.id === activeId;
+          const kind = seatKind(i);
+          const tone = active ? `tone-${kindTone(kind)}` : "tone-white";
           return (
             <li
               key={p.id}
               title={p.name}
               aria-current={active ? "true" : undefined}
-              className={`flex items-center gap-1.5 rounded-2xl py-0.5 pl-1 pr-2 ${active ? "tone-pink bg-[var(--tone)]" : ""}`}
+              className={
+                editing
+                  ? `brick brick-flat ${tone} flex items-center gap-2 px-3 py-2 ${
+                      active ? "shadow-[inset_0_0_0_2px_var(--tone-solid)]" : ""
+                    }`
+                  : `flex items-center gap-1.5 rounded-full py-1.5 pl-2 pr-1.5 transition-opacity ${tone} bg-[var(--tone)] ${
+                      active
+                        ? "shadow-[inset_0_0_0_2px_var(--tone-solid)]"
+                        : hasActive
+                          ? "opacity-75"
+                          : ""
+                    }`
+              }
             >
-              <Face kind={seatKind(i)} className="play-face-sm" />
-              <span className={`truncate font-bold ${editing ? "max-w-24 text-sm" : "max-w-16 text-xs"}`}>{p.name}</span>
-              {editing && (
-                <button
-                  type="button"
-                  aria-label={`Take a point from ${p.name}`}
-                  onClick={() => onAdjust(p.id, -1)}
-                  className="keycap tone-white h-8 w-8 text-base"
-                >
-                  −
-                </button>
-              )}
-              <span className="font-display text-lg font-semibold tabular-nums">{p.score}</span>
-              {editing && (
-                <button
-                  type="button"
-                  aria-label={`Give a point to ${p.name}`}
-                  onClick={() => onAdjust(p.id, 1)}
-                  className="keycap tone-white h-8 w-8 text-base"
-                >
-                  +
-                </button>
+              <Face kind={kind} className="play-face-sm" />
+              <span
+                className={
+                  editing
+                    ? "min-w-0 flex-1 truncate text-sm font-bold leading-tight"
+                    : "max-w-24 truncate text-xs font-bold leading-tight"
+                }
+              >
+                {p.name}
+              </span>
+              {editing ? (
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={`Take a point from ${p.name}`}
+                    onClick={() => onAdjust(p.id, -1)}
+                    className="keycap tone-white [--key:var(--well)] text-base"
+                  >
+                    −
+                  </button>
+                  <span className="min-w-6 text-center font-display text-lg font-semibold leading-none tabular-nums">
+                    {p.score}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Give a point to ${p.name}`}
+                    onClick={() => onAdjust(p.id, 1)}
+                    className="keycap tone-white [--key:var(--well)] text-base"
+                  >
+                    +
+                  </button>
+                </span>
+              ) : (
+                <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-[var(--well)] px-2 font-display text-sm font-bold leading-none tabular-nums">
+                  {p.score}
+                </span>
               )}
             </li>
           );

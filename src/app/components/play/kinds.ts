@@ -1,3 +1,4 @@
+import type { Tone } from "@/lib/games";
 import type { RegularKind } from "@/lib/regulars";
 import { KINDS } from "../landing/palette";
 
@@ -18,8 +19,19 @@ const BY_TONE: Record<string, RegularKind> = {
   white: "chhotu",
 };
 
+const TONE_OF: Record<RegularKind, Tone> = {
+  mukhiya: "blue",
+  chupa: "pink",
+  rangu: "yellow",
+  dhoom: "red",
+  chhotu: "green",
+};
+
 /** A team's regular: the one in the team's colour. */
 export const toneKind = (tone: string): RegularKind => BY_TONE[tone] ?? "mukhiya";
+
+/** The tone matching a regular's paint. */
+export const kindTone = (kind: RegularKind): Tone => TONE_OF[kind];
 
 /** The regular of one player in the list. */
 export const playerKind = (players: { id: string }[], id: string | null | undefined): RegularKind =>

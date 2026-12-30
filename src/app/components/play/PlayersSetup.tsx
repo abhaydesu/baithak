@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   closestCenter,
   DndContext,
@@ -25,6 +25,8 @@ import { Label } from "./TeamsSetup";
 
 /* The player list for games played one by one. Drag a row by its grip to
    change the seating order; the names stay as they were typed. */
+
+const DEFAULT_NAME = /^Player \d+$/;
 
 interface SetupPlayer {
   id: string;
@@ -56,6 +58,7 @@ export default function PlayersSetup({
   onMove: (id: string, overId: string) => void;
 }) {
   const dndId = useId();
+  const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -91,8 +94,18 @@ export default function PlayersSetup({
                 key={player.id}
                 player={player}
                 index={i}
+                isLast={i === players.length - 1}
                 sittingOut={player.id === sittingOutId}
                 canRemove={players.length > min}
+                inputRef={(el) => {
+                  if (el) inputRefs.current.set(player.id, el);
+                  else inputRefs.current.delete(player.id);
+                }}
+                onNext={() => {
+                  const next = players[i + 1];
+                  if (next) inputRefs.current.get(next.id)?.focus();
+                  else inputRefs.current.get(player.id)?.blur();
+                }}
                 onRename={onRename}
                 onRemove={onRemove}
               />
@@ -115,20 +128,33 @@ export default function PlayersSetup({
 function PlayerRow({
   player,
   index,
+  isLast,
   sittingOut,
   canRemove,
+  inputRef,
+  onNext,
   onRename,
   onRemove,
 }: {
   player: SetupPlayer;
   index: number;
+  isLast: boolean;
   sittingOut: boolean;
   canRemove: boolean;
+  inputRef: (el: HTMLInputElement | null) => void;
+  onNext: () => void;
   onRename: (id: string, name: string) => void;
   onRemove: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: player.id });
+  // Default names ("Player 1", …) render as placeholders so tapping a slot on
+  // iOS/iPadOS or desktop lets you type right away without pressing backspace.
+  const [editing, setEditing] = useState(false);
+  const isDefault = DEFAULT_NAME.test(player.name.trim());
+  const displayValue = !editing && isDefault ? "" : player.name;
+  const placeholder = isDefault ? player.name.trim() : `Player ${index + 1}`;
+  const labelName = player.name.trim() || `Player ${index + 1}`;
 
   return (
     <li
@@ -141,24 +167,41 @@ function PlayerRow({
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        aria-label={`Move ${player.name || `player ${index + 1}`}`}
+        aria-label={`Move ${labelName}`}
         className="-mr-1 grid h-11 w-8 shrink-0 cursor-grab touch-none select-none place-items-center rounded-xl text-ink-soft active:cursor-grabbing [-webkit-touch-callout:none]"
       >
         <GripIcon width={20} height={20} />
       </button>
       <Face kind={seatKind(index)} className={sittingOut ? "opacity-30 grayscale" : ""} />
       <input
+        ref={inputRef}
         aria-label={`Player ${index + 1} name`}
-        value={player.name}
+        value={displayValue}
+        placeholder={placeholder}
         maxLength={18}
-        onChange={(e) => onRename(player.id, e.target.value)}
-        onFocus={(e) => e.target.select()}
+        autoComplete="off"
+        autoCapitalize="words"
+        enterKeyHint={isLast ? "done" : "next"}
+        onChange={(e) => {
+          setEditing(true);
+          onRename(player.id, e.target.value);
+        }}
+        onBlur={() => {
+          setEditing(false);
+          if (player.name && !player.name.trim()) onRename(player.id, "");
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            onNext();
+          }
+        }}
         className="field min-w-0 flex-1 font-display font-semibold"
       />
       {canRemove && (
         <button
           type="button"
-          aria-label={`Remove ${player.name}`}
+          aria-label={`Remove ${labelName}`}
           onClick={() => onRemove(player.id)}
           className="keycap tone-white h-10 w-10 shrink-0 text-lg"
         >
