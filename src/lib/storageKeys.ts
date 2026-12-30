@@ -24,4 +24,7 @@ export const STORAGE_KEYS = {
   emoji: "baithak-emoji-movies",
   whoami: "baithak-who-am-i",
   telephone: "baithak-drawing-telephone",
+  kingsCup: "baithak-kings-cup",
+  oddQuestion: "baithak-odd-question-out",
+  psychiatrist: "baithak-psychiatrist",
 } as const;

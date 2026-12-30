@@ -43,6 +43,8 @@ describe("catalogue data", () => {
     expect(searchGames(allGames, "social deduction").map((g) => g.slug)).toEqual([
       "mafia-werewolf",
       "imposter",
+      "odd-question-out",
+      "psychiatrist",
     ]);
     expect(searchGames(allGames, "whiteboard").map((g) => g.slug)).toEqual(["pictionary"]);
     expect(searchGames(allGames, "no props quiz").map((g) => g.slug)).toContain("top-9");

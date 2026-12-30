@@ -449,4 +449,58 @@ export const offlineGames: OfflineGame[] = [
       "Tips: don't explain your drawing until the end. 4 to 8 players is best, because with more people the wait gets long. Give the ones who are waiting something else to do, like choosing the next game. Nothing you draw leaves your device.",
     extraComponents: [],
   }),
+  offlineGame({
+    slug: "kings-cup",
+    details:
+      "The classic card party game with a virtual 52-card deck on one phone. Every rank brings a different rule — Waterfall, Floor, Heaven, Rhyme, Categories, Make a Rule, Question Master — and the fourth King takes the King's Cup.",
+    props: ["None (the cards are on the phone; optional centre cup if playing with drinks)"],
+    steps: [
+      "Set up: choose Party / sips or No drinks / dares, choose whether to stop on the 4th King or play all 52 cards, and add your names (or switch to Cards only for a big crowd).",
+      "Draw: tap the deck on your turn. The card flips over and shows its rule straight away.",
+      "Follow the card: 4 is Floor (last hand down), 7 is Heaven (last hands up), 8 picks a Mate who shares your sips or dares, 9 starts a Rhyme round, and 10 starts Categories (with built-in starter ideas).",
+      "Make a Rule (Jack): invent a house rule — like no saying 'bhai' or ending every sentence with 'ji' — and pin it to the screen so nobody forgets.",
+      "Question Master (Queen): until the next Queen is drawn, anyone who answers one of your questions has to pay up (unless they reply with a question).",
+      "King's Cup (King): the first three Kings pour a splash into the centre cup (or add a dare to the pot). Whoever draws the 4th King takes the whole thing.",
+      "Finish: in classic mode the game wraps up dramatically on the 4th King; in full-deck mode you keep flipping until all 52 cards are gone.",
+    ],
+    note:
+      "Tips: active rules stay pinned at the top and can be cleared anytime if one gets too chaotic. Playing without alcohol? Switch to “No drinks / dares” in setup — every card still works with points and mini-dares.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "odd-question-out",
+    details:
+      "Pass the phone round the circle. Everyone sees the exact same secret question — except one player, who gets a slightly different question with the same kind of answer. Once all answers are revealed under the real question, spot who had the twist.",
+    props: ["None"],
+    steps: [
+      "Set up: add 3 to 12 players, pick how many rounds to play, and choose whether to type short answers on the phone (best so nobody can change their answer) or say them out loud.",
+      "Pass the phone: each player privately opens their question. Every screen looks identical, so the odd player doesn't know they're the odd one out.",
+      "Answer: type a short answer (a number, a name in the room, a food, or a movie) and lock it in before passing the phone on.",
+      "Reveal: once everyone has answered, the phone shows the group's question alongside everyone's answers.",
+      "Discuss: grill anyone whose answer sounds slightly off — or weirdly suspicious. Remember, the odd player is only just finding out what everyone else was asked!",
+      "Vote: count 3-2-1 and point at who you think had the odd question. Tap their name to accuse them.",
+      "Score: catch the odd one out and everyone else scores +1. Fool the group and the odd player scores +2. Then the phone reveals what their sneaky question really was.",
+    ],
+    note:
+      "Tips: keep your typed answers short (one to three words) so you don't accidentally give away your question. Playing “Say it out loud”? Make sure everyone speaks before tapping “Reveal the group's question”. The After dark pack stays off until switched on.",
+    extraComponents: [],
+  }),
+  offlineGame({
+    slug: "psychiatrist",
+    details:
+      "One player is the Psychiatrist and steps out of earshot. Everyone else gets a secret shared quirk — like answering as the person on their left, never saying yes or no, or talking like an Indian auntie at a wedding. The Psychiatrist returns and asks questions to diagnose the room.",
+    props: ["None"],
+    steps: [
+      "Set up: add 4 to 12 players, choose how many turns each person gets as Psychiatrist, how many guesses they get (3 is classic), and which quirk packs to use.",
+      "Step out: the phone names this round's Psychiatrist. They leave the room or put on headphones for 30 seconds.",
+      "Brief the patients: everyone else reads the secret quirk on screen. Too easy or too tricky? Tap Swap for a new one. Once everyone gets it, tap to hide it and call the Psychiatrist back.",
+      "Start the session: the Psychiatrist asks anyone in the room any question — yes/no or open-ended. Patients must answer while strictly following the secret quirk.",
+      "Yell “Psychiatrist!”: if a patient accidentally breaks the rule, anyone in the group shouts “Psychiatrist!” and all patients scramble to switch seats. That scramble gives the Psychiatrist a clue that someone slipped up.",
+      "Peek if you forget: patients can hold the “Hold to peek” button on the phone to remind themselves of the rule without showing the Psychiatrist.",
+      "Diagnose: the Psychiatrist can guess the quirk at any time. Nail it for +2 points; run out of guesses or give up and every patient gets +1.",
+    ],
+    note:
+      "Tips: as Psychiatrist, ask the same simple question to two or three people in a row — patterns jump out fast. Watch body language as well as words! You can add your own inside-joke quirks under “Write your own”.",
+    extraComponents: [],
+  }),
 ];

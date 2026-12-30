@@ -270,6 +270,10 @@ export const occasions: Occasion[] = [
         game: "charades",
         why: "The quick version for impatient crowds. Set 45-second turns, and four teams finish a round in about five minutes.",
       },
+      {
+        game: "psychiatrist",
+        why: "Works with up to 12 in one living room and keeps everyone involved at once — any patient can be questioned next, and everyone scrambles when someone slips up.",
+      },
     ],
     plan: {
       title: "By the size of your group",
@@ -402,6 +406,10 @@ export const occasions: Occasion[] = [
       {
         game: "spectrum",
         why: "A slow game for a long stretch. Pass the phone across the aisle and take your time over the clue.",
+      },
+      {
+        game: "odd-question-out",
+        why: "Ideal for facing train berths or a long car ride: pass the phone to lock in one-word answers quietly, then laugh when the real question comes out.",
       },
     ],
     plan: {

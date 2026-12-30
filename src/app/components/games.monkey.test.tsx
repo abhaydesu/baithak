@@ -39,9 +39,15 @@ import { useLikely } from "@/store/likelyStore";
 import { useNever } from "@/store/neverStore";
 import { useParanoia } from "@/store/paranoiaStore";
 import ParanoiaGame from "./paranoia/ParanoiaGame";
+import PsychiatristGame from "./psychiatrist/PsychiatristGame";
 import RatherGame from "./rather/RatherGame";
 import TelephoneGame from "./telephone/TelephoneGame";
 import WhoAmIGame from "./whoami/WhoAmIGame";
+import KingsCupGame from "./kings-cup/KingsCupGame";
+import OddQuestionGame from "./odd-question/OddQuestionGame";
+import { useKingsCup } from "@/store/kingsCupStore";
+import { useOddQuestion } from "@/store/oddQuestionStore";
+import { usePsychiatrist } from "@/store/psychiatristStore";
 import { useTelephone } from "@/store/telephoneStore";
 import { useWhoAmI } from "@/store/whoamiStore";
 import { useEmoji } from "@/store/emojiStore";
@@ -84,6 +90,9 @@ const games: [string, ComponentType, { getState: () => Record<string, unknown>; 
   ["emoji movies", EmojiGame, useEmoji as never],
   ["who am i", WhoAmIGame, useWhoAmI as never],
   ["drawing telephone", TelephoneGame, useTelephone as never],
+  ["kings cup", KingsCupGame, useKingsCup as never],
+  ["odd question out", OddQuestionGame, useOddQuestion as never],
+  ["psychiatrist", PsychiatristGame, usePsychiatrist as never],
 ];
 
 describe.each(games)("%s UI", (_name, Game, store) => {

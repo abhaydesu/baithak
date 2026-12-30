@@ -12,7 +12,9 @@ import { spyPacks } from "./spymaster/words";
 import { movieCount } from "./emoji/movies";
 import { likelyCount } from "./likely/prompts";
 import { neverCount } from "./never/statements";
+import { oddQuestionCount } from "./oddQuestion/pairs";
 import { paranoiaCount } from "./paranoia/questions";
+import { psychiatristCount } from "./psychiatrist/quirks";
 import { ratherCount } from "./rather/prompts";
 import { phraseCount } from "./telephone/phrases";
 import { originalQuestions } from "./top9/originals";
@@ -63,6 +65,8 @@ export const COUNTS = {
   movies: movieCount,
   names: nameCount,
   phrases: phraseCount,
+  oddQuestion: oddQuestionCount,
+  psychiatrist: psychiatristCount,
   blind: blindTopics.length,
   top9: surveyMeta.total + originalQuestions.length,
   top9Desi: originalQuestions.filter((q) => q.categories.includes("desi")).length,
@@ -789,6 +793,109 @@ export const gameGuides: Record<string, GameGuide> = {
       {
         question: "Are the drawings saved online?",
         answer: "No. They stay in your browser and are replaced when you start a new game.",
+      },
+    ],
+  },
+
+  "kings-cup": {
+    metaTitle: "King's Cup card game: play free on one phone",
+    metaDescription:
+      "Play King's Cup (Ring of Fire) on one phone, no deck needed. All 13 card rules, pinned house rules, Question Master tracker and 4th King meter.",
+    otherNames: ["Kings", "Ring of Fire", "Circle of Death"],
+    faqs: [
+      {
+        question: "How do you play King's Cup?",
+        answer:
+          "Players take turns drawing cards from a 52-card deck, and every rank triggers a rule — Waterfall (Ace), Floor (4), Heaven (7), Mate (8), Rhyme (9), Categories (10), Make a Rule (Jack) and Question Master (Queen). The first three Kings pour into the centre cup, and whoever draws the 4th King drinks it.",
+        link: { href: "/words/kings-cup-rules", label: "All 13 card rules & Make-a-Rule ideas" },
+      },
+      {
+        question: "Do we need a real deck of cards?",
+        answer:
+          "No. The phone shuffles a virtual 52-card deck, tracks all four Kings, keeps active house rules pinned on screen, and remembers who the Question Master and Mates are.",
+      },
+      {
+        question: "Can you play King's Cup without alcohol?",
+        answer:
+          "Yes. Choose “No drinks / dares” in setup. Every card keeps the same energy using mini-dares and penalty points, and the 4th King takes the combined dare pot.",
+      },
+      {
+        question: "What happens when the 4th King is drawn?",
+        answer:
+          "In classic mode, whoever draws the 4th King finishes the King's Cup and the game ends. You can also switch to “All 52 cards” in setup to keep playing through the rest of the deck.",
+      },
+      {
+        question: "How many people can play?",
+        answer:
+          "2 to 12 players with turn tracking, or switch to “Cards only” for a bigger house party.",
+      },
+    ],
+  },
+
+  "odd-question-out": {
+    metaTitle: "Odd Question Out: play free on one phone",
+    metaDescription: `Play Odd Question Out with friends on one phone. ${down(COUNTS.oddQuestion)}+ matched question pairs — everyone gets the same question except one person. Spot the odd answer.`,
+    otherNames: ["Fake Question", "Odd One Out Questions", "Secret Question Game"],
+    faqs: [
+      {
+        question: "How do you play Odd Question Out?",
+        answer:
+          "Pass the phone round so everyone privately reads their question and locks in a short answer. Everyone has the same question except one person, who got a slightly different question expecting the same kind of answer. Then the real question and all answers appear together, and the group votes on who had the odd one.",
+      },
+      {
+        question: "Does the odd player know they have the different question?",
+        answer:
+          "No. Every player's screen looks completely identical. The odd player only realises what happened when the group's real question is revealed alongside everyone's answers.",
+      },
+      {
+        question: "Do we have to type our answers?",
+        answer:
+          "No — typing is optional, though it's the default because it locks answers in before the big reveal. If you'd rather not type, switch to “Say it out loud” in setup and speak your answers before revealing the real question.",
+      },
+      {
+        question: "What are good Odd Question Out questions?",
+        answer:
+          `Pairs that expect the exact same kind of answer (a number, a friend in the room, or a food) while pointing in opposite directions. Baithak comes with ${COUNTS.oddQuestion} built-in pairs across four packs.`,
+        link: { href: "/words/odd-question-out-questions", label: `All ${COUNTS.oddQuestion} question pairs` },
+      },
+      {
+        question: "Are the questions family-friendly?",
+        answer:
+          "Yes. The four default packs cover numbers, friends in the room, desi everyday life and fun hypotheticals. There's a separate After dark pack for adults that stays off until you turn it on.",
+      },
+    ],
+  },
+
+  psychiatrist: {
+    metaTitle: `Psychiatrist game: ${COUNTS.psychiatrist} quirks, play free`,
+    metaDescription: `Play the Psychiatrist party game on one phone with ${COUNTS.psychiatrist} secret quirks, from classic logic rules to desi drama. Step out, ask questions, diagnose the room.`,
+    otherNames: ["The Psychiatrist Game", "Therapist Game"],
+    faqs: [
+      {
+        question: "How do you play the Psychiatrist game?",
+        answer:
+          "One player is the Psychiatrist and steps out of earshot while the rest of the group reads a secret shared quirk — like answering as the person on their left or mentioning food in every answer. The Psychiatrist returns, asks questions, and tries to figure out the rule everyone is following.",
+      },
+      {
+        question: "What are good Psychiatrist game quirks?",
+        answer:
+          `Rules that are simple for patients to follow without notes and genuinely solvable — like never saying yes or no, mirroring posture, or answering like an Indian auntie at a wedding. Baithak includes ${COUNTS.psychiatrist} quirks across four packs.`,
+        link: { href: "/words/psychiatrist-game-quirks", label: `Browse all ${COUNTS.psychiatrist} quirks` },
+      },
+      {
+        question: "What does yelling “Psychiatrist!” mean?",
+        answer:
+          "In the classic rules, if a patient accidentally breaks the secret quirk while answering, anyone in the group shouts “Psychiatrist!” and all the patients scramble to swap seats. It's funny chaos — and it tips off the Psychiatrist that something in that answer broke the rule.",
+      },
+      {
+        question: "How many people do you need for Psychiatrist?",
+        answer:
+          "At least 4 players (one Psychiatrist and three patients), and up to 12. With 5 to 8 players it's at its best.",
+      },
+      {
+        question: "What if a patient forgets the secret quirk mid-round?",
+        answer:
+          "During the session the quirk stays hidden so the Psychiatrist can't see it, but any patient can hold “Hold to peek at the quirk” for a quick private reminder.",
       },
     ],
   },

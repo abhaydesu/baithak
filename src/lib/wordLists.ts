@@ -6,9 +6,12 @@ import type { Faq } from "./faq";
 import { forbiddenCategories } from "./forbidden/cards";
 import { COUNTS } from "./gameGuides";
 import { imposterCategories, parseEntry } from "./imposter/words";
+import { CATEGORY_IDEAS, KINGS_CUP_RULES, RHYME_STARTERS, RULE_IDEAS } from "./kingsCup/rules";
 import { likelyBank, likelyCount } from "./likely/prompts";
 import { neverBank, neverCount } from "./never/statements";
+import { oddQuestionBank, oddQuestionCount, splitPair } from "./oddQuestion/pairs";
 import { paranoiaBank, paranoiaCount } from "./paranoia/questions";
+import { psychiatristBank, psychiatristCount } from "./psychiatrist/quirks";
 import { rankPacks } from "./rank/topics";
 import { ratherBank, ratherCount, sidesOf } from "./rather/prompts";
 import { spectrumPacks } from "./spectrum/prompts";
@@ -975,6 +978,179 @@ const list = {
         answer:
           "Open Baithak's Who Am I? game, hold the phone on your forehead facing your friends, nod down when you guess right and tilt up to pass.",
         link: { href: "/games/offline/who-am-i", label: "Play Who Am I?" },
+      },
+    ],
+  },
+
+  kingsCup: {
+    slug: "kings-cup-rules",
+    label: "King's Cup rules",
+    title: "King's Cup card rules & house rule ideas",
+    metaTitle: "King's Cup rules: all 13 cards & rule ideas",
+    metaDescription: `Complete King's Cup (Ring of Fire) rules for all 13 cards, plus ${RULE_IDEAS.length} Make-a-Rule ideas, ${CATEGORY_IDEAS.length} categories and ${RHYME_STARTERS.length} rhyme starters. Party and clean modes.`,
+    lead: `Every card rule for King's Cup (Ace through King) in both Party / sips and No-drinks / dares versions, plus ${RULE_IDEAS.length} ready-to-use Make a Rule ideas, ${CATEGORY_IDEAS.length} Categories prompts and ${RHYME_STARTERS.length} Rhyme starters straight from Baithak's virtual deck.`,
+    games: ["kings-cup"],
+    layout: "lines",
+    noun: "rule or idea",
+    detailLabel: "No-drinks version",
+    sections: [
+      {
+        id: "card-rules",
+        title: "All 13 card rules (Ace to King)",
+        note: "Classic rules for every rank in a 52-card deck, with the drink-free alternative underneath.",
+        items: KINGS_CUP_RULES.map((r) => ({
+          text: `${r.label} — ${r.sips.title}: ${r.sips.summary}`,
+          detail: `${r.clean.title} — ${r.clean.summary}`,
+        })),
+      },
+      {
+        id: "rule-ideas",
+        title: "Make a Rule ideas (Jack)",
+        note: "House rules to pin on the table whenever someone draws a Jack.",
+        items: plain([...RULE_IDEAS]),
+      },
+      {
+        id: "categories",
+        title: "Categories ideas (10)",
+        note: "Fast topics to go round the circle when someone draws a 10.",
+        items: plain([...CATEGORY_IDEAS]),
+      },
+      {
+        id: "rhymes",
+        title: "Rhyme starter words (9)",
+        note: "Short words with plenty of rhymes so rounds stay lively.",
+        items: plain([...RHYME_STARTERS]),
+      },
+    ],
+    tips: [
+      {
+        title: "Agree on the 4th King rule up front",
+        body: "Decide before the first card whether the game ends on the 4th King (classic) or plays through all 52 cards.",
+      },
+      {
+        title: "Keep Jack rules short and enforceable",
+        body: "Rules like “no saying 'bhai'” or “end every sentence with 'ji'” trigger laughs all night; complicated multi-step rules get forgotten in two minutes.",
+      },
+      {
+        title: "Use No-drinks mode for mixed groups",
+        body: "Every card still works with points or mini-dares — Ace becomes Freeze, and the 4th King performs the combo of dares collected on Kings 1–3.",
+      },
+      {
+        title: "Skip the paper deck if you don't have one",
+        body: "Baithak's virtual deck tracks the 4-King meter, pins your Jack rules on screen, and remembers who the Question Master and Mates are.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What does each card mean in King's Cup?",
+        answer:
+          "Ace is Waterfall, 2 is You, 3 is Me, 4 is Floor, 5 is Guys, 6 is Girls, 7 is Heaven, 8 is Mate, 9 is Rhyme, 10 is Categories, Jack is Make a Rule, Queen is Question Master, and King is King's Cup.",
+        link: { href: "/games/offline/kings-cup", label: "Play King's Cup on one phone" },
+      },
+      {
+        question: "What are the best Make a Rule ideas for Jack?",
+        answer:
+          "Simple verbal traps work best: no saying anyone's first name, no saying 'yes' or 'no', no saying 'bhai', or ending every sentence with 'ji'.",
+      },
+    ],
+  },
+
+  oddQuestion: {
+    slug: "odd-question-out-questions",
+    label: "Odd Question Out pairs",
+    title: "Odd Question Out question pairs",
+    metaTitle: `Odd Question Out: ${oddQuestionCount} funny question pairs`,
+    metaDescription: `${oddQuestionCount} Odd Question Out pairs across ${oddQuestionBank.packs.length} packs: numbers, friends in the room, desi life and hypotheticals. Same answer type, hilarious reveals.`,
+    lead: `${oddQuestionCount} matched question pairs across ${oddQuestionBank.packs.length} family-friendly packs — every pair expects the same kind of answer (a number, a friend in the room, a food or a city) so the odd player's answer sounds hilariously out of place once the real question is revealed.`,
+    games: ["odd-question-out"],
+    layout: "lines",
+    noun: "question pair",
+    detailLabel: "Odd question",
+    sections: oddQuestionBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: p.prompts.map((line) => {
+        const [main, odd] = splitPair(line);
+        return { text: main, detail: odd };
+      }),
+    })),
+    tips: [
+      {
+        title: "Match the answer type, never the topic",
+        body: "The funniest pairs share a unit (hours, rupees, a person in the room, a Bollywood movie) while pointing in opposite directions.",
+      },
+      {
+        title: "Keep answers short",
+        body: "One to three words keeps everyone guessing. A full sentence accidentally gives away which question you saw.",
+      },
+      {
+        title: "Lock answers in before revealing the group question",
+        body: "In Baithak's game, everyone types their answer privately before the reveal so the odd player can't change theirs on the spot.",
+      },
+      {
+        title: "Mix packs so nobody predicts the format",
+        body: "Jumping from a number question to a “who in this room” question keeps every round fresh.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What makes a great Odd Question Out pair?",
+        answer:
+          "Both questions must expect the exact same kind of answer — for example, “How many hours of sleep do you need?” paired with “How many hours straight could you scroll reels?”.",
+        link: { href: "/games/offline/odd-question-out", label: "Play Odd Question Out" },
+      },
+      {
+        question: "Are these Odd Question Out pairs safe for family?",
+        answer:
+          "Yes. Every pair listed on this page comes from the four clean packs. An optional After dark pack stays inside the game and off until switched on.",
+      },
+    ],
+  },
+
+  psychiatrist: {
+    slug: "psychiatrist-game-quirks",
+    label: "Psychiatrist quirks",
+    title: "Psychiatrist game quirks & secret rules",
+    metaTitle: `Psychiatrist game quirks: ${psychiatristCount} secret rules`,
+    metaDescription: `${psychiatristCount} Psychiatrist party game quirks across ${psychiatristBank.packs.length} packs: classic logic rules, sneaky patterns, body language and desi drama. Random picker included.`,
+    lead: `${psychiatristCount} playable shared quirks for the Psychiatrist party game — from classic rules like answering as the person on your left to sneaky patterns, body-language cues and desi drama. Pick one at random or run full timed rounds on one phone.`,
+    games: ["psychiatrist"],
+    layout: "lines",
+    noun: "quirk",
+    sections: psychiatristBank.packs.map((p) => ({
+      id: p.id,
+      title: p.label,
+      items: plain(p.prompts),
+    })),
+    tips: [
+      {
+        title: "Start with Classic quirks for new players",
+        body: "Rules like “answer as the person on your left” or “never say yes or no” are immediately clear to patients and genuinely solvable for the Psychiatrist.",
+      },
+      {
+        title: "Don't forget the “Psychiatrist!” scramble",
+        body: "When a patient accidentally breaks the quirk, anyone can shout “Psychiatrist!” and everyone swaps seats — giving the Psychiatrist a huge clue.",
+      },
+      {
+        title: "Ask the same question twice as Psychiatrist",
+        body: "Asking two or three different people “What's your favourite food?” or “What colour is your shirt?” exposes patterns fast.",
+      },
+      {
+        title: "Use Hold to peek if anyone forgets",
+        body: "In Baithak's play screen, the quirk stays hidden during the session, with a private hold-to-peek button for patients.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What are the best Psychiatrist game ideas for beginners?",
+        answer:
+          "Start with clear, verifiable rules: answer as the person to your left, never say 'yes' or 'no', mention a food in every answer, or mirror the Psychiatrist's posture.",
+        link: { href: "/games/offline/psychiatrist", label: "Play Psychiatrist on one phone" },
+      },
+      {
+        question: "How hard should a Psychiatrist quirk be?",
+        answer:
+          "Easy enough for every patient to follow without notes, yet subtle enough to survive at least five or six questions before the Psychiatrist spots it.",
       },
     ],
   },

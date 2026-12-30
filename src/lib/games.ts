@@ -33,6 +33,9 @@ export type CharacterKind =
   | "usher"
   | "nobody"
   | "operator"
+  | "monarch"
+  | "outlier"
+  | "doctor"
   | "host";
 
 /** How the phone gets used at the table. Some games can be played more than one way. */
@@ -461,6 +464,51 @@ export const offlineCatalogGames: CatalogGame[] = [
     duration: "10–40 min",
     needs: [],
     keywords: ["draw", "drawing", "sketch", "telephone pictionary", "broken picture telephone", "chinese whispers", "pass the drawing", "ipad", "tablet", "art", "family", "kids"],
+  },
+  {
+    slug: "kings-cup",
+    title: "King's Cup",
+    tagline:
+      "A virtual deck of cards where every rank has a rule — Waterfall, Categories, Make a Rule, and the dreaded fourth King.",
+    href: "/games/offline/kings-cup",
+    phone: ["middle", "pass"],
+    type: "icebreaker-debate",
+    tone: "red",
+    character: "monarch",
+    players: "2–12",
+    duration: "15–30 min",
+    needs: [],
+    keywords: ["kings", "kings cup", "ring of fire", "circle of death", "drinking game", "drinks", "party", "cards", "deck", "waterfall", "question master", "house rules"],
+  },
+  {
+    slug: "odd-question-out",
+    title: "Odd Question Out",
+    tagline:
+      "Everyone secretly gets the same question except one person. Compare your answers and spot who got the sneaky twist.",
+    href: "/games/offline/odd-question-out",
+    phone: ["pass"],
+    type: "deduction",
+    tone: "purple",
+    character: "outlier",
+    players: "3–12",
+    duration: "15–30 min",
+    needs: [],
+    keywords: ["odd one out", "imposter", "secret question", "fake question", "bluff", "accuse", "vote", "party", "paranoia", "after dark"],
+  },
+  {
+    slug: "psychiatrist",
+    title: "Psychiatrist",
+    tagline:
+      "One person steps out while everyone else gets a secret shared quirk. Ask questions, watch the room, and diagnose the rule.",
+    href: "/games/offline/psychiatrist",
+    phone: ["middle", "host"],
+    type: "deduction",
+    tone: "blue",
+    character: "doctor",
+    players: "4–12",
+    duration: "15–30 min",
+    needs: [],
+    keywords: ["therapist", "quirk", "secret rule", "diagnosis", "improv", "acting", "detective", "guessing", "parlor game", "party", "family"],
   },
 ];
 

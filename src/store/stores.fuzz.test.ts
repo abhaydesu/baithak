@@ -13,11 +13,14 @@ import { useForbidden } from "./forbiddenStore";
 import { useHilo } from "./hiloStore";
 import { useHotSeat } from "./hotSeatStore";
 import { useImposter } from "./imposterStore";
+import { useKingsCup } from "./kingsCupStore";
 import { useLikely } from "./likelyStore";
 import { useMafia } from "./mafiaStore";
 import { useNever } from "./neverStore";
+import { useOddQuestion } from "./oddQuestionStore";
 import { useParanoia } from "./paranoiaStore";
 import { usePictionary } from "./pictionaryStore";
+import { usePsychiatrist } from "./psychiatristStore";
 import { useRank } from "./rankStore";
 import { useRather } from "./ratherStore";
 import { useSpectrum } from "./spectrumStore";
@@ -43,6 +46,8 @@ const stores: [string, Store][] = [
   ["paranoia", useParanoia], ["hilo", useHilo],
   ["rather", useRather], ["emoji", useEmoji],
   ["whoami", useWhoAmI], ["telephone", useTelephone],
+  ["kingsCup", useKingsCup], ["oddQuestion", useOddQuestion],
+  ["psychiatrist", usePsychiatrist],
 ] as unknown as [string, Store][];
 
 /** Seeded PRNG so failures reproduce. */

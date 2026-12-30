@@ -30,7 +30,10 @@ export type GlyphKind =
   | "signpost"
   | "popcorn"
   | "forehead"
-  | "cans";
+  | "cans"
+  | "chalice"
+  | "oddq"
+  | "clipboard";
 
 export interface GameArt {
   /** The colour field behind the object. */
@@ -96,6 +99,9 @@ const GAMES: Array<[slug: string, glyph: GlyphKind, colour: keyof typeof BRAND]>
   ["guess-the-movie-by-emoji", "popcorn", "saffron"],
   ["who-am-i", "forehead", "night"],
   ["drawing-telephone", "cans", "marigold"],
+  ["kings-cup", "chalice", "rani"],
+  ["odd-question-out", "oddq", "indigo"],
+  ["psychiatrist", "clipboard", "saffron"],
 ];
 
 export const GAME_ART: Record<string, GameArt> = Object.fromEntries(

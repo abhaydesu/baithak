@@ -108,6 +108,18 @@ const META = {
     storageKey: STORAGE_KEYS.telephone,
     detailsHref: "/games/offline/drawing-telephone",
   },
+  "kings-cup": {
+    storageKey: STORAGE_KEYS.kingsCup,
+    detailsHref: "/games/offline/kings-cup",
+  },
+  "odd-question-out": {
+    storageKey: STORAGE_KEYS.oddQuestion,
+    detailsHref: "/games/offline/odd-question-out",
+  },
+  psychiatrist: {
+    storageKey: STORAGE_KEYS.psychiatrist,
+    detailsHref: "/games/offline/psychiatrist",
+  },
 } satisfies Record<string, PlayableGameMeta>;
 
 export type PlayableSlug = keyof typeof META;

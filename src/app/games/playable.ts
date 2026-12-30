@@ -11,11 +11,14 @@ import FiveSecondGame from "@/app/components/five-second/FiveSecondGame";
 import HiloGame from "@/app/components/hilo/HiloGame";
 import HotSeatGame from "@/app/components/hot-seat/HotSeatGame";
 import ImposterGame from "@/app/components/imposter/ImposterGame";
+import KingsCupGame from "@/app/components/kings-cup/KingsCupGame";
 import LikelyGame from "@/app/components/likely/LikelyGame";
 import MafiaGame from "@/app/components/mafia/MafiaGame";
 import NeverGame from "@/app/components/never/NeverGame";
+import OddQuestionGame from "@/app/components/odd-question/OddQuestionGame";
 import ParanoiaGame from "@/app/components/paranoia/ParanoiaGame";
 import PictionaryGame from "@/app/components/pictionary/PictionaryGame";
+import PsychiatristGame from "@/app/components/psychiatrist/PsychiatristGame";
 import RankGame from "@/app/components/rank/RankGame";
 import RatherGame from "@/app/components/rather/RatherGame";
 import SpymasterGame from "@/app/components/spymaster/SpymasterGame";
@@ -61,6 +64,9 @@ const GAME_COMPONENTS: Record<PlayableSlug, ComponentType> = {
   "guess-the-movie-by-emoji": EmojiGame,
   "who-am-i": WhoAmIGame,
   "drawing-telephone": TelephoneGame,
+  "kings-cup": KingsCupGame,
+  "odd-question-out": OddQuestionGame,
+  psychiatrist: PsychiatristGame,
 };
 
 /**

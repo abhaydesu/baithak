@@ -51,6 +51,9 @@ export const SCENES: Record<string, Scene> = {
   "guess-the-movie-by-emoji": { field: "pine", who: [{ kind: "dhoom", pose: "left", at: [61, 59, 58] }], glyph: [24, 35, 46, -8] },
   "who-am-i": { field: "lilac", who: [{ kind: "chupa", at: [50, 62, 62] }], glyph: [50, 31, 46] },
   "drawing-telephone": { field: "sand", who: [{ kind: "rangu", pose: "left", at: [62, 59, 58] }], glyph: [25, 36, 48, -4] },
+  "kings-cup": { field: "plum", who: [{ kind: "mukhiya", pose: "cheer", at: [40, 59, 60] }], glyph: [76, 33, 44, 6] },
+  "odd-question-out": { field: "mint", who: [{ kind: "chupa", pose: "right", at: [40, 59, 60] }], glyph: [77, 32, 44, 6] },
+  psychiatrist: { field: "lemon", who: [{ kind: "dhoom", pose: "left", at: [60, 59, 60] }], glyph: [23, 33, 44, -6] },
 };
 
 export const sceneFor = (slug: string): Scene => SCENES[slug] ?? SCENES["top-9"];

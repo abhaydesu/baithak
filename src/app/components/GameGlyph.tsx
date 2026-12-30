@@ -503,6 +503,79 @@ function Cans() {
   );
 }
 
+function Chalice() {
+  return (
+    <g>
+      {/* Crown perched on top */}
+      <path d="M40 34 44 18l10 8 6-10 6 10 10-8 4 16z" fill={GOLD} stroke={K} strokeWidth="2.5" strokeLinejoin="round" />
+      <circle cx="44" cy="17" r="2.6" fill={RANI} />
+      <circle cx="60" cy="15" r="3" fill={RANI} />
+      <circle cx="76" cy="17" r="2.6" fill={RANI} />
+      {/* Cup bowl */}
+      <path d="M34 38h52l-5 24c-2.5 11-11 17-21 17s-18.5-6-21-17z" fill={C} stroke={K} strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M37 46h46l-3 14c-2 8-9 13-20 13s-18-5-20-13z" fill={RANI} opacity=".85" />
+      {/* Stem & base */}
+      <rect x="55" y="77" width="10" height="17" rx="3" fill={SHADE} stroke={K} strokeWidth="2.5" />
+      <path d="M38 98c0-5 10-7 22-7s22 2 22 7v4H38z" fill={C} stroke={K} strokeWidth="2.5" strokeLinejoin="round" />
+      <rect x="44" y="42" width="6" height="18" rx="3" fill="#fff" opacity=".45" />
+    </g>
+  );
+}
+
+function OddQ() {
+  return (
+    <g>
+      {/* Two matching cream cards */}
+      <g transform="rotate(-12 36 62)">
+        <rect x="18" y="34" width="38" height="52" rx="9" fill={SHADE} />
+        <rect x="16" y="30" width="38" height="52" rx="9" fill={C} stroke={K} strokeWidth="2.5" />
+        <circle cx="35" cy="56" r="6" fill={K} opacity=".18" />
+      </g>
+      <g transform="rotate(11 84 62)">
+        <rect x="66" y="34" width="38" height="52" rx="9" fill={SHADE} />
+        <rect x="64" y="30" width="38" height="52" rx="9" fill={C} stroke={K} strokeWidth="2.5" />
+        <circle cx="83" cy="56" r="6" fill={K} opacity=".18" />
+      </g>
+      {/* The odd card in front, highlighted */}
+      <g transform="rotate(-2 60 56)">
+        <rect x="38" y="25" width="44" height="60" rx="10" fill={K} opacity=".22" transform="translate(2 4)" />
+        <rect x="38" y="25" width="44" height="60" rx="10" fill={GOLD} stroke={K} strokeWidth="2.5" />
+        <text
+          x="60"
+          y="67"
+          textAnchor="middle"
+          fontSize="36"
+          fontWeight="800"
+          fill={K}
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          ?
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function Clipboard() {
+  return (
+    <g transform="rotate(-5 60 58)">
+      {/* Board */}
+      <rect x="28" y="24" width="66" height="78" rx="11" fill={SHADE} />
+      <rect x="26" y="21" width="66" height="78" rx="11" fill={C} stroke={K} strokeWidth="2.5" />
+      {/* Top clip */}
+      <rect x="44" y="13" width="30" height="15" rx="6" fill={K} />
+      <circle cx="59" cy="18" r="2.6" fill={GOLD} />
+      {/* Symmetrical inkblot / notes */}
+      <path
+        d="M59 42c-6-4-14-1-13 6-4 2-5 9 1 12-2 6 6 9 12 4 6 5 14 2 12-4 6-3 5-10 1-12 1-7-7-10-13-6z"
+        fill={RANI}
+      />
+      <rect x="38" y="75" width="42" height="5" rx="2.5" fill={K} opacity=".25" />
+      <rect x="44" y="84" width="30" height="5" rx="2.5" fill={K} opacity=".18" />
+    </g>
+  );
+}
+
 const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   tiles: Tiles,
   bomb: Bomb,
@@ -529,6 +602,9 @@ const GLYPHS: Record<GlyphKind, () => React.ReactElement> = {
   popcorn: Popcorn,
   forehead: Forehead,
   cans: Cans,
+  chalice: Chalice,
+  oddq: OddQ,
+  clipboard: Clipboard,
 };
 
 export default function GameGlyph({ kind, className }: { kind: GlyphKind; className?: string }) {
