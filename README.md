@@ -17,7 +17,7 @@ Baithak removes all the friction. One person opens the website, selects a game, 
 - **Beautiful & Intuitive UI:** Built with large, tactile buttons and a clear interface so even the least tech-savvy family members can play effortlessly.
 
 ## The Games
-The [full list](https://baithak.abhaydesu.me/games) has 25. A few to start with:
+The [full list](https://baithak.abhaydesu.me/games) has 28. A few to start with:
 - **[Imposter](https://baithak.abhaydesu.me/games/offline/imposter):** Everyone knows the secret word except one player.
 - **[Top 9](https://baithak.abhaydesu.me/games/top-9):** A Family Feud-style guessing game for two teams.
 - **[Dumb Charades](https://baithak.abhaydesu.me/games/offline/dumb-charades):** Act out movies without speaking.

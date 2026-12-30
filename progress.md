@@ -18,17 +18,15 @@ _Last updated: 2026-09-30. Nothing is committed yet: all of the work below is st
 
 ## Later: niche games to come back to
 
-Suggested 2026-12-29. The user wants these kept, and picked up after the games they already chose are built. First three are the favourites.
+Suggested 2026-12-29. The user wants these kept, and picked up later.
 
-- **Odd Question Out:** everyone secretly gets the same question, except one person whose question is slightly different. All answer, then find the odd one. Closest in feel to Paranoia.
 - **Fake Artist:** everyone adds one line to the same drawing, but one person doesn't know what it is ([rules](https://rulespal.com/a-fake-artist-goes-to-new-york/rulebook)). Reuses `SketchPad`; good on an iPad.
 - **Ito:** everyone gets a secret number from 1 to 100 and hints at it through a theme ("scary animals"); the group puts itself in order ([rules](https://geekdad.com/2025/03/get-your-thoughts-in-order-in-ito/)).
 - **Insider:** the group asks yes/no questions to find a word, but one player secretly knows it and is steering ([about](https://shop.asmodee.ca/en/oink-games/onk0001ins)).
 - **Herd Mentality:** score by giving the same answer as most of the group ([rules](https://bigpotato.com/blogs/how-to-play/herd-mentality)).
-- **Psychiatrist:** one person leaves, the rest agree on a shared quirk, and they work it out by asking questions ([about](https://en.wikipedia.org/wiki/Psychiatrist_(game))).
 - **How Many of Us?:** a secret yes/no vote on a spicy question, then everyone guesses how many said yes.
 - **Medusa:** heads down, look up at someone; lock eyes and you both drink.
-- Explained but not picked yet: **Kings Cup** (a virtual deck with a rule per card) and a **Party Roulette** (Picolo-style mixed prompts using everyone's names).
+- Explained but not picked yet: a **Party Roulette** (Picolo-style mixed prompts using everyone's names).
 
 Use our own names for the branded ones.
 
@@ -142,6 +140,11 @@ Use our own names for the branded ones.
 - **Drawing Telephone** (`telephoneStore.ts`, `components/telephone`): one device goes round; draw, guess, draw. Even number of players: the starter draws; odd: they only pick, so every chain ends on a guess. Finished drawings are thinned out (`shrinkSketch`), and a full browser store doesn't stop the game.
 - `SketchPad` moved to `components/play`, shared with Pictionary.
 - [ ] **Try on real devices:** nodding in Who Am I on an iPhone and an Android phone (it needs the live https site), and drawing on an iPad. So far only checked in Chrome with simulated tilt and a mouse.
+
+### King's Cup, Odd Question Out, Psychiatrist: done (2026-12-30)
+- **King's Cup** (`kingsCupStore.ts`, `components/kings-cup`, `lib/kingsCup/rules.ts`): virtual 52-card deck with all 13 card rules, Party/sips or No drinks/dares mode, classic 4th-King finish or full-deck mode, optional Cards-only mode, 4-King crown meter, live Question Master and Mate badges, pinned House Rules tray on Jacks (with rule suggestions), and built-in Rhyme starter & Category generators on 9s and 10s. Reuses `PlayingCard`.
+- **Odd Question Out** (`oddQuestionStore.ts`, `components/odd-question`, `lib/oddQuestion/pairs.ts`): 120 matched question pairs across 4 packs + 28 After dark (opt-in) + write your own (`main | odd`). Identical pass-the-phone screens so the odd player doesn't know; supports Type-on-phone (locked-in simultaneous reveal under the real question) or Say-it-out-loud mode, voting, twist reveal, and scoreboard.
+- **Psychiatrist** (`psychiatristStore.ts`, `components/psychiatrist`, `lib/psychiatrist/quirks.ts`): 100 playable shared quirks across 4 packs (Classic, Sneaky patterns, Body & vibe, Desi drama) + write your own. Psychiatrist steps out, patients get briefed (with Swap), hidden-quirk session screen with Hold-to-peek, optional countdown timer, guess limit (3 / 5 / unlimited), and scoreboard.
 
 ### Spectrum: done (`/games/offline/spectrum` → `/play`)
 - **Play:** teams take turns. The clue-giver privately sees a hidden target on a half-circle dial between two ends (e.g. Sanskaari ↔ Rebel), can swap the card once, hides the screen and gives one spoken clue. The team drags the needle (pointer, keyboard arrows, or the arrow buttons) and locks it in. Bands score 4 / 3 / 2 (within 3 / 8 / 13 of the target on a 0–100 dial).
