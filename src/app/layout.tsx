@@ -9,6 +9,7 @@ import Footer from "./components/Footer";
 import JsonLd from "./components/JsonLd";
 import MotionProvider from "./components/MotionProvider";
 import NavDock from "./components/NavDock";
+import UmamiAnalytics from "./components/UmamiAnalytics";
 import "./globals.css";
 
 /* Headings & wordmark: modern, warm geometric sans */
@@ -108,6 +109,7 @@ export default function RootLayout({
           <Footer />
         </MotionProvider>
         <VercelAnalytics />
+        <UmamiAnalytics />
       </body>
     </html>
   );

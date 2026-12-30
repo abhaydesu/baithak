@@ -1,5 +1,15 @@
 import type { EventType, TrackPayload } from "./events";
 
+type UmamiEventData = Record<string, string | number | boolean>;
+
+declare global {
+  interface Window {
+    umami?: {
+      track: (event?: string | Record<string, unknown>, data?: UmamiEventData) => void;
+    };
+  }
+}
+
 function id(storage: Storage, key: string) {
   try {
     let value = storage.getItem(key);
@@ -17,6 +27,19 @@ function id(storage: Storage, key: string) {
 export function track(type: EventType, extra: { game?: string } = {}) {
   if (typeof window === "undefined") return;
   if (window.location.pathname.startsWith("/admin")) return;
+
+  // Umami auto-tracks pageviews and SPA navigations; only forward custom events.
+  if (type !== "pageview") {
+    try {
+      if (extra.game) {
+        window.umami?.track(type, { game: extra.game });
+      } else {
+        window.umami?.track(type);
+      }
+    } catch {
+      /* analytics must never break the app */
+    }
+  }
 
   const payload: TrackPayload = {
     type,
