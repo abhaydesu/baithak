@@ -1,3 +1,4 @@
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -106,6 +107,7 @@ export default function RootLayout({
           {children}
           <Footer />
         </MotionProvider>
+        <VercelAnalytics />
       </body>
     </html>
   );
