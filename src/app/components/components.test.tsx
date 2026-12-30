@@ -212,11 +212,19 @@ describe("interactive components", () => {
   it("header marks the tapped page current immediately and clears stale pending on return", () => {
     mockedPathname = "/";
     const { rerender } = render(<NavDock />);
-    const link = (name: string) => screen.getByRole("link", { name });
+    const link = (name: string | RegExp) => screen.getByRole("link", { name });
+    const toolsBtn = () => screen.getByRole("button", { name: "Tools" });
+    const aboutBtn = () => screen.getByRole("button", { name: "About" });
+
     expect(link("Games")).not.toHaveAttribute("aria-current");
-    expect(link("Tools")).not.toHaveAttribute("aria-current");
-    // In-page sections never claim to be the current page.
-    expect(link("How it works")).not.toHaveAttribute("aria-current");
+    expect(toolsBtn()).not.toHaveAttribute("data-active");
+
+    // In-page sections inside About never claim to be the current page.
+    fireEvent.click(aboutBtn());
+    expect(aboutBtn()).toHaveAttribute("aria-expanded", "true");
+    expect(link(/How it works/i)).not.toHaveAttribute("aria-current");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(aboutBtn()).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(link("Games"));
     expect(link("Games")).toHaveAttribute("aria-current", "page");
@@ -234,13 +242,16 @@ describe("interactive components", () => {
     rerender(<NavDock />);
     expect(link("Games")).not.toHaveAttribute("aria-current");
 
-    // Cancelled/stalled navigation falls back to the actual pathname after a timeout.
-    fireEvent.click(link("Tools"));
-    expect(link("Tools")).toHaveAttribute("aria-current", "page");
+    // Grouped page links under Tools highlight the group immediately and fall back on timeout.
+    fireEvent.click(toolsBtn());
+    expect(toolsBtn()).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(link(/Timer & word deck/i));
+    expect(toolsBtn()).toHaveAttribute("data-active", "true");
+    expect(toolsBtn()).toHaveAttribute("aria-expanded", "false");
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(link("Tools")).not.toHaveAttribute("aria-current");
+    expect(toolsBtn()).not.toHaveAttribute("data-active");
   });
   it("toggles the mobile menu drawer and closes on Escape or route change", () => {
     mockedPathname = "/";

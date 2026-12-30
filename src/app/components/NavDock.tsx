@@ -9,61 +9,226 @@ import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { Bubbly, useHoverState, type BubblyName } from "./landing/Icons";
 
+interface NavLinkItem {
+  href: string;
+  label: string;
+  hint: string;
+  page: boolean;
+  icon: BubblyName;
+  color: string;
+}
+
+interface NavGroupItem {
+  id: string;
+  label: string;
+  color: string;
+  items: readonly NavLinkItem[];
+}
+
+type NavEntry = ({ kind: "link" } & NavLinkItem) | ({ kind: "group" } & NavGroupItem);
+
 /**
- * Pages get a current state; the in-page sections on home don't. Each link
- * has its own colour and an icon, the same pair as in the footer.
+ * Top-level nav: Games stays direct; similar pages group into Tools (Word
+ * lists, Timer & word deck) and About (How it works, FAQ) so the floating
+ * bar stays calm and centred. Each link keeps its colour and bubbly icon.
  */
-const links: { href: string; label: string; page: boolean; icon: BubblyName; color: string }[] = [
-  { href: "/games", label: "Games", page: true, icon: "play", color: "#1fb57a" },
-  { href: "/words", label: "Word lists", page: true, icon: "file", color: "#4f5bd9" },
-  { href: "/#how", label: "How it works", page: false, icon: "compass", color: "#6c5ce7" },
-  { href: "/tools", label: "Tools", page: true, icon: "bell", color: "#f5a623" },
-  { href: "/#faq", label: "FAQ", page: false, icon: "message", color: "#e86a96" },
+const NAV: readonly NavEntry[] = [
+  {
+    kind: "link",
+    href: "/games",
+    label: "Games",
+    hint: "All one-phone party games",
+    page: true,
+    icon: "play",
+    color: "#1fb57a",
+  },
+  {
+    kind: "group",
+    id: "tools",
+    label: "Tools",
+    color: "#f5a623",
+    items: [
+      {
+        href: "/words",
+        label: "Word lists",
+        hint: "Words, movies & random pickers",
+        page: true,
+        icon: "file",
+        color: "#4f5bd9",
+      },
+      {
+        href: "/tools",
+        label: "Timer & word deck",
+        hint: "Countdown buzzer & custom words",
+        page: true,
+        icon: "bell",
+        color: "#f5a623",
+      },
+    ],
+  },
+  {
+    kind: "group",
+    id: "about",
+    label: "About",
+    color: "#6c5ce7",
+    items: [
+      {
+        href: "/#how",
+        label: "How it works",
+        hint: "One phone, passed round the room",
+        page: false,
+        icon: "compass",
+        color: "#6c5ce7",
+      },
+      {
+        href: "/#faq",
+        label: "FAQ",
+        hint: "Common questions, answered",
+        page: false,
+        icon: "message",
+        color: "#e86a96",
+      },
+    ],
+  },
 ];
+
+const mobileLinks: readonly NavLinkItem[] = NAV.flatMap((entry) =>
+  entry.kind === "link" ? [entry] : entry.items,
+);
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function PopoverRow({
+  item,
+  current,
+  open,
+  onClick,
+}: {
+  item: NavLinkItem;
+  current: boolean;
+  open: boolean;
+  onClick: (e: React.MouseEvent) => void;
+}) {
+  const [state, hover] = useHoverState();
+  return (
+    <Link
+      href={item.href}
+      aria-current={current ? "page" : undefined}
+      tabIndex={open ? undefined : -1}
+      onClick={onClick}
+      className="nav-menu-item"
+      style={{ "--seat": item.color } as React.CSSProperties}
+      {...hover}
+    >
+      <span aria-hidden="true" className="nav-menu-icon">
+        <Bubbly name={item.icon} state={state} size={20} style={{ color: item.color }} />
+      </span>
+      <span className="nav-menu-text">
+        <span className="nav-menu-label">{item.label}</span>
+        <span className="nav-menu-hint">{item.hint}</span>
+      </span>
+    </Link>
+  );
+}
+
 /**
- * The desktop links, with one highlight that slides to whichever link is
- * hovered or focused, then back to the current page (or fades away).
+ * The desktop nav, with one highlight that slides to whichever item is
+ * hovered, open, or focused, then back to the current page (or fades away).
  */
 function Links({
+  pathname,
   current,
   onSelect,
 }: {
+  pathname: string;
   current: (href: string) => boolean;
   onSelect: (e: React.MouseEvent, href: string) => void;
 }) {
   const [over, setOver] = useState<string | null>(null);
+  const [hoverGroup, setHoverGroup] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<{ id: string; at: string } | null>(null);
+  const pinnedGroup = pinned && pinned.at === pathname ? pinned.id : null;
+  const openGroup = pinnedGroup ?? hoverGroup;
+
   const navRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
-  const target = links.find((l) => l.href === over) ?? links.find((l) => l.page && current(l.href));
-  const href = target?.href;
-  const color = target?.color;
+
+  const closeGroups = useCallback(() => {
+    setPinned(null);
+    setHoverGroup(null);
+  }, []);
+
+  useEffect(() => {
+    if (!openGroup) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const trigger = navRef.current?.querySelector<HTMLButtonElement>(`button[data-nav-key="${openGroup}"]`);
+      closeGroups();
+      setOver(null);
+      if (navRef.current?.contains(document.activeElement)) trigger?.focus();
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) {
+        closeGroups();
+        setOver(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [openGroup, closeGroups]);
+
+  // Active key & tint for the sliding pill highlight
+  const activeKey =
+    over ??
+    openGroup ??
+    (() => {
+      for (const entry of NAV) {
+        if (entry.kind === "link" && entry.page && current(entry.href)) return entry.href;
+        if (entry.kind === "group" && entry.items.some((i) => i.page && current(i.href))) return entry.id;
+      }
+      return null;
+    })();
+
+  const activeColor = (() => {
+    if (!activeKey) return undefined;
+    for (const entry of NAV) {
+      if (entry.kind === "link" && entry.href === activeKey) return entry.color;
+      if (entry.kind === "group" && entry.id === activeKey) {
+        return entry.items.find((i) => i.page && current(i.href))?.color ?? entry.color;
+      }
+    }
+    return undefined;
+  })();
 
   useEffect(() => {
     const nav = navRef.current;
     const glow = glowRef.current;
     if (!nav || !glow) return;
     const place = () => {
-      const el = href && nav.querySelector<HTMLElement>(`a[href="${href}"]`);
-      if (!el || !color) {
+      const el = activeKey && nav.querySelector<HTMLElement>(`[data-nav-key="${activeKey}"]`);
+      if (!el || !activeColor) {
         glow.dataset.on = "false";
         return;
       }
+      // Offset relative to nav so nested group triggers line up accurately
+      const left = el.getBoundingClientRect().left - nav.getBoundingClientRect().left;
       // Coming from nothing, appear in place; otherwise slide across
       if (glow.dataset.on !== "true") {
         glow.style.transition = "none";
-        glow.style.translate = `${el.offsetLeft}px 0`;
+        glow.style.translate = `${left}px 0`;
         glow.style.width = `${el.offsetWidth}px`;
         void glow.offsetWidth;
         glow.style.transition = "";
       }
-      glow.style.translate = `${el.offsetLeft}px 0`;
+      glow.style.translate = `${left}px 0`;
       glow.style.width = `${el.offsetWidth}px`;
-      glow.style.setProperty("--seat", color);
+      glow.style.setProperty("--seat", activeColor);
       glow.dataset.on = "true";
     };
     place();
@@ -71,25 +236,111 @@ function Links({
     const ro = new ResizeObserver(place);
     ro.observe(nav);
     return () => ro.disconnect();
-  }, [href, color]);
+  }, [activeKey, activeColor]);
 
   return (
-    <nav ref={navRef} aria-label="Main" className="nav-links" onPointerLeave={() => setOver(null)}>
+    <nav
+      ref={navRef}
+      aria-label="Main"
+      className="nav-links"
+      onPointerLeave={() => {
+        setOver(null);
+        setHoverGroup(null);
+      }}
+    >
       <span ref={glowRef} aria-hidden="true" data-on="false" className="nav-glow" />
-      {links.map(({ href, label, page }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={page && current(href) ? "page" : undefined}
-          onClick={page ? (e) => onSelect(e, href) : undefined}
-          onPointerEnter={(e) => e.pointerType === "mouse" && setOver(href)}
-          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOver(href)}
-          onBlur={() => setOver(null)}
-          className="nav-link"
-        >
-          {label}
-        </Link>
-      ))}
+      {NAV.map((entry) => {
+        if (entry.kind === "link") {
+          return (
+            <Link
+              key={entry.href}
+              href={entry.href}
+              data-nav-key={entry.href}
+              aria-current={entry.page && current(entry.href) ? "page" : undefined}
+              onClick={entry.page ? (e) => onSelect(e, entry.href) : undefined}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                setOver(entry.href);
+                setHoverGroup(null);
+              }}
+              onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOver(entry.href)}
+              onBlur={() => setOver(null)}
+              className="nav-link"
+            >
+              {entry.label}
+            </Link>
+          );
+        }
+
+        const isOpen = openGroup === entry.id;
+        const groupActive = entry.items.some((i) => i.page && current(i.href));
+        const menuId = `nav-menu-${entry.id}`;
+
+        return (
+          <div
+            key={entry.id}
+            className="nav-group"
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "mouse") return;
+              setOver(entry.id);
+              setHoverGroup(entry.id);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
+              setHoverGroup((cur) => (cur === entry.id ? null : cur));
+            }}
+          >
+            <button
+              type="button"
+              data-nav-key={entry.id}
+              data-active={groupActive || undefined}
+              aria-expanded={isOpen}
+              aria-haspopup="true"
+              aria-controls={menuId}
+              onClick={() => {
+                if (pinnedGroup === entry.id) {
+                  closeGroups();
+                } else {
+                  setPinned({ id: entry.id, at: pathname });
+                }
+              }}
+              onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOver(entry.id)}
+              onBlur={() => setOver(null)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setPinned({ id: entry.id, at: pathname });
+                  queueMicrotask(() => {
+                    navRef.current?.querySelector<HTMLElement>(`#${menuId} a`)?.focus();
+                  });
+                }
+              }}
+              className="nav-link nav-trigger"
+            >
+              {entry.label}
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="nav-caret" data-open={isOpen || undefined}>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            <div id={menuId} data-open={isOpen ? "true" : "false"} aria-hidden={!isOpen || undefined} className="nav-popover">
+              {entry.items.map((item) => (
+                <PopoverRow
+                  key={item.href}
+                  item={item}
+                  open={isOpen}
+                  current={item.page && current(item.href)}
+                  onClick={(e) => {
+                    closeGroups();
+                    setOver(null);
+                    if (item.page) onSelect(e, item.href);
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -101,7 +352,7 @@ function MenuRow({
   current,
   onClick,
 }: {
-  link: (typeof links)[number];
+  link: NavLinkItem;
   index: number;
   current: boolean;
   onClick: (e: React.MouseEvent) => void;
@@ -194,7 +445,7 @@ export default function NavDock() {
         <div className="nav-bar">
           <Logo size="sm" className="nav-brand" />
 
-          <Links current={current} onSelect={select} />
+          <Links pathname={pathname} current={current} onSelect={select} />
 
           <div className="nav-actions">
             <GameSearchTrigger open={search.open} onOpen={search.openSearch} />
@@ -219,7 +470,7 @@ export default function NavDock() {
 
         {menuOpen && (
           <nav id="mobile-nav-menu" aria-label="Mobile" className="nav-drawer md:hidden">
-            {links.map((link, i) => (
+            {mobileLinks.map((link, i) => (
               <MenuRow
                 key={link.href}
                 link={link}

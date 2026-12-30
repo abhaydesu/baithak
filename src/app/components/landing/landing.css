@@ -101,7 +101,7 @@
       font-size: clamp(4rem, 5.9vw, 5.5rem);
     }
     .hero-lead {
-      max-width: 27rem;
+      max-width: 28rem;
       font-size: 1.1875rem;
     }
     .hero-copy .lp-ctas {

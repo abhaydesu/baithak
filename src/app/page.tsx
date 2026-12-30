@@ -69,7 +69,7 @@ export default function Home() {
             </span>
           </h1>
           <p className="lp-in hero-lead" style={delay(2)}>
-            Baithak is {stats.gameCount} free in-person party games in your browser — no app or sign-up. Pass one phone around the room and it deals the desi word decks, runs the timer and keeps score.
+            {stats.gameCount} free browser party games, no app or sign-up. Baithak deals the words and keeps score.
           </p>
           <div className="lp-in lp-ctas" style={delay(3)}>
             <CtaLink href="/games" className="btn-pill">
