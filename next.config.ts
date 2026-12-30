@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
     optimizePackageImports: ["framer-motion"],
+    // Avoid Turbopack build FS cache serving stale @tailwindcss/postcss output across deploys
+    turbopackFileSystemCacheForBuild: false,
   },
   async headers() {
     return [
